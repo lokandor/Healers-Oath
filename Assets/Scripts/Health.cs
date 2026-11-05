@@ -1,0 +1,75 @@
+using UnityEngine;
+
+public class Health : MonoBehaviour
+{
+    public const int MaxHP = 100;
+
+    [SerializeField] private RectTransform hpImage;
+
+    public int CurrentHP { get; private set; } = MaxHP;
+
+    public event System.Action Changed;
+
+    private Vector3 fullBarScale;
+
+    private void Awake()
+    {
+        if (hpImage != null)
+        {
+            fullBarScale = hpImage.localScale;
+
+            // Keep the bar in place while moving its pivot to the left edge.
+            Vector3 leftEdge = hpImage.TransformPoint(new Vector3(hpImage.rect.xMin, 0f, 0f));
+            hpImage.pivot = new Vector2(0f, hpImage.pivot.y);
+            hpImage.position += leftEdge
+                - hpImage.TransformPoint(new Vector3(hpImage.rect.xMin, 0f, 0f));
+        }
+
+        UpdateHealthBar();
+    }
+
+    public void Heal(int amount)
+    {
+        if (amount <= 0) return;
+
+        PartyMember member = GetComponent<PartyMember>();
+        if (member != null && !member.Alive) return;
+
+        CurrentHP += Mathf.Min(amount, MaxHP - CurrentHP);
+        UpdateHealthBar();
+        Changed?.Invoke();
+    }
+
+    public void Damage(int amount)
+    {
+        if (amount <= 0) return;
+
+        CurrentHP -= Mathf.Min(amount, CurrentHP);
+
+        if (CurrentHP == 0)
+        {
+            PartyMember member = GetComponent<PartyMember>();
+            if (member != null) member.Alive = false;
+        }
+
+        UpdateHealthBar();
+        Changed?.Invoke();
+    }
+
+    // Pass 30 to deal 30% of maximum HP, regardless of current HP.
+    public void DamagePercent(int percentage)
+    {
+        int amount = Mathf.RoundToInt(MaxHP * (Mathf.Clamp(percentage, 0, 100) / 100f));
+        Damage(amount);
+    }
+
+    private void UpdateHealthBar()
+    {
+        if (hpImage == null) return;
+
+        hpImage.localScale = new Vector3(
+            fullBarScale.x * CurrentHP / MaxHP,
+            fullBarScale.y,
+            fullBarScale.z);
+    }
+}
