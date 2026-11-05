@@ -48,3 +48,24 @@ Main menu (dungeon & healer select) · Dungeon / boss fight (party frames at the
 
 Open the project folder in Unity Hub with Unity **6000.6.6f1**.
 The repo uses **Git LFS** for images, audio, models and other binaries — run `git lfs install` once before cloning.
+
+After cloning, open `Assets/Scenes/Game.unity` and press Play.
+
+### Project structure
+
+| Folder | Contents |
+|---|---|
+| `Assets/Scripts/` | Runtime C# scripts |
+| `Assets/Editor/` | Editor-only tools |
+| `Assets/ScriptableObjects/` | Data assets (spells, bosses, difficulty, …) |
+| `Assets/Prefabs/` | Prefabs |
+| `Assets/Scenes/` | `Game` (main scene), `Prototype` (test scene) |
+| `Assets/Art/` | Sprites, tilesets, UI art |
+| `Assets/Audio/` | Music and SFX |
+
+### Conventions
+
+- **Sprites:** 16 pixels per unit, Filter Mode **Point (no filter)**, Compression **None**. No Pixel Perfect Camera; the camera is mostly static.
+- **Unity settings:** Asset Serialization = Force Text, Version Control = Visible Meta Files. Don't install Unity Version Control (`com.unity.collab-proxy`); we use Git.
+- **Input:** New Input System only.
+- **Branches:** work on a feature branch (`feature/…`, `ui/…`, `fix/…`), open a PR into `main`. Don't push to `main` directly.
