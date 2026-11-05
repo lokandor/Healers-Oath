@@ -56,7 +56,6 @@ After cloning, open `Assets/Scenes/Game.unity` and press Play.
 | Folder | Contents |
 |---|---|
 | `Assets/Scripts/` | Runtime C# scripts |
-| `Assets/Editor/` | Editor-only tools |
 | `Assets/ScriptableObjects/` | Data assets (spells, bosses, difficulty, …) |
 | `Assets/Prefabs/` | Prefabs |
 | `Assets/Scenes/` | `Game` (main scene), `Prototype` (test scene) |
