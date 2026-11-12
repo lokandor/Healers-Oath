@@ -1,38 +1,18 @@
 using UnityEngine;
 
-// Root and stun effects on the player.
-// Rooted: can't move, can still cast. Stunned: can't move or cast.
+// Answers "can this unit move?" and "can this unit cast?".
+// Root and stun are status effects (see the Root and Stun assets in
+// Assets/ScriptableObjects/StatusEffects). Apply them with StatusEffects.Apply.
+[RequireComponent(typeof(StatusEffects))]
 public class CrowdControl : MonoBehaviour
 {
-    // The game time (Time.time) when each effect wears off.
-    private float rootEndTime;
-    private float stunEndTime;
+    private StatusEffects statusEffects;
 
-    public bool IsRooted => Time.time < rootEndTime;
-    public bool IsStunned => Time.time < stunEndTime;
-    public bool CanMove => !IsRooted && !IsStunned;
-    public bool CanCast => !IsStunned;
+    public bool CanMove => !statusEffects.BlocksMovement();
+    public bool CanCast => !statusEffects.BlocksCasting();
 
-    // If the player is already rooted, the longer of the two roots is kept.
-    public void Root(float seconds)
+    private void Awake()
     {
-        rootEndTime = Mathf.Max(rootEndTime, Time.time + seconds);
-    }
-
-    // If the player is already stunned, the longer of the two stuns is kept.
-    public void Stun(float seconds)
-    {
-        stunEndTime = Mathf.Max(stunEndTime, Time.time + seconds);
-    }
-
-    // For dispel.
-    public void RemoveRoot()
-    {
-        rootEndTime = 0f;
-    }
-
-    public void RemoveStun()
-    {
-        stunEndTime = 0f;
+        statusEffects = GetComponent<StatusEffects>();
     }
 }
