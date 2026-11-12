@@ -58,7 +58,7 @@ After cloning, open `Assets/Scenes/Game.unity` and press Play.
 | `Assets/Scripts/` | Runtime C# scripts |
 | `Assets/ScriptableObjects/` | Data assets (spells, bosses, difficulty, …) |
 | `Assets/Prefabs/` | Prefabs |
-| `Assets/Scenes/` | `Game` (main scene), `Movement` (movement test scene) |
+| `Assets/Scenes/` | `Game` (main scene), `Movement` (movement test scene), `StatusEffects` (status effect test scene) |
 | `Assets/Art/` | Sprites, tilesets, UI art |
 | `Assets/Audio/` | Music and SFX |
 
