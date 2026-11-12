@@ -21,4 +21,8 @@ public class StatusEffect : ScriptableObject
     // Leave damagePerTick at 0 for effects that deal no damage.
     public float tickInterval = 1f;
     public int damagePerTick = 0;
+
+    // Crowd control: a root blocks movement, a stun blocks movement and casting.
+    public bool blocksMovement = false;
+    public bool blocksCasting = false;
 }

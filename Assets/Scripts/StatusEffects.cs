@@ -65,6 +65,32 @@ public class StatusEffects : MonoBehaviour
         return existing.stacks;
     }
 
+    // True if any effect on the unit stops it from moving (root, stun).
+    public bool BlocksMovement()
+    {
+        foreach (ActiveEffect current in active)
+        {
+            if (current.effect.blocksMovement)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // True if any effect on the unit stops it from casting (stun).
+    public bool BlocksCasting()
+    {
+        foreach (ActiveEffect current in active)
+        {
+            if (current.effect.blocksCasting)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void Update()
     {
         // Go backwards so we can remove finished effects while looping.

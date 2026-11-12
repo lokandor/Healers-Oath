@@ -431,6 +431,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 79f9fe5bf120c16c79992e48e15d2dae, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MovementDebugControls
+  rootEffect: {fileID: 11400000, guid: 3b1f6c0a9d2e4f7785a1c4e6b9d0f213, type: 2}
+  stunEffect: {fileID: 11400000, guid: 8e4a2d7c1b5f4a3692c0d7e5f1a3b648, type: 2}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

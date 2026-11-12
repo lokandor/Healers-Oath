@@ -6,28 +6,32 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(PlayerMovement))]
 public class MovementDebugControls : MonoBehaviour
 {
+    // Drag the Root and Stun assets here in the Inspector.
+    [SerializeField] private StatusEffect rootEffect;
+    [SerializeField] private StatusEffect stunEffect;
+
     private PlayerMovement movement;
-    private CrowdControl crowdControl;
+    private StatusEffects statusEffects;
     private bool wasMoving;
 
     private void Start()
     {
         movement = GetComponent<PlayerMovement>();
-        crowdControl = GetComponent<CrowdControl>();
+        statusEffects = GetComponent<StatusEffects>();
     }
 
     private void Update()
     {
         if (Keyboard.current.f1Key.wasPressedThisFrame)
         {
-            crowdControl.Root(2f);
-            Debug.Log("Rooted for 2 seconds");
+            statusEffects.Apply(rootEffect);
+            Debug.Log("Rooted for " + rootEffect.duration + " seconds");
         }
 
         if (Keyboard.current.f2Key.wasPressedThisFrame)
         {
-            crowdControl.Stun(2f);
-            Debug.Log("Stunned for 2 seconds");
+            statusEffects.Apply(stunEffect);
+            Debug.Log("Stunned for " + stunEffect.duration + " seconds");
         }
 
         if (Keyboard.current.f3Key.wasPressedThisFrame)
