@@ -1,46 +1,63 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-/// <summary>
-/// Top-down 8-direction movement with WASD (arrow keys also work).
-/// </summary>
 [RequireComponent(typeof(Rigidbody2D))]
+[RequireComponent(typeof(CrowdControl))]
 public class PlayerMovement : MonoBehaviour
 {
     [SerializeField] private float moveSpeed = 5f;
 
     private Rigidbody2D body;
+    private CrowdControl crowdControl;
+    private InputAction moveAction;
     private Vector2 input;
+
+    private Vector2 knockbackVelocity;
+    private float knockbackEndTime;
+
+    // True while the player walks on their own (not while rooted, stunned or knocked back).
+    // Spells with a cast time check this and cancel the cast when it becomes true.
+    public bool IsMoving { get; private set; }
 
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
-        body.gravityScale = 0f;
-        body.freezeRotation = true;
-        body.interpolation = RigidbodyInterpolation2D.Interpolate;
+        crowdControl = GetComponent<CrowdControl>();
+
+        // "Move" action from Assets/Settings/InputSystem_Actions (WASD, arrow keys, gamepad stick).
+        moveAction = InputSystem.actions.FindAction("Player/Move");
     }
 
     private void Update()
     {
-        var keyboard = Keyboard.current;
-        if (keyboard == null)
-        {
-            input = Vector2.zero;
-            return;
-        }
+        input = moveAction.ReadValue<Vector2>();
 
-        float x = 0f, y = 0f;
-        if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed) x -= 1f;
-        if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) x += 1f;
-        if (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed) y -= 1f;
-        if (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed) y += 1f;
-
-        // Normalize so diagonal movement isn't faster.
-        input = new Vector2(x, y).normalized;
+        bool knockedBack = Time.time < knockbackEndTime;
+        IsMoving = input != Vector2.zero && crowdControl.CanMove && !knockedBack;
     }
 
     private void FixedUpdate()
     {
-        body.linearVelocity = input * moveSpeed;
+        if (Time.time < knockbackEndTime)
+        {
+            // Being knocked back: ignore the keys.
+            body.linearVelocity = knockbackVelocity;
+        }
+        else if (crowdControl.CanMove)
+        {
+            body.linearVelocity = input * moveSpeed;
+        }
+        else
+        {
+            // Rooted or stunned.
+            body.linearVelocity = Vector2.zero;
+        }
+    }
+
+    // Pushes the player `distance` units in `direction` over `seconds`. Walls stop the push.
+    public void Knockback(Vector2 direction, float distance, float seconds)
+    {
+        knockbackVelocity = direction.normalized * (distance / seconds);
+        knockbackEndTime = Time.time + seconds;
     }
 }
