@@ -1,0 +1,42 @@
+using UnityEngine;
+using UnityEngine.UI;
+
+public class PartyHealthBars : MonoBehaviour
+{
+    [SerializeField] private HealthBarTarget template;
+
+    private void Awake()
+    {
+        if (GetComponent<LayoutGroup>() == null)
+        {
+            var layout = gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.childAlignment = TextAnchor.UpperLeft;
+            layout.spacing = 8f;
+            layout.childControlWidth = false;
+            layout.childControlHeight = false;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+        }
+
+        if (template == null)
+            template = GetComponentInChildren<HealthBarTarget>(true);
+
+        if (template != null)
+            template.gameObject.SetActive(false);
+    }
+
+    public HealthBarTarget CreateBar(Health member)
+    {
+        if (template == null)
+        {
+            Debug.LogError("Assign a HealthBar template to PartyHealthBars.", this);
+            return null;
+        }
+
+        HealthBarTarget bar = Instantiate(template, transform, false);
+        bar.name = member.name + " HealthBar";
+        bar.Bind(member);
+        bar.gameObject.SetActive(true);
+        return bar;
+    }
+}
