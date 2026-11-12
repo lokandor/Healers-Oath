@@ -1,0 +1,139 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// Keeps track of the status effects on one unit (player, party member or boss).
+public class StatusEffects : MonoBehaviour
+{
+    // One effect that is currently on this unit.
+    [System.Serializable]
+    public class ActiveEffect
+    {
+        public StatusEffect effect;
+        public float timeLeft;
+        public int stacks;
+        public float timeToNextTick;
+    }
+
+    // Everything that is on the unit right now. The UI can read this list to draw icons.
+    public List<ActiveEffect> active = new List<ActiveEffect>();
+
+    // Puts the effect on the unit. If it is already there, the duration starts again
+    // and one stack is added (up to the effect's maxStacks).
+    public void Apply(StatusEffect effect)
+    {
+        ActiveEffect existing = Find(effect);
+
+        if (existing != null)
+        {
+            existing.timeLeft = effect.duration;
+            existing.stacks = Mathf.Min(existing.stacks + 1, effect.maxStacks);
+        }
+        else
+        {
+            ActiveEffect added = new ActiveEffect();
+            added.effect = effect;
+            added.timeLeft = effect.duration;
+            added.stacks = 1;
+            added.timeToNextTick = effect.tickInterval;
+            active.Add(added);
+        }
+    }
+
+    // Takes the effect off the unit (for dispel).
+    public void Remove(StatusEffect effect)
+    {
+        ActiveEffect existing = Find(effect);
+        if (existing != null)
+        {
+            active.Remove(existing);
+        }
+    }
+
+    public bool Has(StatusEffect effect)
+    {
+        return Find(effect) != null;
+    }
+
+    // Returns 0 if the unit doesn't have the effect.
+    public int GetStacks(StatusEffect effect)
+    {
+        ActiveEffect existing = Find(effect);
+        if (existing == null)
+        {
+            return 0;
+        }
+        return existing.stacks;
+    }
+
+    // True if any effect on the unit stops it from moving (root, stun).
+    public bool BlocksMovement()
+    {
+        foreach (ActiveEffect current in active)
+        {
+            if (current.effect.blocksMovement)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // True if any effect on the unit stops it from casting (stun).
+    public bool BlocksCasting()
+    {
+        foreach (ActiveEffect current in active)
+        {
+            if (current.effect.blocksCasting)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void Update()
+    {
+        // Go backwards so we can remove finished effects while looping.
+        for (int i = active.Count - 1; i >= 0; i--)
+        {
+            ActiveEffect current = active[i];
+
+            // Damage over time.
+            if (current.effect.damagePerTick > 0)
+            {
+                current.timeToNextTick -= Time.deltaTime;
+                if (current.timeToNextTick <= 0f)
+                {
+                    current.timeToNextTick += current.effect.tickInterval;
+                    DealTickDamage(current.effect, current.effect.damagePerTick * current.stacks);
+                }
+            }
+
+            // Remove the effect when its time is up.
+            current.timeLeft -= Time.deltaTime;
+            if (current.timeLeft <= 0f)
+            {
+                active.RemoveAt(i);
+            }
+        }
+    }
+
+    private void DealTickDamage(StatusEffect effect, int amount)
+    {
+        // TODO: when the Health component is in main, replace the log with:
+        // GetComponent<Health>().Damage(amount);
+        Debug.Log(effect.displayName + " ticks for " + amount + " on " + name);
+    }
+
+    private ActiveEffect Find(StatusEffect effect)
+    {
+        foreach (ActiveEffect current in active)
+        {
+            if (current.effect == effect)
+            {
+                return current;
+            }
+        }
+        return null;
+    }
+}
