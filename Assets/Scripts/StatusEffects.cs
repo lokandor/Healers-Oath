@@ -121,7 +121,7 @@ public class StatusEffects : MonoBehaviour
     private void DealTickDamage(StatusEffect effect, int amount)
     {
         // TODO: when the Health component is in main, replace the log with:
-        // GetComponent<Health>().Damage(amount);
+        GetComponent<Health>().Damage(amount);
         Debug.Log(effect.displayName + " ticks for " + amount + " on " + name);
     }
 
