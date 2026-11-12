@@ -721,6 +721,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1942413106797536974, guid: 2e1ec89be1a13d5cbaaf44fcd3fb8507, type: 3}
+      propertyPath: template
+      value: 
+      objectReference: {fileID: 6347442148466722094, guid: eecfa9c981442124ab630c7759eb3f1f, type: 3}
     - target: {fileID: 4574714896954263377, guid: 2e1ec89be1a13d5cbaaf44fcd3fb8507, type: 3}
       propertyPath: m_Name
       value: Healthbars
@@ -806,7 +810,8 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 4140484086682790742, guid: 2e1ec89be1a13d5cbaaf44fcd3fb8507, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 2e1ec89be1a13d5cbaaf44fcd3fb8507, type: 3}
