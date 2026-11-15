@@ -2,11 +2,12 @@ using UnityEngine;
 
 public class Health : MonoBehaviour
 {
-    public const int MaxHP = 100;
+    [SerializeField, Min(1)] private int maxHP = 100;
+    public int MaxHP => Mathf.Max(1, maxHP);
 
     [SerializeField] private RectTransform hpImage;
 
-    public int CurrentHP { get; private set; } = MaxHP;
+    public int CurrentHP { get; private set; }
 
     public event System.Action Changed;
 
@@ -14,6 +15,7 @@ public class Health : MonoBehaviour
 
     private void Awake()
     {
+        CurrentHP = MaxHP;
         if (hpImage != null)
         {
             fullBarScale = hpImage.localScale;

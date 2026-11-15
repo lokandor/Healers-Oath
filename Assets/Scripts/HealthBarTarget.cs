@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -6,6 +7,21 @@ public class HealthBarTarget : MonoBehaviour
 {
     [SerializeField] private Health target;
     [SerializeField] private RectTransform hpImage;
+    [SerializeField, Min(12f)] private float effectIconSize = 22f;
+    [SerializeField, Min(0f)] private float effectIconSpacing = 2f;
+    [SerializeField] private Vector2 effectIconOffset = new Vector2(3f, -3f);
+
+    private class EffectIcon
+    {
+        public RectTransform rect;
+        public Image image;
+        public Text countdown;
+        public Text stacks;
+        public int seconds = -1;
+        public int stackCount = -1;
+    }
+
+    private readonly List<EffectIcon> effectIcons = new List<EffectIcon>();
 
     private Vector3 fullScale;
     private bool initialized;
@@ -27,6 +43,7 @@ public class HealthBarTarget : MonoBehaviour
 
         if (isActiveAndEnabled && target != null) target.Changed += Refresh;
         Refresh();
+        RefreshEffects();
     }
 
     private void Awake()
@@ -46,15 +63,115 @@ public class HealthBarTarget : MonoBehaviour
         Refresh();
     }
 
+    private void Start()
+    {
+        // Scene-assigned targets have all initialized their maximum HP by now.
+        Refresh();
+    }
+
     private void OnDisable()
     {
         if (target != null) target.Changed -= Refresh;
+        foreach (EffectIcon icon in effectIcons) icon.rect.gameObject.SetActive(false);
+    }
+
+    private void LateUpdate()
+    {
+        RefreshEffects();
+    }
+
+    private void RefreshEffects()
+    {
+        int visible = 0;
+        StatusEffects effects = target != null ? target.GetComponent<StatusEffects>() : null;
+        RectTransform barRect = transform as RectTransform;
+        if (barRect != null && effects != null && effects.isActiveAndEnabled
+            && target.isActiveAndEnabled && target.CurrentHP > 0)
+        {
+            float size = Mathf.Max(12f, effectIconSize);
+            float step = size + Mathf.Max(0f, effectIconSpacing);
+            int columns = Mathf.Max(1, Mathf.FloorToInt(
+                (barRect.rect.width - Mathf.Max(0f, effectIconOffset.x) + effectIconSpacing) / step));
+            foreach (StatusEffects.ActiveEffect active in effects.active)
+            {
+                if (active == null || active.effect == null || active.timeLeft <= 0f) continue;
+                if (visible == effectIcons.Count) effectIcons.Add(CreateEffectIcon());
+                EffectIcon icon = effectIcons[visible];
+                icon.rect.sizeDelta = Vector2.one * size;
+                icon.rect.anchoredPosition = effectIconOffset
+                    + new Vector2((visible % columns) * step, -(visible / columns) * step);
+                icon.image.sprite = active.effect.icon;
+                // Assets without an icon still show a colored countdown tile.
+                icon.image.color = active.effect.icon != null ? Color.white
+                    : active.effect.isHarmful ? new Color(0.6f, 0.12f, 0.12f)
+                    : new Color(0.12f, 0.45f, 0.25f);
+                int seconds = Mathf.CeilToInt(active.timeLeft);
+                if (icon.seconds != seconds)
+                {
+                    icon.countdown.text = seconds.ToString();
+                    icon.seconds = seconds;
+                }
+                if (icon.stackCount != active.stacks)
+                {
+                    icon.stacks.text = active.stacks > 1 ? active.stacks.ToString() : string.Empty;
+                    icon.stackCount = active.stacks;
+                }
+                icon.rect.gameObject.SetActive(true);
+                visible++;
+            }
+        }
+        for (int i = visible; i < effectIcons.Count; i++)
+            effectIcons[i].rect.gameObject.SetActive(false);
+    }
+
+    private EffectIcon CreateEffectIcon()
+    {
+        var root = new GameObject("Status Effect", typeof(RectTransform), typeof(Image));
+        root.layer = gameObject.layer;
+        root.transform.SetParent(transform, false);
+        var icon = new EffectIcon
+        {
+            rect = (RectTransform)root.transform,
+            image = root.GetComponent<Image>()
+        };
+        icon.rect.anchorMin = icon.rect.anchorMax = new Vector2(0f, 1f);
+        icon.rect.pivot = new Vector2(0f, 1f);
+        icon.image.raycastTarget = false;
+        icon.image.preserveAspect = true;
+        icon.countdown = CreateEffectLabel("Seconds Remaining", root.transform, TextAnchor.MiddleCenter, 14);
+        icon.stacks = CreateEffectLabel("Stacks", root.transform, TextAnchor.UpperRight, 10);
+        return icon;
+    }
+
+    private static Text CreateEffectLabel(string labelName, Transform parent, TextAnchor alignment, int size)
+    {
+        var label = new GameObject(labelName, typeof(RectTransform), typeof(Text), typeof(Outline));
+        label.layer = parent.gameObject.layer;
+        label.transform.SetParent(parent, false);
+        RectTransform rect = (RectTransform)label.transform;
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+        Text text = label.GetComponent<Text>();
+        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        text.fontStyle = FontStyle.Bold;
+        text.fontSize = size;
+        text.alignment = alignment;
+        text.color = Color.white;
+        text.raycastTarget = false;
+        text.resizeTextForBestFit = true;
+        text.resizeTextMinSize = 7;
+        text.resizeTextMaxSize = size;
+        Outline outline = label.GetComponent<Outline>();
+        outline.effectColor = Color.black;
+        outline.effectDistance = new Vector2(1f, -1f);
+        return text;
     }
 
     private void Refresh()
     {
         if (!initialized || target == null) return;
         hpImage.localScale = new Vector3(
-            fullScale.x * target.CurrentHP / Health.MaxHP, fullScale.y, fullScale.z);
+            fullScale.x * target.CurrentHP / target.MaxHP, fullScale.y, fullScale.z);
     }
 }

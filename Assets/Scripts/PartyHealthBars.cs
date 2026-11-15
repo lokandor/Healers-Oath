@@ -36,7 +36,18 @@ public class PartyHealthBars : MonoBehaviour
         HealthBarTarget bar = Instantiate(template, transform, false);
         bar.name = member.name + " HealthBar";
         bar.Bind(member);
+        // Layout groups display children in sibling order, regardless of spawn order.
+        if (BelongsToPlayer(member.transform))
+            bar.transform.SetAsFirstSibling();
         bar.gameObject.SetActive(true);
         return bar;
+    }
+
+    private static bool BelongsToPlayer(Transform unit)
+    {
+        // Health may live on a child PartyMember of the tagged Player object.
+        for (Transform current = unit; current != null; current = current.parent)
+            if (current.CompareTag("Player")) return true;
+        return false;
     }
 }
