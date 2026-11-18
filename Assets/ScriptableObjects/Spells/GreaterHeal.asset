@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9d4c6a2f84e941b18b65c31a0fcb1a47, type: 3}
+  m_Name: GreaterHeal
+  m_EditorClassIdentifier: Assembly-CSharp::Spell
+  displayName: Greater Heal
+  icon: {fileID: 21300000, guid: 036f6b36f2256594e913d9ed5eb2c340, type: 3}
+  cooldown: 5
+  manaCost: 0
+  castTime: 0
+  range: 30
+  targetType: 0
+  effects:
+  - {fileID: 11400000, guid: bee18310791b94d588e7c314b41220a6, type: 2}

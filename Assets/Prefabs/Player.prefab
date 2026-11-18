@@ -15,6 +15,8 @@ GameObject:
   - component: {fileID: 2428547454130054033}
   - component: {fileID: 7340215982264016187}
   - component: {fileID: 5182604937715320946}
+  - component: {fileID: 5352369886195788089}
+  - component: {fileID: 8814803738407040350}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -208,3 +210,40 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffects
   active: []
+--- !u!114 &5352369886195788089
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2621489650740096640}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a625ab7cec709ef46867d9acadc31623, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Health
+  maxHP: 100
+  hpImage: {fileID: 0}
+--- !u!114 &8814803738407040350
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2621489650740096640}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e2c94b6a51f438d9c0e13f7b8246ad5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::SpellCaster
+  spells:
+  - {fileID: 11400000, guid: a5a18b0e08c394ecba34ae2ba39d50a0, type: 2}
+  - {fileID: 11400000, guid: b99b7af3934a443d0a807897c12bb796, type: 2}
+  - {fileID: 11400000, guid: 794671c32eae346cb9d05dffa26586e0, type: 2}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  globalCooldownDuration: 1.5
+  partyRoot: {fileID: 0}
+  selfHealth: {fileID: 5352369886195788089}
