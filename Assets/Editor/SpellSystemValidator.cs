@@ -19,6 +19,12 @@ public static class SpellSystemValidator
         "<Keyboard>/5", "<Keyboard>/q", "<Keyboard>/e"
     };
 
+    private static readonly string[] SpellAssetNames =
+    {
+        "QuickHeal", "GreaterHeal", "Regeneration", "SelfHeal",
+        "PartyHeal", "AreaHeal", "PartyRegeneration"
+    };
+
     [MenuItem("Tools/Healer's Oath/Validate Spell System")]
     public static void Validate()
     {
@@ -89,18 +95,21 @@ public static class SpellSystemValidator
             Require(player.GetComponent<Health>() != null, "Player prefab has no Health component.");
             SpellCaster caster = player.GetComponent<SpellCaster>();
             Require(caster != null, "Player prefab has no SpellCaster component.");
-            ValidateLoadout(caster);
         }
         finally
         {
             PrefabUtility.UnloadPrefabContents(player);
         }
 
-        GameObject slotPrefab = PrefabUtility.LoadPrefabContents("Assets/Prefabs/HealSpell.prefab");
+        GameObject slotPrefab = PrefabUtility.LoadPrefabContents("Assets/Prefabs/SpellSlot.prefab");
         try
         {
-            Require(slotPrefab.GetComponent<SpellSlotUI>() != null,
-                "HealSpell prefab has no SpellSlotUI component.");
+            SpellSlotUI slot = slotPrefab.GetComponent<SpellSlotUI>();
+            Require(slot != null, "SpellSlot prefab has no SpellSlotUI component.");
+            Require(slot.Spell == null && slot.InputAction == null,
+                "The generic SpellSlot prefab must not contain a specific spell or input.");
+            Require(slotPrefab.GetComponent<Image>().color == Color.white,
+                "The generic SpellSlot prefab must use a white image tint.");
         }
         finally
         {
@@ -116,11 +125,9 @@ public static class SpellSystemValidator
         Require(player != null, "Prototype Health scene has no Player.");
         SpellCaster caster = player.GetComponent<SpellCaster>();
         Require(caster != null, "Prototype Health Player has no SpellCaster.");
-        ValidateLoadout(caster);
 
-        ValidateSlot(scene, "HealSpell 1", 0);
-        ValidateSlot(scene, "HealSpell 2", 1);
-        ValidateSlot(scene, "HoT", 2);
+        for (int i = 0; i < 3; i++)
+            ValidateSlot(scene, i);
     }
 
     private static void ValidateDemoScene()
@@ -131,20 +138,15 @@ public static class SpellSystemValidator
         Require(player != null, "Data-Driven Spells scene has no Player.");
         SpellCaster caster = player.GetComponent<SpellCaster>();
         Require(caster != null, "Data-Driven Spells Player has no SpellCaster.");
-        ValidateLoadout(caster, SpellCaster.SlotCount);
 
-        string[] slotNames =
+        for (int i = 0; i < SpellCaster.SlotCount; i++)
         {
-            "Quick Heal Slot", "Greater Heal Slot", "Regeneration Slot", "Self Heal Slot",
-            "Party Heal Slot", "Area Heal Slot", "Party Regeneration Slot"
-        };
-        for (int i = 0; i < slotNames.Length; i++)
-        {
-            ValidateSlot(scene, slotNames[i], i);
-            GameObject slotObject = FindInScene(scene, slotNames[i]);
+            ValidateSlot(scene, i);
+            string slotName = "Spell Slot " + (i + 1);
+            GameObject slotObject = FindInScene(scene, slotName);
             Text keyLabel = slotObject.transform.Find("Key Label")?.GetComponent<Text>();
             Require(keyLabel != null && !string.IsNullOrWhiteSpace(keyLabel.text),
-                slotNames[i] + " has no visible key label.");
+                slotName + " has no visible key label.");
         }
 
         Require(FindInScene(scene, "Spell Demo Instructions") != null,
@@ -156,26 +158,23 @@ public static class SpellSystemValidator
         Require(enabledInBuild, "Data-Driven Spells scene is not enabled in Build Settings.");
     }
 
-    private static void ValidateLoadout(SpellCaster caster, int requiredSpellCount = 3)
+    private static void ValidateSlot(Scene scene, int slotIndex)
     {
-        var serialized = new SerializedObject(caster);
-        SerializedProperty spells = serialized.FindProperty("spells");
-        Require(spells.arraySize == SpellCaster.SlotCount,
-            "SpellCaster must expose exactly seven slots.");
-        for (int i = 0; i < requiredSpellCount; i++)
-            Require(spells.GetArrayElementAtIndex(i).objectReferenceValue != null,
-                "SpellCaster slot " + (i + 1) + " is empty.");
-    }
-
-    private static void ValidateSlot(Scene scene, string objectName, int expectedIndex)
-    {
+        string objectName = "Spell Slot " + (slotIndex + 1);
         GameObject gameObject = FindInScene(scene, objectName);
         Require(gameObject != null, "Missing spell slot: " + objectName);
         SpellSlotUI slot = gameObject.GetComponent<SpellSlotUI>();
         Require(slot != null, objectName + " has no SpellSlotUI component.");
-        var serialized = new SerializedObject(slot);
-        Require(serialized.FindProperty("slotIndex").intValue == expectedIndex,
-            objectName + " points at the wrong spell slot.");
+        Require(gameObject.GetComponent<Image>().color == Color.white,
+            objectName + " must use a white image tint.");
+        Spell expectedSpell = AssetDatabase.LoadAssetAtPath<Spell>(
+            "Assets/ScriptableObjects/Spells/" + SpellAssetNames[slotIndex] + ".asset");
+        Require(slot.Spell == expectedSpell,
+            objectName + " has the wrong Spell asset.");
+        Require(slot.InputAction != null && slot.InputAction.action != null,
+            objectName + " has no InputActionReference.");
+        Require(slot.InputAction.action.name == ActionNames[slotIndex],
+            objectName + " has the wrong input action.");
     }
 
     private static void RunRuntimeSmokeTest(Spell quickHeal)

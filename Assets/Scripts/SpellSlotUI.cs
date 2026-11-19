@@ -1,10 +1,12 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 public class SpellSlotUI : MonoBehaviour
 {
     [SerializeField] private SpellCaster caster;
-    [SerializeField, Range(0, SpellCaster.SlotCount - 1)] private int slotIndex;
+    [SerializeField] private Spell spell;
+    [SerializeField] private InputActionReference inputAction;
     [SerializeField] private Image spellImage;
     [SerializeField] private Text cooldownText;
 
@@ -12,6 +14,9 @@ public class SpellSlotUI : MonoBehaviour
     private Color cooldownColor;
     private Spell displayedSpell;
     private int displayedSeconds = -1;
+
+    public Spell Spell => spell;
+    public InputActionReference InputAction => inputAction;
 
     private void Awake()
     {
@@ -31,6 +36,7 @@ public class SpellSlotUI : MonoBehaviour
 
     private void OnEnable()
     {
+        if (inputAction != null && inputAction.action != null) inputAction.action.Enable();
         UpdateCooldownVisual();
     }
 
@@ -42,13 +48,16 @@ public class SpellSlotUI : MonoBehaviour
 
     private void Update()
     {
+        if (caster != null && spell != null && inputAction != null && inputAction.action != null
+            && inputAction.action.WasPressedThisFrame())
+            caster.TryCast(spell);
+
         RefreshSpell();
         UpdateCooldownVisual();
     }
 
     private void RefreshSpell()
     {
-        Spell spell = caster != null ? caster.GetSpell(slotIndex) : null;
         if (spell == displayedSpell) return;
 
         displayedSpell = spell;

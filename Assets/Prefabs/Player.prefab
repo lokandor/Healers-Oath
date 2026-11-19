@@ -236,14 +236,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e2c94b6a51f438d9c0e13f7b8246ad5, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::SpellCaster
-  spells:
-  - {fileID: 11400000, guid: a5a18b0e08c394ecba34ae2ba39d50a0, type: 2}
-  - {fileID: 11400000, guid: b99b7af3934a443d0a807897c12bb796, type: 2}
-  - {fileID: 11400000, guid: 794671c32eae346cb9d05dffa26586e0, type: 2}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
   globalCooldownDuration: 1.5
   partyRoot: {fileID: 0}
   selfHealth: {fileID: 5352369886195788089}

@@ -22,18 +22,6 @@ public class SpellCaster : MonoBehaviour
 {
     public const int SlotCount = 7;
 
-    private static readonly string[] ActionNames =
-    {
-        "Player/Spell1",
-        "Player/Spell2",
-        "Player/Spell3",
-        "Player/Spell4",
-        "Player/Spell5",
-        "Player/SpellQ",
-        "Player/SpellE"
-    };
-
-    [SerializeField] private List<Spell> spells = new List<Spell>(SlotCount);
     [SerializeField, Min(0f)] private float globalCooldownDuration = 1.5f;
     [SerializeField] private Transform partyRoot;
     [SerializeField] private Health selfHealth;
@@ -42,8 +30,6 @@ public class SpellCaster : MonoBehaviour
     private readonly List<Health> resolvedTargets = new List<Health>();
     private readonly List<Health> partyCandidates = new List<Health>();
     private readonly List<RaycastResult> pointerHits = new List<RaycastResult>();
-    private readonly InputAction[] spellActions = new InputAction[SlotCount];
-
     private CrowdControl crowdControl;
     private float globalCooldownEndsAt;
 
@@ -53,28 +39,9 @@ public class SpellCaster : MonoBehaviour
 
     private void Awake()
     {
-        EnsureSlotCount();
         crowdControl = GetComponent<CrowdControl>();
         if (selfHealth == null) selfHealth = GetComponent<Health>();
         if (selfHealth == null) selfHealth = GetComponentInChildren<Health>();
-
-        if (InputSystem.actions == null) return;
-        for (int i = 0; i < SlotCount; i++)
-            spellActions[i] = InputSystem.actions.FindAction(ActionNames[i], false);
-    }
-
-    private void Update()
-    {
-        for (int i = 0; i < spellActions.Length; i++)
-        {
-            InputAction action = spellActions[i];
-            if (action != null && action.WasPressedThisFrame()) TryCastSlot(i);
-        }
-    }
-
-    public Spell GetSpell(int slotIndex)
-    {
-        return slotIndex >= 0 && slotIndex < spells.Count ? spells[slotIndex] : null;
     }
 
     public float GetCooldownRemaining(Spell spell)
@@ -83,9 +50,8 @@ public class SpellCaster : MonoBehaviour
         return Mathf.Max(0f, endTime - Time.time);
     }
 
-    public bool TryCastSlot(int slotIndex)
+    public bool TryCast(Spell spell)
     {
-        Spell spell = GetSpell(slotIndex);
         Health primaryTarget = spell != null && spell.TargetType == SpellTargetType.Single
             ? GetHoveredTarget()
             : null;
@@ -255,16 +221,8 @@ public class SpellCaster : MonoBehaviour
         return null;
     }
 
-    private void EnsureSlotCount()
-    {
-        if (spells == null) spells = new List<Spell>(SlotCount);
-        while (spells.Count < SlotCount) spells.Add(null);
-        if (spells.Count > SlotCount) spells.RemoveRange(SlotCount, spells.Count - SlotCount);
-    }
-
     private void OnValidate()
     {
         globalCooldownDuration = Mathf.Max(0f, globalCooldownDuration);
-        EnsureSlotCount();
     }
 }
