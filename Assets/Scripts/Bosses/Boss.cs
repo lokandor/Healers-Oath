@@ -14,8 +14,9 @@ public class Boss : MonoBehaviour
     private float globalCooldown = 1f;
 
     [Header("Cast bar (OnGUI placeholder until the HUD card)")]
-    [SerializeField] private Vector2 castBarSize = new Vector2(320f, 26f);
-    [SerializeField] private float castBarDistanceFromTop = 40f;
+    [SerializeField] private Vector2 castBarSize = new Vector2(120f, 14f);
+    [SerializeField, Tooltip("World units from the boss's center to the cast bar below it.")]
+    private float castBarOffset = 0.9f;
     [SerializeField] private Color castBarColor = new Color(1f, 0.6f, 0.1f);
 
     public bool IsFighting => enabled && health.CurrentHP > 0;
@@ -244,11 +245,20 @@ public class Boss : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!IsFighting) return;
+        if (!IsFighting || Camera.main == null) return;
 
-        Rect bar = new Rect((Screen.width - castBarSize.x) / 2f, castBarDistanceFromTop, castBarSize.x, castBarSize.y);
-        Rect title = new Rect(bar.x, bar.y - castBarSize.y, bar.width, castBarSize.y);
-        GUIStyle centered = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+        Vector2 aboveBoss = ScreenPoint(Vector3.up * castBarOffset);
+        Vector2 belowBoss = ScreenPoint(Vector3.down * castBarOffset);
+        Rect title = new Rect(aboveBoss.x - castBarSize.x / 2f, aboveBoss.y - castBarSize.y, castBarSize.x, castBarSize.y);
+        Rect bar = new Rect(belowBoss.x - castBarSize.x / 2f, belowBoss.y, castBarSize.x, castBarSize.y);
+        GUIStyle centered = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontStyle = FontStyle.Bold,
+            fontSize = Mathf.RoundToInt(castBarSize.y * 0.8f),
+            wordWrap = false,
+            clipping = TextClipping.Overflow
+        };
 
         GUI.Label(title, data.displayName + " - " + CurrentPhase.name, centered);
         if (!IsCasting) return;
@@ -257,6 +267,13 @@ public class Boss : MonoBehaviour
         DrawBox(bar, new Color(0f, 0f, 0f, 0.7f));
         DrawBox(new Rect(bar.x, bar.y, bar.width * progress, bar.height), castBarColor);
         GUI.Label(bar, castName, centered);
+    }
+
+    // Screen y counts up from the bottom, GUI y counts down from the top.
+    private Vector2 ScreenPoint(Vector3 offsetFromBoss)
+    {
+        Vector3 screen = Camera.main.WorldToScreenPoint(transform.position + offsetFromBoss);
+        return new Vector2(screen.x, Screen.height - screen.y);
     }
 
     private static void DrawBox(Rect rect, Color color)
