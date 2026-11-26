@@ -47,7 +47,7 @@ public class AoeTelegraph : MonoBehaviour
         UpdateFill(Mathf.Clamp01(progress));
         if (progress < 1f) return;
 
-        foreach (Health member in Party.AliveMembers())
+        foreach (Health member in PartyMember.AliveMembers())
             if (Contains(member.transform.position)) ability.Hit(member);
         Destroy(gameObject);
     }

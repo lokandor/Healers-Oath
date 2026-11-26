@@ -1304,34 +1304,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 1230990234}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 94ecfcbfbeb721b4d9f0e1d04c103237, type: 3}
+  m_Script: {fileID: 11500000, guid: e4c192e96a1841c0918c3894ba278bff, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DamagePattern
-  targetMode: 0
-  targetRoot: {fileID: 1476265608}
-  singleTarget: {fileID: 0}
-  attackInterval: 1
-  initialDelay: 1
-  attacks:
-  - name: Basic Attack
-    damageMode: 0
-    damage: 10
-    statusEffects: []
-    cooldown: 1
-    weight: 7
-  - name: Heavy Attack
-    damageMode: 1
-    damage: 30
-    statusEffects: []
-    cooldown: 1
-    weight: 1
-  - name: Heavy Attack
-    damageMode: 1
-    damage: 0
-    statusEffects:
-    - {fileID: 11400000, guid: dd2a01c07361b084da028771cb5ee84c, type: 2}
-    cooldown: 1
-    weight: 2
+  m_EditorClassIdentifier: Assembly-CSharp::Boss
+  data: {fileID: 11400000, guid: 6e58ae2d472941fd9c8fa0502d924bd6, type: 2}
+  tank: {fileID: 0}
+  telegraphMaterial: {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  globalCooldown: 1
 --- !u!114 &1230990238
 MonoBehaviour:
   m_ObjectHideFlags: 0

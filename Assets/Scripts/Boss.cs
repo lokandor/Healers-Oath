@@ -156,7 +156,7 @@ public class Boss : MonoBehaviour
 
     private List<Health> ChooseTargets(BossAbility ability)
     {
-        List<Health> alive = Party.AliveMembers();
+        List<Health> alive = PartyMember.AliveMembers();
         if (alive.Count == 0) return alive;
 
         switch (ability.target)
