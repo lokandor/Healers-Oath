@@ -19,5 +19,6 @@ MonoBehaviour:
   castTime: 0
   range: 0
   targetType: 2
-  effects:
-  - {fileID: 11400000, guid: a6d93bcf644094f56a9e46b366fa7644, type: 2}
+  healAmount: 15
+  damageAmount: 0
+  statusEffect: {fileID: 0}

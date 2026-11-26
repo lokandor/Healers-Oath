@@ -29,16 +29,15 @@ public static class SpellSystemValidator
     public static void Validate()
     {
         Spell quickHeal = ValidateSpell(
-            "QuickHeal", 3f, typeof(HealSpellEffect), SpellTargetType.Single, 30f);
+            "QuickHeal", 3f, 20, null, SpellTargetType.Single, 30f);
         ValidateSpell(
-            "GreaterHeal", 5f, typeof(HealSpellEffect), SpellTargetType.Single, 30f);
+            "GreaterHeal", 5f, 50, null, SpellTargetType.Single, 30f);
         ValidateSpell(
-            "Regeneration", 6f, typeof(ApplyStatusEffectSpellEffect), SpellTargetType.Single, 30f);
-        ValidateSpell("SelfHeal", 5f, typeof(HealSpellEffect), SpellTargetType.Self);
-        ValidateSpell("PartyHeal", 8f, typeof(HealSpellEffect), SpellTargetType.Party);
-        ValidateSpell("AreaHeal", 6f, typeof(HealSpellEffect), SpellTargetType.Area, 4f);
-        ValidateSpell("PartyRegeneration", 10f,
-            typeof(ApplyStatusEffectSpellEffect), SpellTargetType.Party);
+            "Regeneration", 6f, 0, "Regeneration", SpellTargetType.Single, 30f);
+        ValidateSpell("SelfHeal", 5f, 20, null, SpellTargetType.Self);
+        ValidateSpell("PartyHeal", 8f, 15, null, SpellTargetType.Party);
+        ValidateSpell("AreaHeal", 6f, 25, null, SpellTargetType.Area, 4f);
+        ValidateSpell("PartyRegeneration", 10f, 0, "Regeneration", SpellTargetType.Party);
         ValidateInputActions();
         ValidatePrefabs();
         ValidatePrototypeScene();
@@ -48,7 +47,7 @@ public static class SpellSystemValidator
     }
 
     private static Spell ValidateSpell(
-        string assetName, float cooldown, System.Type effectType,
+        string assetName, float cooldown, int healAmount, string statusEffectName,
         SpellTargetType targetType = SpellTargetType.Single, float range = 0f)
     {
         string path = "Assets/ScriptableObjects/Spells/" + assetName + ".asset";
@@ -63,9 +62,13 @@ public static class SpellSystemValidator
             spell.DisplayName + " has an unexpected target type.");
         Require(Mathf.Approximately(spell.Range, range),
             spell.DisplayName + " has an unexpected range.");
-        Require(spell.Effects.Count == 1 && spell.Effects[0] != null
-            && spell.Effects[0].GetType() == effectType,
-            spell.DisplayName + " has an unexpected effect list.");
+        Require(spell.HealAmount == healAmount && spell.DamageAmount == 0,
+            spell.DisplayName + " has unexpected healing or damage values.");
+        StatusEffect expectedStatus = statusEffectName == null ? null
+            : AssetDatabase.LoadAssetAtPath<StatusEffect>(
+                "Assets/ScriptableObjects/StatusEffects/" + statusEffectName + ".asset");
+        Require(spell.StatusEffect == expectedStatus,
+            spell.DisplayName + " has an unexpected status effect.");
         return spell;
     }
 
@@ -184,6 +187,7 @@ public static class SpellSystemValidator
         GameObject casterObject = new GameObject("Spell Caster Test");
         GameObject targetObject = new GameObject("Spell Target Test");
         StatusEffect castingBlock = null;
+        Spell damageSpell = null;
         try
         {
             Health casterHealth = casterObject.AddComponent<Health>();
@@ -208,6 +212,19 @@ public static class SpellSystemValidator
                 && failure == SpellCastFailure.GlobalCooldown,
                 "Global cooldown did not block a different spell.");
 
+            damageSpell = ScriptableObject.CreateInstance<Spell>();
+            var damageData = new SerializedObject(damageSpell);
+            damageData.FindProperty("damageAmount").intValue = 10;
+            damageData.ApplyModifiedPropertiesWithoutUndo();
+            damageSpell.Apply(targetHealth);
+            Require(targetHealth.CurrentHP == 80, "Spell damage did not reduce HP.");
+
+            Spell regeneration = AssetDatabase.LoadAssetAtPath<Spell>(
+                "Assets/ScriptableObjects/Spells/Regeneration.asset");
+            regeneration.Apply(targetHealth);
+            Require(targetHealth.GetComponent<StatusEffects>().Has(regeneration.StatusEffect),
+                "Spell status effect was not applied.");
+
             castingBlock = ScriptableObject.CreateInstance<StatusEffect>();
             castingBlock.blocksCasting = true;
             statusEffects.Apply(castingBlock);
@@ -223,6 +240,7 @@ public static class SpellSystemValidator
         finally
         {
             if (castingBlock != null) Object.DestroyImmediate(castingBlock);
+            if (damageSpell != null) Object.DestroyImmediate(damageSpell);
             Object.DestroyImmediate(targetObject);
             Object.DestroyImmediate(casterObject);
         }

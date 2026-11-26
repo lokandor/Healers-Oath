@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 public enum SpellTargetType
@@ -20,7 +19,9 @@ public class Spell : ScriptableObject
     [SerializeField, Min(0f)] private float castTime;
     [SerializeField, Min(0f)] private float range = 30f;
     [SerializeField] private SpellTargetType targetType = SpellTargetType.Single;
-    [SerializeField] private List<SpellEffect> effects = new List<SpellEffect>();
+    [SerializeField, Min(0)] private int healAmount;
+    [SerializeField, Min(0)] private int damageAmount;
+    [SerializeField] private StatusEffect statusEffect;
 
     public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? name : displayName;
     public Sprite Icon => icon;
@@ -29,7 +30,23 @@ public class Spell : ScriptableObject
     public float CastTime => Mathf.Max(0f, castTime);
     public float Range => Mathf.Max(0f, range);
     public SpellTargetType TargetType => targetType;
-    public IReadOnlyList<SpellEffect> Effects => effects;
+    public int HealAmount => Mathf.Max(0, healAmount);
+    public int DamageAmount => Mathf.Max(0, damageAmount);
+    public StatusEffect StatusEffect => statusEffect;
+
+    public void Apply(Health target)
+    {
+        if (target == null) return;
+
+        if (DamageAmount > 0) target.Damage(DamageAmount);
+        if (target.CurrentHP <= 0) return;
+        if (HealAmount > 0) target.Heal(HealAmount);
+
+        if (statusEffect == null) return;
+        StatusEffects receiver = target.GetComponent<StatusEffects>();
+        if (receiver == null) receiver = target.gameObject.AddComponent<StatusEffects>();
+        receiver.Apply(statusEffect);
+    }
 
     private void OnValidate()
     {
@@ -37,5 +54,7 @@ public class Spell : ScriptableObject
         manaCost = Mathf.Max(0, manaCost);
         castTime = Mathf.Max(0f, castTime);
         range = Mathf.Max(0f, range);
+        healAmount = Mathf.Max(0, healAmount);
+        damageAmount = Mathf.Max(0, damageAmount);
     }
 }

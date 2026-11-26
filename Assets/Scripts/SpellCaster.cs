@@ -63,10 +63,7 @@ public class SpellCaster : MonoBehaviour
         if (!PrepareCast(spell, primaryTarget, out failure)) return false;
 
         foreach (Health target in resolvedTargets)
-        {
-            foreach (SpellEffect effect in spell.Effects)
-                if (effect != null) effect.Apply(gameObject, target);
-        }
+            spell.Apply(target);
 
         float now = Time.time;
         cooldownEndsAt[spell] = now + spell.Cooldown;
