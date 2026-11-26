@@ -13,6 +13,11 @@ public class Boss : MonoBehaviour
     [SerializeField, Min(0f), Tooltip("Pause after each ability, in seconds.")]
     private float globalCooldown = 1f;
 
+    [Header("Cast bar (OnGUI placeholder until the HUD card)")]
+    [SerializeField] private Vector2 castBarSize = new Vector2(320f, 26f);
+    [SerializeField] private float castBarDistanceFromTop = 40f;
+    [SerializeField] private Color castBarColor = new Color(1f, 0.6f, 0.1f);
+
     public string DisplayName => data != null ? data.displayName : name;
     public BossPhase CurrentPhase => data.phases[phaseIndex];
     public string CastName { get; private set; }
@@ -215,6 +220,32 @@ public class Boss : MonoBehaviour
     private float DistanceTo(Health member)
     {
         return Vector2.Distance(transform.position, member.transform.position);
+    }
+
+    private void OnGUI()
+    {
+        if (!IsFighting) return;
+
+        Rect bar = new Rect((Screen.width - castBarSize.x) / 2f, castBarDistanceFromTop, castBarSize.x, castBarSize.y);
+        GUIStyle centered = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+
+        Rect title = new Rect(bar.x, bar.y - castBarSize.y, bar.width, castBarSize.y);
+        GUI.Label(title, DisplayName + " - " + CurrentPhase.name, centered);
+
+        if (!IsCasting) return;
+
+        Rect filled = new Rect(bar.x, bar.y, bar.width * CastProgress, bar.height);
+        DrawBox(bar, new Color(0f, 0f, 0f, 0.7f));
+        DrawBox(filled, castBarColor);
+        GUI.Label(bar, CastName, centered);
+    }
+
+    private static void DrawBox(Rect rect, Color color)
+    {
+        Color previous = GUI.color;
+        GUI.color = color;
+        GUI.DrawTexture(rect, Texture2D.whiteTexture);
+        GUI.color = previous;
     }
 
     private float AngleFromBoss(Vector2 spot)

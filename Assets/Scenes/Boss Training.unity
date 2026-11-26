@@ -3208,9 +3208,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 98b0da1ebd304b0fb3e70727becf4aa1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Encounter
-  castBarSize: {x: 320, y: 26}
-  castBarDistanceFromTop: 40
-  castBarColor: {r: 1, g: 0.6, b: 0.1, a: 1}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
