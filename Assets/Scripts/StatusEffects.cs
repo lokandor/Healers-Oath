@@ -21,6 +21,7 @@ public class StatusEffects : MonoBehaviour
     // and one stack is added (up to the effect's maxStacks).
     public void Apply(StatusEffect effect)
     {
+        if (effect == null) return;
         ActiveEffect existing = Find(effect);
 
         if (existing != null)
@@ -98,14 +99,14 @@ public class StatusEffects : MonoBehaviour
         {
             ActiveEffect current = active[i];
 
-            // Damage over time.
-            if (current.effect.damagePerTick > 0)
+            // Only count time while the effect is active, including its final tick.
+            if (current.effect.damagePerTick > 0 || current.effect.healingPerTick > 0)
             {
-                current.timeToNextTick -= Time.deltaTime;
-                if (current.timeToNextTick <= 0f)
+                current.timeToNextTick -= Mathf.Min(Time.deltaTime, Mathf.Max(0f, current.timeLeft));
+                while (current.timeToNextTick <= 0f)
                 {
-                    current.timeToNextTick += current.effect.tickInterval;
-                    DealTickDamage(current.effect, current.effect.damagePerTick * current.stacks);
+                    current.timeToNextTick += Mathf.Max(0.01f, current.effect.tickInterval);
+                    ApplyTick(current);
                 }
             }
 
@@ -118,11 +119,16 @@ public class StatusEffects : MonoBehaviour
         }
     }
 
-    private void DealTickDamage(StatusEffect effect, int amount)
+    private void ApplyTick(ActiveEffect current)
     {
-        // TODO: when the Health component is in main, replace the log with:
-        GetComponent<Health>().Damage(amount);
-        Debug.Log(effect.displayName + " ticks for " + amount + " on " + name);
+        Health health = GetComponent<Health>();
+        if (health == null || !health.isActiveAndEnabled || health.CurrentHP <= 0) return;
+        PartyMember member = GetComponent<PartyMember>();
+        if (member != null && !member.Alive) return;
+
+        health.Damage(current.effect.damagePerTick * current.stacks);
+        if (health.CurrentHP > 0)
+            health.Heal(current.effect.healingPerTick * current.stacks);
     }
 
     private ActiveEffect Find(StatusEffect effect)

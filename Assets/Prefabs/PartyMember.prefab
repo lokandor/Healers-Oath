@@ -103,9 +103,10 @@ GameObject:
   - component: {fileID: 662962257765008689}
   - component: {fileID: 1576995554405212768}
   - component: {fileID: 7716024914352273689}
+  - component: {fileID: 389835969234546283}
   m_Layer: 0
   m_Name: PartyMember
-  m_TagString: Untagged
+  m_TagString: Ally
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -151,3 +152,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1d926f1a17a475795c32d92a35635b3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PartyMember
+  alive: 1
+--- !u!114 &389835969234546283
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9100442041223115654}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94ecfcbfbeb721b4d9f0e1d04c103237, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DamagePattern
+  targetMode: 2
+  targetRoot: {fileID: 0}
+  singleTarget: {fileID: 0}
+  attackInterval: 1
+  initialDelay: 1
+  attacks:
+  - name: Basic Attack
+    damageMode: 0
+    damage: 1
+    statusEffects: []
+    cooldown: 1
+    weight: 9
+  - name: Heavy Attack
+    damageMode: 1
+    damage: 3
+    statusEffects: []
+    cooldown: 1
+    weight: 1

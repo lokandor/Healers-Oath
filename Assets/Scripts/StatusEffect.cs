@@ -19,8 +19,10 @@ public class StatusEffect : ScriptableObject
 
     // Damage over time: every tickInterval seconds the unit loses damagePerTick HP per stack.
     // Leave damagePerTick at 0 for effects that deal no damage.
-    public float tickInterval = 1f;
-    public int damagePerTick = 0;
+    [Min(0.01f)] public float tickInterval = 1f;
+    [Min(0)] public int damagePerTick = 0;
+    [Min(0), Tooltip("HP restored each tick per stack. Set damagePerTick to zero for a healing-only effect.")]
+    public int healingPerTick = 0;
 
     // Crowd control: a root blocks movement, a stun blocks movement and casting.
     public bool blocksMovement = false;
