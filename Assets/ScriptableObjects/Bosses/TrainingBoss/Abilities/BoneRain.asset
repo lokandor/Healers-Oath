@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ee78514b1304d289aaf1f815a1e762b, type: 3}
+  m_Name: BoneRain
+  m_EditorClassIdentifier: Assembly-CSharp::BossAbility
+  displayName: Bone Rain
+  castTime: 1.5
+  cooldown: 20
+  firstUseAfter: 12
+  damageMode: 0
+  damage: 20
+  statusEffects: []
+  target: 4
+  shape: 1
+  placement: 2
+  radius: 1.5
+  innerRadius: 1
+  coneAngle: 90
+  lineLength: 10
+  lineWidth: 2
+  count: 6
+  angleStep: 90
+  arenaRadius: 7
+  waves: 3
+  waveInterval: 1
