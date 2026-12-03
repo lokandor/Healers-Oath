@@ -11,9 +11,9 @@ GameObject:
   - component: {fileID: 3760764004375562887}
   - component: {fileID: 3448379477628470307}
   - component: {fileID: 7322355498074976257}
-  - component: {fileID: 6528489459115292222}
+  - component: {fileID: 5329293638076835268}
   m_Layer: 5
-  m_Name: HealSpell
+  m_Name: SpellSlot
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -59,7 +59,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.37254906, g: 0.8666667, b: 0.63339585, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -76,7 +76,7 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &6528489459115292222
+--- !u!114 &5329293638076835268
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -85,12 +85,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 2475045889147736870}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c61d98acb8083cb4980ef14a794f033e, type: 3}
+  m_Script: {fileID: 11500000, guid: b5d178e43a6c4f90a2e75c1d8936bf04, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MouseoverHeal
-  activationKey: 41
-  healAmount: 10
-  statusEffects: []
-  cooldownDuration: 3
+  m_EditorClassIdentifier: Assembly-CSharp::SpellSlotUI
+  caster: {fileID: 0}
+  spell: {fileID: 0}
+  inputAction: {fileID: 0}
   spellImage: {fileID: 7322355498074976257}
   cooldownText: {fileID: 0}
