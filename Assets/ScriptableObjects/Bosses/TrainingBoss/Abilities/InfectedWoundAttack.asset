@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ee78514b1304d289aaf1f815a1e762b, type: 3}
+  m_Name: InfectedWoundAttack
+  m_EditorClassIdentifier: Assembly-CSharp::BossAbility
+  displayName: Infected Wound
+  castTime: 0
+  cooldown: 10
+  firstUseAfter: 2
+  damageMode: 0
+  damage: 0
+  statusEffects:
+  - {fileID: 11400000, guid: dd2a01c07361b084da028771cb5ee84c, type: 2}
+  target: 1
+  shape: 0
+  placement: 0
+  radius: 2
+  innerRadius: 1
+  coneAngle: 90
+  lineLength: 10
+  lineWidth: 2
+  count: 1
+  angleStep: 90
+  arenaRadius: 8
+  waves: 1
+  waveInterval: 1

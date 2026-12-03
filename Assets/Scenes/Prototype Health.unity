@@ -166,7 +166,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: c631a2e72a0646ac9ca9c451bd917c25, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PartyHealthBars
   template: {fileID: 0}
 --- !u!1 &477585578
@@ -235,7 +235,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 073797afb82c5a1438f328866b10b3f0, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.2D.Runtime::UnityEngine.Rendering.Universal.Light2D
   m_ComponentVersion: 4
   m_LightType: 4
@@ -683,7 +683,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2475045889147736870, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
       propertyPath: m_Name
-      value: HoT
+      value: Spell Slot 3
       objectReference: {fileID: 0}
     - target: {fileID: 3760764004375562887, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
       propertyPath: m_Pivot.x
@@ -765,30 +765,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6528489459115292222, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
-      propertyPath: healAmount
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 6528489459115292222, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
-      propertyPath: activationKey
-      value: 43
-      objectReference: {fileID: 0}
-    - target: {fileID: 6528489459115292222, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
-      propertyPath: cooldownDuration
-      value: 6
-      objectReference: {fileID: 0}
-    - target: {fileID: 6528489459115292222, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
-      propertyPath: statusEffects.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 6528489459115292222, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
-      propertyPath: 'statusEffects.Array.data[0]'
-      value: 
-      objectReference: {fileID: 11400000, guid: 41c23c7e2b6246d4a6a43a3e0e926ac2, type: 2}
+    - target: {fileID: 5329293638076835268, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
+      propertyPath: spell
+      value:
+      objectReference: {fileID: 11400000, guid: 794671c32eae346cb9d05dffa26586e0, type: 2}
+    - target: {fileID: 5329293638076835268, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
+      propertyPath: inputAction
+      value:
+      objectReference: {fileID: 11400000, guid: 3d11be8a224b54cb1ab6a480d3576dbe, type: 2}
     - target: {fileID: 7322355498074976257, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
       propertyPath: m_Sprite
-      value: 
-      objectReference: {fileID: 21300000, guid: f01caebbcd095ab4190c851b5cf0d0f8, type: 3}
+      value:
+      objectReference: {fileID: 21300000, guid: 767b299f10dee10499a386f9d8f2672f, type: 3}
     - target: {fileID: 7322355498074976257, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
       propertyPath: m_Color.b
       value: 1
@@ -826,6 +814,7 @@ GameObject:
   - component: {fileID: 1025434150}
   - component: {fileID: 1025434154}
   - component: {fileID: 1025434155}
+  - component: {fileID: 1025434156}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -859,7 +848,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5603e80d8f17d30eda47760d2836d324, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   moveSpeed: 5
 --- !u!61 &1025434151
@@ -1005,7 +994,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 849b7130e3bf95cb4bf954e675abc8b0, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::CrowdControl
 --- !u!114 &1025434155
 MonoBehaviour:
@@ -1017,9 +1006,24 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0479e950c295e3e7d80f9b3cce81b188, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffects
   active: []
+--- !u!114 &1025434156
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1025434148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e2c94b6a51f438d9c0e13f7b8246ad5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::SpellCaster
+  globalCooldownDuration: 1.5
+  partyRoot: {fileID: 1476265608}
+  selfHealth: {fileID: 1027680638}
 --- !u!1001 &1027680636
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1086,6 +1090,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 662962257765008689, guid: f53c3d8bf3a59234cb10958d78b23338, type: 3}
   m_PrefabInstance: {fileID: 1027680636}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1027680638 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1576995554405212768, guid: f53c3d8bf3a59234cb10958d78b23338, type: 3}
+  m_PrefabInstance: {fileID: 1027680636}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a625ab7cec709ef46867d9acadc31623, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Health
 --- !u!224 &1081525098 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 4131370722300409233, guid: eecfa9c981442124ab630c7759eb3f1f, type: 3}
@@ -1101,7 +1116,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2475045889147736870, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
       propertyPath: m_Name
-      value: HealSpell 1
+      value: Spell Slot 1
       objectReference: {fileID: 0}
     - target: {fileID: 3760764004375562887, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
       propertyPath: m_Pivot.x
@@ -1183,14 +1198,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6528489459115292222, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
-      propertyPath: healAmount
-      value: 20
-      objectReference: {fileID: 0}
+    - target: {fileID: 5329293638076835268, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
+      propertyPath: spell
+      value:
+      objectReference: {fileID: 11400000, guid: a5a18b0e08c394ecba34ae2ba39d50a0, type: 2}
+    - target: {fileID: 5329293638076835268, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
+      propertyPath: inputAction
+      value:
+      objectReference: {fileID: 11400000, guid: c76a9552354dc40b0929421650b8040e, type: 2}
     - target: {fileID: 7322355498074976257, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
       propertyPath: m_Sprite
-      value: 
-      objectReference: {fileID: 21300000, guid: 35ca820f87bb0384eb185d056b78ee2d, type: 3}
+      value:
+      objectReference: {fileID: 21300000, guid: c70cda1c09d659242bfbdab6b581831d, type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1305,7 +1324,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 94ecfcbfbeb721b4d9f0e1d04c103237, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::DamagePattern
   targetMode: 0
   targetRoot: {fileID: 1476265608}
@@ -1342,7 +1361,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a625ab7cec709ef46867d9acadc31623, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHP: 1000
   hpImage: {fileID: 0}
@@ -1356,7 +1375,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 2475045889147736870, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
       propertyPath: m_Name
-      value: HealSpell 2
+      value: Spell Slot 2
       objectReference: {fileID: 0}
     - target: {fileID: 3760764004375562887, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
       propertyPath: m_Pivot.x
@@ -1438,22 +1457,18 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 6528489459115292222, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
-      propertyPath: healAmount
-      value: 50
-      objectReference: {fileID: 0}
-    - target: {fileID: 6528489459115292222, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
-      propertyPath: activationKey
-      value: 42
-      objectReference: {fileID: 0}
-    - target: {fileID: 6528489459115292222, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
-      propertyPath: cooldownDuration
-      value: 5
-      objectReference: {fileID: 0}
+    - target: {fileID: 5329293638076835268, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
+      propertyPath: spell
+      value:
+      objectReference: {fileID: 11400000, guid: b99b7af3934a443d0a807897c12bb796, type: 2}
+    - target: {fileID: 5329293638076835268, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
+      propertyPath: inputAction
+      value:
+      objectReference: {fileID: 11400000, guid: 9355dc540ee9940a08c922f845411f58, type: 2}
     - target: {fileID: 7322355498074976257, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
       propertyPath: m_Sprite
-      value: 
-      objectReference: {fileID: 21300000, guid: ad07527a07f828544b6f6a2a7f00e678, type: 3}
+      value:
+      objectReference: {fileID: 21300000, guid: 036f6b36f2256594e913d9ed5eb2c340, type: 3}
     - target: {fileID: 7322355498074976257, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
       propertyPath: m_Color.b
       value: 1
@@ -1784,7 +1799,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: bcc365ce458714b31ab77bb8665f36d8, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::CameraFollow
   target: {fileID: 1025434149}
   smoothTime: 0.15
@@ -1806,7 +1821,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalCameraData
   m_RenderShadows: 1
   m_RequiresDepthTextureOption: 2
@@ -2248,7 +2263,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GraphicRaycaster
   m_IgnoreReversedGraphics: 1
   m_BlockingObjects: 0
@@ -2265,7 +2280,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
   m_UiScaleMode: 0
   m_ReferencePixelsPerUnit: 100
@@ -2681,7 +2696,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6347442148466722094, guid: eecfa9c981442124ab630c7759eb3f1f, type: 3}
       propertyPath: target
-      value: 
+      value:
       objectReference: {fileID: 1230990238}
     - target: {fileID: 7535956553999714818, guid: eecfa9c981442124ab630c7759eb3f1f, type: 3}
       propertyPath: m_IsActive
@@ -2733,7 +2748,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 01614664b831546d2ae94a42149d80ac, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: Unity.InputSystem::UnityEngine.InputSystem.UI.InputSystemUIInputModule
   m_SendPointerHoverToParent: 1
   m_MoveRepeatDelay: 0.5
@@ -2764,7 +2779,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76c392e42b5098c458856cdf6ecaaaa1, type: 3}
-  m_Name: 
+  m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.EventSystems.EventSystem
   m_FirstSelected: {fileID: 0}
   m_sendNavigationEvents: 1

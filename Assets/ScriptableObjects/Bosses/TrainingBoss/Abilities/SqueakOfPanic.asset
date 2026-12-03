@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ee78514b1304d289aaf1f815a1e762b, type: 3}
+  m_Name: SqueakOfPanic
+  m_EditorClassIdentifier: Assembly-CSharp::BossAbility
+  displayName: Squeak of Panic
+  castTime: 1
+  cooldown: 999
+  firstUseAfter: 0
+  damageMode: 0
+  damage: 10
+  statusEffects: []
+  target: 4
+  shape: 0
+  placement: 0
+  radius: 2
+  innerRadius: 1
+  coneAngle: 90
+  lineLength: 10
+  lineWidth: 2
+  count: 1
+  angleStep: 90
+  arenaRadius: 8
+  waves: 1
+  waveInterval: 1
