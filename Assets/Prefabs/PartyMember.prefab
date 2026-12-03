@@ -165,9 +165,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94ecfcbfbeb721b4d9f0e1d04c103237, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DamagePattern
-  targetMode: 2
-  targetRoot: {fileID: 0}
-  singleTarget: {fileID: 0}
   attackInterval: 1
   initialDelay: 1
   attacks:
