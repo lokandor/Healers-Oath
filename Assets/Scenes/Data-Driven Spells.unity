@@ -264,7 +264,7 @@ PrefabInstance:
     - target: {fileID: 5329293638076835268, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
       propertyPath: spell
       value:
-      objectReference: {fileID: 11400000, guid: 131751e7b99d44a00a2b01141cceac3a, type: 2}
+      objectReference: {fileID: 11400000, guid: 965e9e3122394c49a46f15380dfa0ad2, type: 2}
     - target: {fileID: 5329293638076835268, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
       propertyPath: inputAction
       value:
@@ -2610,9 +2610,9 @@ MonoBehaviour:
     m_LineSpacing: 1
   m_Text: 'DATA-DRIVEN SPELLS
 
-    Hover a party frame: 1 Quick Heal | 2 Greater Heal | 3 Regeneration
+    Hover a party frame: 1 Quick Heal | 2 Greater Heal | 3 Regeneration | 4 Protective Ward
 
-    No target needed: 4 Self Heal | 5 Party Heal | Q Area Heal | E Party Regeneration
+    No target needed: 5 Party Heal | Q Area Heal | E Party Regeneration
 
     The boss damages the party automatically. Cooldowns and global cooldown are enabled.'
 --- !u!222 &1576551532

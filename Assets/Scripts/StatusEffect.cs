@@ -24,6 +24,9 @@ public class StatusEffect : ScriptableObject
     [Min(0), Tooltip("HP restored each tick per stack. Set damagePerTick to zero for a healing-only effect.")]
     public int healingPerTick = 0;
 
+    [Min(0), Tooltip("Damage absorbed when this effect is applied. Zero disables the shield.")]
+    public int absorbAmount = 0;
+
     // Crowd control: a root blocks movement, a stun blocks movement and casting.
     public bool blocksMovement = false;
     public bool blocksCasting = false;

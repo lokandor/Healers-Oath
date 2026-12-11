@@ -46,6 +46,11 @@ public class Health : MonoBehaviour
     {
         if (amount <= 0) return;
 
+        StatusEffects effects = GetComponent<StatusEffects>();
+        if (effects != null && effects.isActiveAndEnabled)
+            amount = effects.AbsorbDamage(amount);
+        if (amount <= 0) return;
+
         CurrentHP -= Mathf.Min(amount, CurrentHP);
 
         if (CurrentHP == 0)
