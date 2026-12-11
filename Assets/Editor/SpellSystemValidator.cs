@@ -22,7 +22,7 @@ public static class SpellSystemValidator
     private static readonly string[] SpellAssetNames =
     {
         "QuickHeal", "GreaterHeal", "Regeneration", "SelfHeal",
-        "PartyHeal", "AreaHeal", "PartyRegeneration"
+        "PartyHeal", "AreaHeal", "Revive"
     };
 
     [MenuItem("Tools/Healer's Oath/Validate Spell System")]
@@ -38,11 +38,16 @@ public static class SpellSystemValidator
         ValidateSpell("PartyHeal", 8f, 15, null, SpellTargetType.Party);
         ValidateSpell("AreaHeal", 6f, 25, null, SpellTargetType.Area, 4f);
         ValidateSpell("PartyRegeneration", 10f, 0, "Regeneration", SpellTargetType.Party);
+        Spell revive = ValidateSpell("Revive", 60f, 0, null,
+            SpellTargetType.DeadPartyMember, 30f);
+        Require(revive.ReviveHealthPercent == 30,
+            "Revive must restore 30% of maximum HP.");
         ValidateInputActions();
         ValidatePrefabs();
         ValidatePrototypeScene();
         ValidateDemoScene();
         RunRuntimeSmokeTest(quickHeal);
+        RunReviveSmokeTest(quickHeal, revive);
         Debug.Log("Spell system validation passed.");
     }
 
@@ -154,6 +159,10 @@ public static class SpellSystemValidator
 
         Require(FindInScene(scene, "Spell Demo Instructions") != null,
             "Data-Driven Spells scene has no instructions panel.");
+        GameObject bossObject = FindInScene(scene, "Boss");
+        Boss boss = bossObject != null ? bossObject.GetComponent<Boss>() : null;
+        Require(boss != null && new SerializedObject(boss).FindProperty("data").objectReferenceValue != null,
+            "Data-Driven Spells scene needs a Boss with BossData to damage the party.");
 
         bool enabledInBuild = false;
         foreach (EditorBuildSettingsScene buildScene in EditorBuildSettings.scenes)
@@ -242,6 +251,62 @@ public static class SpellSystemValidator
             if (castingBlock != null) Object.DestroyImmediate(castingBlock);
             if (damageSpell != null) Object.DestroyImmediate(damageSpell);
             Object.DestroyImmediate(targetObject);
+            Object.DestroyImmediate(casterObject);
+        }
+    }
+
+    private static void RunReviveSmokeTest(Spell quickHeal, Spell revive)
+    {
+        BossAbility gnaw = AssetDatabase.LoadAssetAtPath<BossAbility>(
+            "Assets/ScriptableObjects/Bosses/TrainingBoss/Abilities/Gnaw.asset");
+        Require(gnaw != null && gnaw.damage > 0,
+            "Training boss Gnaw ability must deal damage.");
+
+        GameObject casterObject = new GameObject("Revive Caster Test");
+        GameObject allyObject = new GameObject("Revive Ally Test");
+        try
+        {
+            Health casterHealth = casterObject.AddComponent<Health>();
+            CrowdControl crowdControl = casterObject.AddComponent<CrowdControl>();
+            SpellCaster caster = casterObject.AddComponent<SpellCaster>();
+            Health allyHealth = allyObject.AddComponent<Health>();
+            PartyMember ally = allyObject.AddComponent<PartyMember>();
+            DamagePattern allyAI = allyObject.AddComponent<DamagePattern>();
+
+            InvokeAwake(casterHealth);
+            InvokeAwake(crowdControl);
+            InvokeAwake(caster);
+            InvokeAwake(allyHealth);
+            InvokeAwake(allyAI);
+
+            Require(!caster.CanCast(revive, allyHealth, out SpellCastFailure failure)
+                && failure == SpellCastFailure.InvalidTarget,
+                "Revive accepted a living companion.");
+            for (int i = 0; i < allyHealth.MaxHP && allyHealth.CurrentHP > 0; i++)
+                gnaw.Hit(allyHealth);
+            Require(!ally.Alive && !PartyMember.AliveMembers().Contains(allyHealth),
+                "Boss damage did not remove the dead companion from the active party.");
+            Require(!(bool)typeof(DamagePattern).GetMethod("CanAct",
+                BindingFlags.Instance | BindingFlags.NonPublic).Invoke(allyAI, null),
+                "Dead companion AI is still active.");
+            Require(!caster.CanCast(quickHeal, allyHealth, out failure)
+                && failure == SpellCastFailure.InvalidTarget,
+                "A regular heal accepted a dead companion.");
+            Require(caster.TryCast(revive, allyHealth, out failure),
+                "Revive failed on a dead companion: " + failure);
+            Require(ally.Alive && allyHealth.CurrentHP == 30
+                && PartyMember.AliveMembers().Contains(allyHealth),
+                "Revive did not restore the companion to the active party at 30% HP.");
+            Require((bool)typeof(DamagePattern).GetMethod("CanAct",
+                BindingFlags.Instance | BindingFlags.NonPublic).Invoke(allyAI, null),
+                "Companion AI did not resume after revive.");
+            Require(!caster.CanCast(revive, allyHealth, out failure)
+                && failure == SpellCastFailure.SpellCooldown,
+                "Revive cooldown did not block a repeated cast.");
+        }
+        finally
+        {
+            Object.DestroyImmediate(allyObject);
             Object.DestroyImmediate(casterObject);
         }
     }

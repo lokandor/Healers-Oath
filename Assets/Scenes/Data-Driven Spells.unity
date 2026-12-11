@@ -1555,34 +1555,16 @@ MonoBehaviour:
   m_GameObject: {fileID: 1230990234}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 94ecfcbfbeb721b4d9f0e1d04c103237, type: 3}
+  m_Script: {fileID: 11500000, guid: e4c192e96a1841c0918c3894ba278bff, type: 3}
   m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::DamagePattern
-  targetMode: 0
-  targetRoot: {fileID: 1476265608}
-  singleTarget: {fileID: 0}
-  attackInterval: 1
-  initialDelay: 1
-  attacks:
-  - name: Basic Attack
-    damageMode: 0
-    damage: 10
-    statusEffects: []
-    cooldown: 1
-    weight: 7
-  - name: Heavy Attack
-    damageMode: 1
-    damage: 30
-    statusEffects: []
-    cooldown: 1
-    weight: 1
-  - name: Heavy Attack
-    damageMode: 1
-    damage: 0
-    statusEffects:
-    - {fileID: 11400000, guid: dd2a01c07361b084da028771cb5ee84c, type: 2}
-    cooldown: 1
-    weight: 2
+  m_EditorClassIdentifier: Assembly-CSharp::Boss
+  data: {fileID: 11400000, guid: 6e58ae2d472941fd9c8fa0502d924bd6, type: 2}
+  tank: {fileID: 0}
+  telegraphMaterial: {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  globalCooldown: 1
+  castBarSize: {x: 120, y: 14}
+  castBarOffset: 0.9
+  castBarColor: {r: 1, g: 0.6, b: 0.1, a: 1}
 --- !u!114 &1230990238
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2346,7 +2328,7 @@ PrefabInstance:
     - target: {fileID: 5329293638076835268, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
       propertyPath: spell
       value:
-      objectReference: {fileID: 11400000, guid: cfc9e75173dd1484e8a54ba1bf14c3c8, type: 2}
+      objectReference: {fileID: 11400000, guid: 6a9c302c02ec4a5db406fb106af7bfb6, type: 2}
     - target: {fileID: 5329293638076835268, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
       propertyPath: inputAction
       value:
@@ -2612,7 +2594,9 @@ MonoBehaviour:
 
     Hover a party frame: 1 Quick Heal | 2 Greater Heal | 3 Regeneration
 
-    No target needed: 4 Self Heal | 5 Party Heal | Q Area Heal | E Party Regeneration
+    Hover a dead party frame: E Revive (30% HP, 60s cooldown)
+
+    No target needed: 4 Self Heal | 5 Party Heal | Q Area Heal
 
     The boss damages the party automatically. Cooldowns and global cooldown are enabled.'
 --- !u!222 &1576551532
