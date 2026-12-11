@@ -25,6 +25,8 @@ public class HealthBarTarget : MonoBehaviour
 
     private Vector3 fullScale;
     private bool initialized;
+    private SpellCaster caster;
+    private Outline selectionOutline;
 
     public Health Target => target;
 
@@ -48,6 +50,15 @@ public class HealthBarTarget : MonoBehaviour
 
     private void Awake()
     {
+        Image background = transform.Find("Background")?.GetComponent<Image>();
+        if (background != null)
+        {
+            selectionOutline = background.GetComponent<Outline>();
+            if (selectionOutline == null) selectionOutline = background.gameObject.AddComponent<Outline>();
+            selectionOutline.effectColor = Color.yellow;
+            selectionOutline.effectDistance = new Vector2(2f, -2f);
+            selectionOutline.enabled = false;
+        }
         if (hpImage == null) return;
 
         fullScale = hpImage.localScale;
@@ -77,6 +88,9 @@ public class HealthBarTarget : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (caster == null) caster = FindAnyObjectByType<SpellCaster>();
+        if (selectionOutline != null)
+            selectionOutline.enabled = caster != null && target != null && caster.CurrentTarget == target;
         RefreshEffects();
     }
 
