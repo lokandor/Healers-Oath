@@ -22,6 +22,7 @@ public class Spell : ScriptableObject
     [SerializeField, Min(0)] private int healAmount;
     [SerializeField, Min(0)] private int damageAmount;
     [SerializeField] private StatusEffect statusEffect;
+    [SerializeField] private bool dispelsHarmful;
 
     public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? name : displayName;
     public Sprite Icon => icon;
@@ -33,6 +34,7 @@ public class Spell : ScriptableObject
     public int HealAmount => Mathf.Max(0, healAmount);
     public int DamageAmount => Mathf.Max(0, damageAmount);
     public StatusEffect StatusEffect => statusEffect;
+    public bool DispelsHarmful => dispelsHarmful;
 
     public void Apply(Health target)
     {
@@ -41,6 +43,14 @@ public class Spell : ScriptableObject
         if (DamageAmount > 0) target.Damage(DamageAmount);
         if (target.CurrentHP <= 0) return;
         if (HealAmount > 0) target.Heal(HealAmount);
+
+        if (dispelsHarmful)
+        {
+            StatusEffects effects = target.GetComponent<StatusEffects>();
+            StatusEffect removed = effects != null ? effects.DispelOneHarmful() : null;
+            if (removed != null)
+                Debug.Log("Dispel removed " + removed.displayName + " from " + target.name, target);
+        }
 
         if (statusEffect == null) return;
         StatusEffects receiver = target.GetComponent<StatusEffects>();
