@@ -264,7 +264,7 @@ PrefabInstance:
     - target: {fileID: 5329293638076835268, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
       propertyPath: spell
       value:
-      objectReference: {fileID: 11400000, guid: 131751e7b99d44a00a2b01141cceac3a, type: 2}
+      objectReference: {fileID: 11400000, guid: 965e9e3122394c49a46f15380dfa0ad2, type: 2}
     - target: {fileID: 5329293638076835268, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
       propertyPath: inputAction
       value:
@@ -1048,6 +1048,8 @@ GameObject:
   - component: {fileID: 1025434154}
   - component: {fileID: 1025434155}
   - component: {fileID: 1025434156}
+  - component: {fileID: 1025434157}
+  - component: {fileID: 1025434158}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -1055,6 +1057,35 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1025434157
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1025434148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83abec9741b75b5f7b6c289f3dd7e09a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::StatusEffectsDebugControls
+  testEffect: {fileID: 11400000, guid: dd2a01c07361b084da028771cb5ee84c, type: 2}
+--- !u!114 &1025434158
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1025434148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 79f9fe5bf120c16c79992e48e15d2dae, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::MovementDebugControls
+  rootEffect: {fileID: 11400000, guid: 3b1f6c0a9d2e4f7785a1c4e6b9d0f213, type: 2}
+  stunEffect: {fileID: 11400000, guid: 8e4a2d7c1b5f4a3692c0d7e5f1a3b648, type: 2}
+  silenceEffect: {fileID: 11400000, guid: 41aef6b8eb87400bac30ad1c719a72e8, type: 2}
+  chillEffect: {fileID: 11400000, guid: 6fe40419d5a74a56850e125ca8f5e54d, type: 2}
 --- !u!4 &1025434149
 Transform:
   m_ObjectHideFlags: 0
@@ -2332,7 +2363,7 @@ PrefabInstance:
     - target: {fileID: 5329293638076835268, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
       propertyPath: spell
       value:
-      objectReference: {fileID: 11400000, guid: cfc9e75173dd1484e8a54ba1bf14c3c8, type: 2}
+      objectReference: {fileID: 11400000, guid: 6a9c302c02ec4a5db406fb106af7bfb6, type: 2}
     - target: {fileID: 5329293638076835268, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
       propertyPath: inputAction
       value:
@@ -2596,11 +2627,17 @@ MonoBehaviour:
     m_LineSpacing: 1
   m_Text: 'DATA-DRIVEN SPELLS
 
-    Hover a party frame: 1 Quick Heal | 2 Greater Heal | 3 Regeneration
+    Hover a party frame: 1 Quick Heal (instant) | 2 Greater Heal (2s) | 3 Regeneration | 4 Protective Ward | Q Dispel
 
-    No target needed: 4 Self Heal | 5 Party Heal | Q Area Heal | E Party Regeneration
+    Hover a dead party frame: E Revive (30% HP, 60s cooldown)
 
-    The boss damages the party automatically. Cooldowns and global cooldown are enabled.'
+    No target needed: 5 Party Heal
+
+    No hover: Q dispels your selected target, or yourself. F5 applies Infected Wound to self for testing.
+
+    During cast: move, F2 stun or F4 silence to cancel. F7 adds Chill (-10% cast speed/stack).
+
+    The boss damages and debuffs the party. Cast bar appears below the player.'
 --- !u!222 &1576551532
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -4334,7 +4371,7 @@ PrefabInstance:
     - target: {fileID: 5329293638076835268, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
       propertyPath: spell
       value:
-      objectReference: {fileID: 11400000, guid: dc3591fe0ec3342088cf7cc63a4e5e32, type: 2}
+      objectReference: {fileID: 11400000, guid: 2ce74e2183144905984285f7c6de026b, type: 2}
     - target: {fileID: 5329293638076835268, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
       propertyPath: inputAction
       value:
