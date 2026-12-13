@@ -21,7 +21,7 @@ public static class SpellSystemValidator
 
     private static readonly string[] SpellAssetNames =
     {
-        "QuickHeal", "GreaterHeal", "Regeneration", "SelfHeal",
+        "QuickHeal", "GreaterHeal", "Regeneration", "ProtectiveWard",
         "PartyHeal", "AreaHeal", "PartyRegeneration"
     };
 
@@ -35,6 +35,8 @@ public static class SpellSystemValidator
         ValidateSpell(
             "Regeneration", 6f, 0, "Regeneration", SpellTargetType.Single, 30f);
         ValidateSpell("SelfHeal", 5f, 20, null, SpellTargetType.Self);
+        ValidateSpell(
+            "ProtectiveWard", 6f, 0, "ProtectiveWard", SpellTargetType.Single, 30f);
         ValidateSpell("PartyHeal", 8f, 15, null, SpellTargetType.Party);
         ValidateSpell("AreaHeal", 6f, 25, null, SpellTargetType.Area, 4f);
         ValidateSpell("PartyRegeneration", 10f, 0, "Regeneration", SpellTargetType.Party);
@@ -43,6 +45,7 @@ public static class SpellSystemValidator
         ValidatePrototypeScene();
         ValidateDemoScene();
         RunRuntimeSmokeTest(quickHeal);
+        ValidateBeneficialEffects();
         Debug.Log("Spell system validation passed.");
     }
 
@@ -67,6 +70,8 @@ public static class SpellSystemValidator
         StatusEffect expectedStatus = statusEffectName == null ? null
             : AssetDatabase.LoadAssetAtPath<StatusEffect>(
                 "Assets/ScriptableObjects/StatusEffects/" + statusEffectName + ".asset");
+        if (statusEffectName != null)
+            Require(expectedStatus != null, "Missing status effect asset: " + statusEffectName);
         Require(spell.StatusEffect == expectedStatus,
             spell.DisplayName + " has an unexpected status effect.");
         return spell;
@@ -243,6 +248,58 @@ public static class SpellSystemValidator
             if (damageSpell != null) Object.DestroyImmediate(damageSpell);
             Object.DestroyImmediate(targetObject);
             Object.DestroyImmediate(casterObject);
+        }
+    }
+
+    private static void ValidateBeneficialEffects()
+    {
+        Spell ward = AssetDatabase.LoadAssetAtPath<Spell>(
+            "Assets/ScriptableObjects/Spells/ProtectiveWard.asset");
+        StatusEffect regeneration = AssetDatabase.LoadAssetAtPath<StatusEffect>(
+            "Assets/ScriptableObjects/StatusEffects/Regeneration.asset");
+        Require(regeneration != null && !regeneration.isHarmful && regeneration.healingPerTick > 0,
+            "Regeneration must be a beneficial heal over time.");
+        Require(ward.StatusEffect != null, "Protective Ward has no status effect.");
+        Require(!ward.StatusEffect.isHarmful, "Protective Ward must be beneficial.");
+        Require(ward.StatusEffect.absorbAmount == 40, "Protective Ward has the wrong absorb amount.");
+        Require(ward.StatusEffect.duration > 0f, "Protective Ward must be temporary.");
+        Require(ward.StatusEffect.icon != null, "Protective Ward has no buff icon.");
+
+        GameObject targetObject = new GameObject("Shield Test Target");
+        try
+        {
+            Health health = targetObject.AddComponent<Health>();
+            InvokeAwake(health);
+            ward.Apply(health);
+            StatusEffects effects = targetObject.GetComponent<StatusEffects>();
+            Require(effects != null && effects.Has(ward.StatusEffect),
+                "Ward was not applied through the spell.");
+
+            health.Damage(25);
+            Require(health.CurrentHP == 100 && effects.active[0].remainingAbsorb == 15,
+                "The shield did not absorb damage before health.");
+            health.DamagePercent(20);
+            Require(health.CurrentHP == 95 && !effects.Has(ward.StatusEffect),
+                "The exhausted shield did not pass through excess damage.");
+
+            ward.Apply(health);
+            health.Damage(10);
+            ward.Apply(health);
+            Require(health.CurrentHP == 95 && effects.active[0].remainingAbsorb == 40,
+                "Reapplying the shield did not refresh its absorb pool.");
+            effects.active[0].timeLeft = 0f;
+            health.Damage(10);
+            Require(health.CurrentHP == 85, "An expired shield absorbed damage.");
+
+            effects.Apply(regeneration);
+            MethodInfo applyTick = typeof(StatusEffects).GetMethod(
+                "ApplyTick", BindingFlags.Instance | BindingFlags.NonPublic);
+            applyTick.Invoke(effects, new object[] { effects.active[effects.active.Count - 1] });
+            Require(health.CurrentHP == 95, "Regeneration did not heal on its tick.");
+        }
+        finally
+        {
+            Object.DestroyImmediate(targetObject);
         }
     }
 

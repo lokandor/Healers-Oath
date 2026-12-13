@@ -12,6 +12,7 @@ public class StatusEffects : MonoBehaviour
         public float timeLeft;
         public int stacks;
         public float timeToNextTick;
+        public int remainingAbsorb;
     }
 
     // Everything that is on the unit right now. The UI can read this list to draw icons.
@@ -28,6 +29,7 @@ public class StatusEffects : MonoBehaviour
         {
             existing.timeLeft = effect.duration;
             existing.stacks = Mathf.Min(existing.stacks + 1, effect.maxStacks);
+            existing.remainingAbsorb = Mathf.Max(0, effect.absorbAmount);
         }
         else
         {
@@ -36,8 +38,30 @@ public class StatusEffects : MonoBehaviour
             added.timeLeft = effect.duration;
             added.stacks = 1;
             added.timeToNextTick = effect.tickInterval;
+            added.remainingAbsorb = Mathf.Max(0, effect.absorbAmount);
             active.Add(added);
         }
+    }
+
+    public int AbsorbDamage(int damage)
+    {
+        int remaining = Mathf.Max(0, damage);
+        for (int i = 0; i < active.Count && remaining > 0; i++)
+        {
+            ActiveEffect current = active[i];
+            if (current.effect == null || current.timeLeft <= 0f || current.remainingAbsorb <= 0)
+                continue;
+
+            int absorbed = Mathf.Min(remaining, current.remainingAbsorb);
+            current.remainingAbsorb -= absorbed;
+            remaining -= absorbed;
+            if (current.remainingAbsorb == 0 && current.effect.absorbAmount > 0)
+            {
+                active.RemoveAt(i);
+                i--;
+            }
+        }
+        return remaining;
     }
 
     // Takes the effect off the unit (for dispel).
