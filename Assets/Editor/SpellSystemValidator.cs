@@ -339,6 +339,14 @@ public static class SpellSystemValidator
 
     private static void RunReviveSmokeTest(Spell quickHeal, Spell revive)
     {
+        // Opening scenes earlier in Validate can unload assets held only by
+        // locals, so load them again like the other smoke tests do.
+        if (quickHeal == null)
+            quickHeal = AssetDatabase.LoadAssetAtPath<Spell>("Assets/ScriptableObjects/Spells/QuickHeal.asset");
+        if (revive == null)
+            revive = AssetDatabase.LoadAssetAtPath<Spell>("Assets/ScriptableObjects/Spells/Revive.asset");
+        Require(quickHeal != null && revive != null, "Revive test spell assets are missing.");
+
         BossAbility gnaw = AssetDatabase.LoadAssetAtPath<BossAbility>(
             "Assets/ScriptableObjects/Bosses/TrainingBoss/Abilities/Gnaw.asset");
         Require(gnaw != null && gnaw.damage > 0,
@@ -363,7 +371,7 @@ public static class SpellSystemValidator
 
             Require(!caster.CanCast(revive, allyHealth, out SpellCastFailure failure)
                 && failure == SpellCastFailure.InvalidTarget,
-                "Revive accepted a living companion.");
+                "Revive accepted a living companion: " + failure);
             for (int i = 0; i < allyHealth.MaxHP && allyHealth.CurrentHP > 0; i++)
                 gnaw.Hit(allyHealth);
             Require(!ally.Alive && !PartyMember.AliveMembers().Contains(allyHealth),

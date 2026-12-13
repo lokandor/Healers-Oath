@@ -957,7 +957,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3760764004375562887, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -4230.901
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3760764004375562887, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
       propertyPath: m_LocalRotation.w
@@ -2596,15 +2596,15 @@ MonoBehaviour:
     m_LineSpacing: 1
   m_Text: 'DATA-DRIVEN SPELLS
 
-    Hover a party frame: 1 Quick Heal (instant) | 2 Greater Heal (2s) | 3 Regeneration | 4 Protective Ward | Q Dispel
+    1 Quick Heal | 2 Greater Heal (2s cast) | 3 Regeneration
 
-    Hover a dead party frame: E Revive (30% HP, 60s cooldown)
+    4 Protective Ward | 5 Party Heal | Q Dispel | E Revive
 
-    No target needed: 5 Party Heal
+    Aim: hover a frame, else your clicked target, else yourself.
 
-    No hover: Q dispels your selected target, or yourself. Moving cancels a cast.
+    E Revive: hover a dead frame (30% HP, 60s cooldown).
 
-    The boss damages and debuffs the party. Cast bar appears below the player.'
+    Moving cancels a cast. The boss damages and debuffs the party.'
 --- !u!222 &1576551532
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -4203,7 +4203,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 15, y: -15}
-  m_SizeDelta: {x: 510, y: 108}
+  m_SizeDelta: {x: 510, y: 140}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &2117943431
 MonoBehaviour:
