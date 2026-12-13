@@ -5,7 +5,8 @@ public enum SpellTargetType
     Single,
     Self,
     Party,
-    Area
+    Area,
+    DeadPartyMember
 }
 
 // Defines one spell. Runtime state such as cooldowns belongs to SpellCaster.
@@ -22,6 +23,7 @@ public class Spell : ScriptableObject
     [SerializeField, Min(0)] private int healAmount;
     [SerializeField, Min(0)] private int damageAmount;
     [SerializeField] private StatusEffect statusEffect;
+    [SerializeField, Range(1, 100)] private int reviveHealthPercent = 30;
 
     public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? name : displayName;
     public Sprite Icon => icon;
@@ -33,10 +35,17 @@ public class Spell : ScriptableObject
     public int HealAmount => Mathf.Max(0, healAmount);
     public int DamageAmount => Mathf.Max(0, damageAmount);
     public StatusEffect StatusEffect => statusEffect;
+    public int ReviveHealthPercent => Mathf.Clamp(reviveHealthPercent, 1, 100);
 
     public void Apply(Health target)
     {
         if (target == null) return;
+
+        if (TargetType == SpellTargetType.DeadPartyMember)
+        {
+            target.Revive(ReviveHealthPercent);
+            return;
+        }
 
         if (DamageAmount > 0) target.Damage(DamageAmount);
         if (target.CurrentHP <= 0) return;

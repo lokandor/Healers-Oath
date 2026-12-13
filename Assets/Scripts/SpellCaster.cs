@@ -87,9 +87,11 @@ public class SpellCaster : MonoBehaviour
 
     public bool TryCast(Spell spell)
     {
-        Health primaryTarget = spell != null && spell.TargetType == SpellTargetType.Single
-            ? ResolvePreferredTarget(GetHoveredTarget())
-            : null;
+        Health primaryTarget = null;
+        if (spell != null && spell.TargetType == SpellTargetType.Single)
+            primaryTarget = ResolvePreferredTarget(GetHoveredTarget());
+        else if (spell != null && spell.TargetType == SpellTargetType.DeadPartyMember)
+            primaryTarget = GetHoveredTarget();
         return TryCast(spell, primaryTarget, out _);
     }
 
@@ -170,6 +172,20 @@ public class SpellCaster : MonoBehaviour
                 resolvedTargets.Add(primaryTarget);
                 break;
 
+            case SpellTargetType.DeadPartyMember:
+                if (!IsDeadCompanion(primaryTarget))
+                {
+                    failure = SpellCastFailure.InvalidTarget;
+                    return false;
+                }
+                if (!IsWithinRange(primaryTarget.transform, spell.Range))
+                {
+                    failure = SpellCastFailure.OutOfRange;
+                    return false;
+                }
+                resolvedTargets.Add(primaryTarget);
+                break;
+
             case SpellTargetType.Self:
                 if (!IsLiving(selfHealth))
                 {
@@ -237,6 +253,14 @@ public class SpellCaster : MonoBehaviour
         if (health == null || !health.isActiveAndEnabled || health.CurrentHP <= 0) return false;
         PartyMember member = health.GetComponent<PartyMember>();
         return member == null || (member.isActiveAndEnabled && member.Alive);
+    }
+
+    private bool IsDeadCompanion(Health health)
+    {
+        if (health == null || health == selfHealth || !health.isActiveAndEnabled
+            || health.CurrentHP != 0) return false;
+        PartyMember member = health.GetComponent<PartyMember>();
+        return member != null && member.isActiveAndEnabled && !member.Alive;
     }
 
     private Health GetHoveredTarget()
