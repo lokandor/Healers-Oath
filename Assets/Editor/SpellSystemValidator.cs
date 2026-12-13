@@ -28,6 +28,10 @@ public static class SpellSystemValidator
     [MenuItem("Tools/Healer's Oath/Validate Spell System")]
     public static void Validate()
     {
+        // The checks below open the Game scene in place of the current one.
+        if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
+            return;
+
         Spell quickHeal = ValidateSpell(
             "QuickHeal", 3f, 20, null, SpellTargetType.Single, 30f, 0f, 10);
         ValidateSpell(
@@ -49,8 +53,7 @@ public static class SpellSystemValidator
         ValidateCastingEffects();
         ValidateInputActions();
         ValidatePrefabs();
-        ValidatePrototypeScene();
-        ValidateDemoScene();
+        ValidateGameScene();
         RunRuntimeSmokeTest(quickHeal);
         ValidateBeneficialEffects();
         RunTargetingSmokeTest();
@@ -151,27 +154,14 @@ public static class SpellSystemValidator
         }
     }
 
-    private static void ValidatePrototypeScene()
+    private static void ValidateGameScene()
     {
-        Scene scene = EditorSceneManager.OpenScene(
-            "Assets/Scenes/Prototype Health.unity", OpenSceneMode.Single);
-        GameObject player = FindInScene(scene, "Player");
-        Require(player != null, "Prototype Health scene has no Player.");
-        SpellCaster caster = player.GetComponent<SpellCaster>();
-        Require(caster != null, "Prototype Health Player has no SpellCaster.");
-
-        for (int i = 0; i < 3; i++)
-            ValidateSlot(scene, i);
-    }
-
-    private static void ValidateDemoScene()
-    {
-        const string scenePath = "Assets/Scenes/Data-Driven Spells.unity";
+        const string scenePath = "Assets/Scenes/Game.unity";
         Scene scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
         GameObject player = FindInScene(scene, "Player");
-        Require(player != null, "Data-Driven Spells scene has no Player.");
+        Require(player != null, "Game scene has no Player.");
         SpellCaster caster = player.GetComponent<SpellCaster>();
-        Require(caster != null, "Data-Driven Spells Player has no SpellCaster.");
+        Require(caster != null, "Game Player has no SpellCaster.");
 
         for (int i = 0; i < SpellCaster.SlotCount; i++)
         {
@@ -184,20 +174,18 @@ public static class SpellSystemValidator
         }
 
         Require(FindInScene(scene, "Spell Demo Instructions") != null,
-            "Data-Driven Spells scene has no instructions panel.");
+            "Game scene has no instructions panel.");
         GameObject bossObject = FindInScene(scene, "Boss");
         Boss boss = bossObject != null ? bossObject.GetComponent<Boss>() : null;
         Require(boss != null && new SerializedObject(boss).FindProperty("data").objectReferenceValue != null,
-            "Data-Driven Spells scene needs a Boss with BossData to damage and debuff the party.");
-        Require(player.GetComponent<StatusEffectsDebugControls>() != null,
-            "Data-Driven Spells Player needs F5 controls to test self-dispel.");
-        Require(player.GetComponent<MovementDebugControls>() != null,
-            "Data-Driven Spells Player needs casting test controls.");
+            "Game scene needs a Boss with BossData to damage and debuff the party.");
+        GameObject encounter = FindInScene(scene, "Encounter");
+        Require(encounter != null && encounter.GetComponent<Encounter>() != null,
+            "Game scene needs an Encounter to end the fight.");
 
-        bool enabledInBuild = false;
-        foreach (EditorBuildSettingsScene buildScene in EditorBuildSettings.scenes)
-            if (buildScene.path == scenePath && buildScene.enabled) enabledInBuild = true;
-        Require(enabledInBuild, "Data-Driven Spells scene is not enabled in Build Settings.");
+        EditorBuildSettingsScene[] buildScenes = EditorBuildSettings.scenes;
+        Require(buildScenes.Length > 0 && buildScenes[0].path == scenePath && buildScenes[0].enabled,
+            "Game scene must be the first enabled scene in Build Settings.");
     }
 
     private static void ValidateSlot(Scene scene, int slotIndex)

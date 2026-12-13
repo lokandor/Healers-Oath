@@ -17,8 +17,6 @@ GameObject:
   - component: {fileID: 5182604937715320946}
   - component: {fileID: 5352369886195788089}
   - component: {fileID: 8814803738407040350}
-  - component: {fileID: 2291175799243512329}
-  - component: {fileID: 928745420777444931}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -241,30 +239,3 @@ MonoBehaviour:
   globalCooldownDuration: 1.5
   partyRoot: {fileID: 0}
   selfHealth: {fileID: 5352369886195788089}
---- !u!114 &2291175799243512329
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2621489650740096640}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 83abec9741b75b5f7b6c289f3dd7e09a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::StatusEffectsDebugControls
-  testEffect: {fileID: 11400000, guid: dd2a01c07361b084da028771cb5ee84c, type: 2}
---- !u!114 &928745420777444931
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2621489650740096640}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 79f9fe5bf120c16c79992e48e15d2dae, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MovementDebugControls
-  rootEffect: {fileID: 11400000, guid: 3b1f6c0a9d2e4f7785a1c4e6b9d0f213, type: 2}
-  stunEffect: {fileID: 11400000, guid: 8e4a2d7c1b5f4a3692c0d7e5f1a3b648, type: 2}
