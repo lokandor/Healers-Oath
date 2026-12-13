@@ -42,8 +42,27 @@ public class Health : MonoBehaviour
         Changed?.Invoke();
     }
 
+    public bool Revive(int healthPercent)
+    {
+        PartyMember member = GetComponent<PartyMember>();
+        if (member == null || !member.isActiveAndEnabled || member.Alive || CurrentHP > 0)
+            return false;
+
+        int restoredHP = Mathf.CeilToInt(MaxHP * Mathf.Clamp(healthPercent, 1, 100) / 100f);
+        CurrentHP = Mathf.Clamp(restoredHP, 1, MaxHP);
+        member.Alive = true;
+        UpdateHealthBar();
+        Changed?.Invoke();
+        return true;
+    }
+
     public void Damage(int amount)
     {
+        if (amount <= 0) return;
+
+        StatusEffects effects = GetComponent<StatusEffects>();
+        if (effects != null && effects.isActiveAndEnabled)
+            amount = effects.AbsorbDamage(amount);
         if (amount <= 0) return;
 
         CurrentHP -= Mathf.Min(amount, CurrentHP);

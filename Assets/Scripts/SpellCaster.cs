@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -14,7 +15,8 @@ public enum SpellCastFailure
     SpellCooldown,
     GlobalCooldown,
     InvalidTarget,
-    OutOfRange
+    OutOfRange,
+    AlreadyCasting
 }
 
 [RequireComponent(typeof(CrowdControl))]
@@ -25,23 +27,79 @@ public class SpellCaster : MonoBehaviour
     [SerializeField, Min(0f)] private float globalCooldownDuration = 1.5f;
     [SerializeField] private Transform partyRoot;
     [SerializeField] private Health selfHealth;
+    [SerializeField] private Vector2 castBarSize = new Vector2(120f, 14f);
+    [SerializeField] private float castBarOffset = 0.9f;
+    [SerializeField] private Color castBarColor = new Color(0.35f, 0.85f, 1f);
 
     private readonly Dictionary<Spell, float> cooldownEndsAt = new Dictionary<Spell, float>();
     private readonly List<Health> resolvedTargets = new List<Health>();
     private readonly List<Health> partyCandidates = new List<Health>();
     private readonly List<RaycastResult> pointerHits = new List<RaycastResult>();
     private CrowdControl crowdControl;
+    private PlayerMovement movement;
+    private StatusEffects ownEffects;
     private float globalCooldownEndsAt;
+    private Health currentTarget;
+    private SpriteRenderer selectedSprite;
+    private Color selectedSpriteColor;
+    private Spell activeSpell;
+    private Health activePrimaryTarget;
+    private float castProgress;
+    private Vector3 castStartPosition;
 
     public event Action<Spell> SpellCast;
 
     public float GlobalCooldownRemaining => Mathf.Max(0f, globalCooldownEndsAt - Time.time);
+    public Health CurrentTarget => IsLiving(currentTarget) ? currentTarget : null;
+    public bool IsCasting => activeSpell != null;
+    public float CastProgress => activeSpell != null && activeSpell.CastTime > 0f
+        ? Mathf.Clamp01(castProgress / activeSpell.CastTime) : 0f;
 
     private void Awake()
     {
         crowdControl = GetComponent<CrowdControl>();
+        movement = GetComponent<PlayerMovement>();
+        ownEffects = GetComponent<StatusEffects>();
         if (selfHealth == null) selfHealth = GetComponent<Health>();
         if (selfHealth == null) selfHealth = GetComponentInChildren<Health>();
+    }
+
+    private void Update()
+    {
+        UpdateTargetSelection();
+        UpdateCast();
+    }
+
+    private void OnDisable()
+    {
+        SelectTarget(null);
+        CancelCast();
+    }
+
+    private void UpdateTargetSelection()
+    {
+        if (currentTarget != null && !IsLiving(currentTarget)) SelectTarget(null);
+        if (Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame) return;
+
+        Health hovered = GetHoveredTarget();
+        if (IsLiving(hovered)) SelectTarget(hovered);
+    }
+
+    public void SelectTarget(Health target)
+    {
+        if (target != null && (!IsLiving(target)
+            || (target != selfHealth && target.GetComponent<PartyMember>() == null))) return;
+        if (currentTarget == target) return;
+
+        if (selectedSprite != null) selectedSprite.color = selectedSpriteColor;
+        currentTarget = target;
+        selectedSprite = currentTarget != null
+            ? currentTarget.GetComponentInChildren<SpriteRenderer>() : null;
+        if (selectedSprite != null)
+        {
+            selectedSpriteColor = selectedSprite.color;
+            selectedSprite.color = Color.Lerp(selectedSpriteColor, Color.yellow, 0.45f);
+        }
     }
 
     public float GetCooldownRemaining(Spell spell)
@@ -50,26 +108,96 @@ public class SpellCaster : MonoBehaviour
         return Mathf.Max(0f, endTime - Time.time);
     }
 
+    public float GetCastDuration(Spell spell)
+    {
+        if (spell == null) return 0f;
+        float speed = ownEffects != null ? ownEffects.CastSpeedMultiplier() : 1f;
+        return spell.CastTime / speed;
+    }
+
     public bool TryCast(Spell spell)
     {
-        Health primaryTarget = spell != null && spell.TargetType == SpellTargetType.Single
-            ? GetHoveredTarget()
-            : null;
+        Health primaryTarget = null;
+        if (spell != null && spell.TargetType == SpellTargetType.Single)
+            primaryTarget = ResolvePreferredTarget(GetHoveredTarget());
+        else if (spell != null && spell.TargetType == SpellTargetType.DeadPartyMember)
+            primaryTarget = GetHoveredTarget();
         return TryCast(spell, primaryTarget, out _);
+    }
+
+    public Health ResolvePreferredTarget(Health hovered)
+    {
+        if (IsLiving(hovered)) return hovered;
+        if (CurrentTarget != null) return CurrentTarget;
+        return IsLiving(selfHealth) ? selfHealth : null;
     }
 
     public bool TryCast(Spell spell, Health primaryTarget, out SpellCastFailure failure)
     {
         if (!PrepareCast(spell, primaryTarget, out failure)) return false;
 
+        if (spell.CastTime > 0f)
+        {
+            activeSpell = spell;
+            activePrimaryTarget = primaryTarget;
+            castProgress = 0f;
+            castStartPosition = transform.position;
+            return true;
+        }
+
+        CompleteCast(spell);
+        return true;
+    }
+
+    private void CompleteCast(Spell spell)
+    {
         foreach (Health target in resolvedTargets)
+        {
             spell.Apply(target);
+            if (spell.DispelsHarmful && Application.isPlaying)
+                StartCoroutine(FlashDispelTarget(target));
+        }
 
         float now = Time.time;
         cooldownEndsAt[spell] = now + spell.Cooldown;
         globalCooldownEndsAt = now + Mathf.Max(0f, globalCooldownDuration);
         SpellCast?.Invoke(spell);
-        return true;
+    }
+
+    private void UpdateCast()
+    {
+        if (activeSpell == null) return;
+        if (ShouldCancelCast())
+        {
+            CancelCast();
+            return;
+        }
+
+        float speed = ownEffects != null ? ownEffects.CastSpeedMultiplier() : 1f;
+        castProgress += Time.deltaTime * speed;
+        if (castProgress < activeSpell.CastTime) return;
+
+        Spell completedSpell = activeSpell;
+        Health primaryTarget = activePrimaryTarget;
+        CancelCast();
+        resolvedTargets.Clear();
+        if (!ResolveTargets(completedSpell, primaryTarget, out _)) return;
+        CompleteCast(completedSpell);
+    }
+
+    public void CancelCast()
+    {
+        activeSpell = null;
+        activePrimaryTarget = null;
+        castProgress = 0f;
+    }
+
+    private bool ShouldCancelCast()
+    {
+        return (selfHealth != null && !IsLiving(selfHealth))
+            || (crowdControl != null && !crowdControl.CanCast)
+            || (movement != null && movement.IsMoving)
+            || Vector2.Distance(castStartPosition, transform.position) > 0.01f;
     }
 
     public bool CanCast(Spell spell, Health primaryTarget, out SpellCastFailure failure)
@@ -84,6 +212,11 @@ public class SpellCaster : MonoBehaviour
         if (spell == null)
         {
             failure = SpellCastFailure.EmptySlot;
+            return false;
+        }
+        if (IsCasting)
+        {
+            failure = SpellCastFailure.AlreadyCasting;
             return false;
         }
         if (selfHealth != null && !IsLiving(selfHealth))
@@ -116,6 +249,25 @@ public class SpellCaster : MonoBehaviour
         {
             case SpellTargetType.Single:
                 if (!IsLiving(primaryTarget))
+                {
+                    failure = SpellCastFailure.InvalidTarget;
+                    return false;
+                }
+                if (!IsWithinRange(primaryTarget.transform, spell.Range))
+                {
+                    failure = SpellCastFailure.OutOfRange;
+                    return false;
+                }
+                if (spell.DispelsHarmful && !CanDispel(primaryTarget))
+                {
+                    failure = SpellCastFailure.InvalidTarget;
+                    return false;
+                }
+                resolvedTargets.Add(primaryTarget);
+                break;
+
+            case SpellTargetType.DeadPartyMember:
+                if (!IsDeadCompanion(primaryTarget))
                 {
                     failure = SpellCastFailure.InvalidTarget;
                     return false;
@@ -197,29 +349,106 @@ public class SpellCaster : MonoBehaviour
         return member == null || (member.isActiveAndEnabled && member.Alive);
     }
 
+    private bool IsDeadCompanion(Health health)
+    {
+        if (health == null || health == selfHealth || !health.isActiveAndEnabled
+            || health.CurrentHP != 0) return false;
+        PartyMember member = health.GetComponent<PartyMember>();
+        return member != null && member.isActiveAndEnabled && !member.Alive;
+    }
+
+    private bool CanDispel(Health target)
+    {
+        if (target != selfHealth && target.GetComponent<PartyMember>() == null) return false;
+        StatusEffects effects = target.GetComponent<StatusEffects>();
+        return effects != null && effects.HasDispellableHarmful();
+    }
+
+    private static IEnumerator FlashDispelTarget(Health target)
+    {
+        SpriteRenderer sprite = target.GetComponentInChildren<SpriteRenderer>();
+        if (sprite == null) yield break;
+
+        Color original = sprite.color;
+        sprite.color = new Color(0.45f, 1f, 0.9f, original.a);
+        yield return new WaitForSeconds(0.35f);
+        if (sprite != null) sprite.color = original;
+    }
+
     private Health GetHoveredTarget()
     {
+        if (Mouse.current == null) return null;
+        Vector2 screenPosition = Mouse.current.position.ReadValue();
         EventSystem eventSystem = EventSystem.current;
-        if (eventSystem == null || Mouse.current == null) return null;
-
-        var pointer = new PointerEventData(eventSystem)
+        if (eventSystem != null)
         {
-            position = Mouse.current.position.ReadValue()
-        };
-
-        pointerHits.Clear();
-        eventSystem.RaycastAll(pointer, pointerHits);
-        foreach (RaycastResult hit in pointerHits)
-        {
-            if (!(hit.module is GraphicRaycaster)) continue;
-            HealthBarTarget bar = hit.gameObject.GetComponentInParent<HealthBarTarget>();
-            return bar != null && bar.isActiveAndEnabled ? bar.Target : null;
+            var pointer = new PointerEventData(eventSystem) { position = screenPosition };
+            pointerHits.Clear();
+            eventSystem.RaycastAll(pointer, pointerHits);
+            foreach (RaycastResult hit in pointerHits)
+            {
+                if (!(hit.module is GraphicRaycaster)) continue;
+                HealthBarTarget bar = hit.gameObject.GetComponentInParent<HealthBarTarget>();
+                return bar != null && bar.isActiveAndEnabled ? bar.Target : null;
+            }
         }
+
+        Camera camera = Camera.main;
+        if (camera == null) return null;
+        Vector2 worldPosition = camera.ScreenToWorldPoint(screenPosition);
+        foreach (Collider2D hit in Physics2D.OverlapPointAll(worldPosition))
+        {
+            Health health = hit.GetComponentInParent<Health>();
+            if (health == selfHealth || (health != null && health.GetComponent<PartyMember>() != null))
+                return health;
+        }
+        foreach (PartyMember member in FindObjectsByType<PartyMember>(FindObjectsInactive.Exclude))
+        {
+            Health health = member.GetComponent<Health>();
+            if (IsOverCharacter(health, worldPosition)) return health;
+        }
+        if (IsOverCharacter(selfHealth, worldPosition)) return selfHealth;
         return null;
+    }
+
+    private static bool IsOverCharacter(Health health, Vector2 worldPosition)
+    {
+        if (health == null) return false;
+        SpriteRenderer sprite = health.GetComponentInChildren<SpriteRenderer>();
+        if (sprite == null) return false;
+        Vector3 point = new Vector3(worldPosition.x, worldPosition.y, sprite.bounds.center.z);
+        return sprite.bounds.Contains(point);
     }
 
     private void OnValidate()
     {
         globalCooldownDuration = Mathf.Max(0f, globalCooldownDuration);
+    }
+
+    private void OnGUI()
+    {
+        if (!IsCasting || Camera.main == null) return;
+
+        Vector3 screen = Camera.main.WorldToScreenPoint(transform.position + Vector3.down * castBarOffset);
+        Rect bar = new Rect(screen.x - castBarSize.x / 2f, Screen.height - screen.y,
+            castBarSize.x, castBarSize.y);
+        DrawBox(bar, new Color(0f, 0f, 0f, 0.7f));
+        DrawBox(new Rect(bar.x, bar.y, bar.width * CastProgress, bar.height), castBarColor);
+        GUIStyle centered = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontStyle = FontStyle.Bold,
+            fontSize = Mathf.RoundToInt(castBarSize.y * 0.8f),
+            clipping = TextClipping.Overflow
+        };
+        GUI.Label(bar, activeSpell.DisplayName, centered);
+    }
+
+    private static void DrawBox(Rect rect, Color color)
+    {
+        Color previous = GUI.color;
+        GUI.color = color;
+        GUI.DrawTexture(rect, Texture2D.whiteTexture);
+        GUI.color = previous;
     }
 }

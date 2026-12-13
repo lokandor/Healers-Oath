@@ -12,6 +12,7 @@ public class StatusEffects : MonoBehaviour
         public float timeLeft;
         public int stacks;
         public float timeToNextTick;
+        public int remainingAbsorb;
     }
 
     // Everything that is on the unit right now. The UI can read this list to draw icons.
@@ -28,6 +29,7 @@ public class StatusEffects : MonoBehaviour
         {
             existing.timeLeft = effect.duration;
             existing.stacks = Mathf.Min(existing.stacks + 1, effect.maxStacks);
+            existing.remainingAbsorb = Mathf.Max(0, effect.absorbAmount);
         }
         else
         {
@@ -36,8 +38,30 @@ public class StatusEffects : MonoBehaviour
             added.timeLeft = effect.duration;
             added.stacks = 1;
             added.timeToNextTick = effect.tickInterval;
+            added.remainingAbsorb = Mathf.Max(0, effect.absorbAmount);
             active.Add(added);
         }
+    }
+
+    public int AbsorbDamage(int damage)
+    {
+        int remaining = Mathf.Max(0, damage);
+        for (int i = 0; i < active.Count && remaining > 0; i++)
+        {
+            ActiveEffect current = active[i];
+            if (current.effect == null || current.timeLeft <= 0f || current.remainingAbsorb <= 0)
+                continue;
+
+            int absorbed = Mathf.Min(remaining, current.remainingAbsorb);
+            current.remainingAbsorb -= absorbed;
+            remaining -= absorbed;
+            if (current.remainingAbsorb == 0 && current.effect.absorbAmount > 0)
+            {
+                active.RemoveAt(i);
+                i--;
+            }
+        }
+        return remaining;
     }
 
     // Takes the effect off the unit (for dispel).
@@ -48,6 +72,20 @@ public class StatusEffects : MonoBehaviour
         {
             active.Remove(existing);
         }
+    }
+
+    public bool HasDispellableHarmful()
+    {
+        return FindDispellableHarmful() != null;
+    }
+
+    public StatusEffect DispelOneHarmful()
+    {
+        ActiveEffect chosen = FindDispellableHarmful();
+        if (chosen == null) return null;
+
+        active.Remove(chosen);
+        return chosen.effect;
     }
 
     public bool Has(StatusEffect effect)
@@ -90,6 +128,15 @@ public class StatusEffects : MonoBehaviour
             }
         }
         return false;
+    }
+
+    public float CastSpeedMultiplier()
+    {
+        int percent = 100;
+        foreach (ActiveEffect current in active)
+            if (current.effect != null && current.timeLeft > 0f)
+                percent += current.effect.castSpeedPercentPerStack * current.stacks;
+        return Mathf.Clamp(percent / 100f, 0.1f, 3f);
     }
 
     private void Update()
@@ -141,5 +188,17 @@ public class StatusEffects : MonoBehaviour
             }
         }
         return null;
+    }
+
+    private ActiveEffect FindDispellableHarmful()
+    {
+        ActiveEffect chosen = null;
+        foreach (ActiveEffect current in active)
+        {
+            if (current.effect == null || !current.effect.isHarmful
+                || !current.effect.isDispellable || current.timeLeft <= 0f) continue;
+            if (chosen == null || current.timeLeft < chosen.timeLeft) chosen = current;
+        }
+        return chosen;
     }
 }

@@ -1,14 +1,16 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Only for test scenes: F1 = root, F2 = stun, F3 = knockback.
-// Add it to the Player in the Movement scene, not to the Player prefab.
+// Only for test scenes: F1 = root, F2 = stun, F3 = knockback,
+// F4 = silence, F7 = Chill. Add it to a scene Player, not the prefab.
 [RequireComponent(typeof(PlayerMovement))]
 public class MovementDebugControls : MonoBehaviour
 {
-    // Drag the Root and Stun assets here in the Inspector.
+    // Assign effects in the test scene Inspector.
     [SerializeField] private StatusEffect rootEffect;
     [SerializeField] private StatusEffect stunEffect;
+    [SerializeField] private StatusEffect silenceEffect;
+    [SerializeField] private StatusEffect chillEffect;
 
     private PlayerMovement movement;
     private StatusEffects statusEffects;
@@ -40,10 +42,21 @@ public class MovementDebugControls : MonoBehaviour
             Debug.Log("Knocked back");
         }
 
-        // This is how a spell would notice that it has to cancel its cast.
+        if (silenceEffect != null && Keyboard.current.f4Key.wasPressedThisFrame)
+        {
+            statusEffects.Apply(silenceEffect);
+            Debug.Log("Silenced for " + silenceEffect.duration + " seconds");
+        }
+
+        if (chillEffect != null && Keyboard.current.f7Key.wasPressedThisFrame)
+        {
+            statusEffects.Apply(chillEffect);
+            Debug.Log("Chill stacks: " + statusEffects.GetStacks(chillEffect));
+        }
+
         if (movement.IsMoving && !wasMoving)
         {
-            Debug.Log("Started moving: a cast would be cancelled here");
+            Debug.Log("Started moving");
         }
         wasMoving = movement.IsMoving;
     }
