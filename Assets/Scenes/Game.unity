@@ -1048,6 +1048,7 @@ GameObject:
   - component: {fileID: 1025434154}
   - component: {fileID: 1025434155}
   - component: {fileID: 1025434156}
+  - component: {fileID: 1025434157}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -1257,6 +1258,20 @@ MonoBehaviour:
   globalCooldownDuration: 1.5
   partyRoot: {fileID: 1476265608}
   selfHealth: {fileID: 1027680638}
+--- !u!114 &1025434157
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1025434148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e6844df0f7040b1bcf8c78993a2e511, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Mana
+  maxMana: 100
+  regenPerSecond: 2.5
 --- !u!1001 &1027680636
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2604,7 +2619,7 @@ MonoBehaviour:
 
     E Revive: hover a dead frame (30% HP, 60s cooldown).
 
-    Moving cancels a cast. The boss damages and debuffs the party.'
+    Moving cancels a cast. Mana regenerates slowly; the boss can drain it.'
 --- !u!222 &1576551532
 CanvasRenderer:
   m_ObjectHideFlags: 0

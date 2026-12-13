@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Party Heal
   icon: {fileID: 21300000, guid: 036f6b36f2256594e913d9ed5eb2c340, type: 3}
   cooldown: 8
-  manaCost: 0
+  manaCost: 28
   castTime: 0
   range: 0
   targetType: 2

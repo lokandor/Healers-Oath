@@ -17,6 +17,7 @@ GameObject:
   - component: {fileID: 5182604937715320946}
   - component: {fileID: 5352369886195788089}
   - component: {fileID: 8814803738407040350}
+  - component: {fileID: 8814803738407040351}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -239,3 +240,17 @@ MonoBehaviour:
   globalCooldownDuration: 1.5
   partyRoot: {fileID: 0}
   selfHealth: {fileID: 5352369886195788089}
+--- !u!114 &8814803738407040351
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2621489650740096640}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e6844df0f7040b1bcf8c78993a2e511, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Mana
+  maxMana: 100
+  regenPerSecond: 2.5

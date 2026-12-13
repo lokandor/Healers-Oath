@@ -16,10 +16,12 @@ public enum SpellCastFailure
     GlobalCooldown,
     InvalidTarget,
     OutOfRange,
-    AlreadyCasting
+    AlreadyCasting,
+    OutOfMana
 }
 
 [RequireComponent(typeof(CrowdControl))]
+[RequireComponent(typeof(Mana))]
 public class SpellCaster : MonoBehaviour
 {
     public const int SlotCount = 7;
@@ -36,6 +38,7 @@ public class SpellCaster : MonoBehaviour
     private readonly List<Health> partyCandidates = new List<Health>();
     private readonly List<RaycastResult> pointerHits = new List<RaycastResult>();
     private CrowdControl crowdControl;
+    private Mana mana;
     private PlayerMovement movement;
     private StatusEffects ownEffects;
     private float globalCooldownEndsAt;
@@ -58,6 +61,7 @@ public class SpellCaster : MonoBehaviour
     private void Awake()
     {
         crowdControl = GetComponent<CrowdControl>();
+        mana = GetComponent<Mana>();
         movement = GetComponent<PlayerMovement>();
         ownEffects = GetComponent<StatusEffects>();
         if (selfHealth == null) selfHealth = GetComponent<Health>();
@@ -115,6 +119,18 @@ public class SpellCaster : MonoBehaviour
         return spell.CastTime / speed;
     }
 
+    public int GetManaCost(Spell spell)
+    {
+        if (spell == null) return 0;
+        float multiplier = ownEffects != null ? ownEffects.ManaCostMultiplier() : 1f;
+        if (selfHealth != null && selfHealth.gameObject != gameObject)
+        {
+            StatusEffects healthEffects = selfHealth.GetComponent<StatusEffects>();
+            if (healthEffects != null) multiplier += healthEffects.ManaCostMultiplier() - 1f;
+        }
+        return Mathf.CeilToInt(spell.ManaCost * multiplier);
+    }
+
     public bool TryCast(Spell spell)
     {
         Health primaryTarget = null;
@@ -134,7 +150,11 @@ public class SpellCaster : MonoBehaviour
 
     public bool TryCast(Spell spell, Health primaryTarget, out SpellCastFailure failure)
     {
-        if (!PrepareCast(spell, primaryTarget, out failure)) return false;
+        if (!PrepareCast(spell, primaryTarget, out failure))
+        {
+            if (failure == SpellCastFailure.OutOfMana && mana != null) mana.ShowOutOfMana();
+            return false;
+        }
 
         if (spell.CastTime > 0f)
         {
@@ -145,12 +165,18 @@ public class SpellCaster : MonoBehaviour
             return true;
         }
 
-        CompleteCast(spell);
-        return true;
+        return CompleteCast(spell, out failure);
     }
 
-    private void CompleteCast(Spell spell)
+    private bool CompleteCast(Spell spell, out SpellCastFailure failure)
     {
+        if (mana != null && !mana.TrySpend(GetManaCost(spell)))
+        {
+            failure = SpellCastFailure.OutOfMana;
+            mana.ShowOutOfMana();
+            return false;
+        }
+
         foreach (Health target in resolvedTargets)
         {
             spell.Apply(target);
@@ -162,6 +188,8 @@ public class SpellCaster : MonoBehaviour
         cooldownEndsAt[spell] = now + spell.Cooldown;
         globalCooldownEndsAt = now + Mathf.Max(0f, globalCooldownDuration);
         SpellCast?.Invoke(spell);
+        failure = SpellCastFailure.None;
+        return true;
     }
 
     private void UpdateCast()
@@ -182,7 +210,7 @@ public class SpellCaster : MonoBehaviour
         CancelCast();
         resolvedTargets.Clear();
         if (!ResolveTargets(completedSpell, primaryTarget, out _)) return;
-        CompleteCast(completedSpell);
+        CompleteCast(completedSpell, out _);
     }
 
     public void CancelCast()
@@ -240,7 +268,13 @@ public class SpellCaster : MonoBehaviour
             return false;
         }
 
-        return ResolveTargets(spell, primaryTarget, out failure);
+        if (!ResolveTargets(spell, primaryTarget, out failure)) return false;
+        if (mana != null && !mana.CanAfford(GetManaCost(spell)))
+        {
+            failure = SpellCastFailure.OutOfMana;
+            return false;
+        }
+        return true;
     }
 
     private bool ResolveTargets(Spell spell, Health primaryTarget, out SpellCastFailure failure)

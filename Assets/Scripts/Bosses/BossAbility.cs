@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum BossTarget { Tank, RandomMember, FurthestMember, LowestHealth, EveryMember }
+public enum BossTarget { Tank, RandomMember, FurthestMember, LowestHealth, EveryMember, Healer }
 public enum AoeShape { None, Circle, Cone, Donut, Line }
 public enum AoePlacement { AtBoss, OnTargets, RandomInArena }
 
@@ -18,6 +18,8 @@ public class BossAbility : ScriptableObject
     [Header("Damage")]
     public DamagePattern.DamageMode damageMode;
     [Min(0)] public int damage = 10;
+    [Min(0), Tooltip("Mana removed from the healer on hit.")]
+    public int manaDrain;
     public List<StatusEffect> statusEffects = new List<StatusEffect>();
 
     [Header("Targets")]
@@ -53,6 +55,12 @@ public class BossAbility : ScriptableObject
             target.Damage(damage);
 
         if (target.CurrentHP <= 0) return;
+
+        if (manaDrain > 0)
+        {
+            Mana mana = target.GetComponentInParent<Mana>();
+            if (mana != null) mana.Drain(manaDrain);
+        }
 
         foreach (StatusEffect effect in statusEffects)
         {

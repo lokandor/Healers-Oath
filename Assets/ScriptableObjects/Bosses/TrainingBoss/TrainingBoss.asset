@@ -19,6 +19,8 @@ MonoBehaviour:
     startsAfterSeconds: 0
     onEnter: {fileID: 0}
     abilities:
+    - {fileID: 11400000, guid: 2957a88733a84af696fd31ec10fa1944, type: 2}
+    - {fileID: 11400000, guid: efcfe2d7ec1e49b89a3d08b37b243010, type: 2}
     - {fileID: 11400000, guid: f55a856b5e0d45969ccfc582b2789e3d, type: 2}
     - {fileID: 11400000, guid: a13568bdd4724cbda6b8e07779563b71, type: 2}
     - {fileID: 11400000, guid: 9cab15f855fd4862a5a0b17c2ba35e71, type: 2}
@@ -33,6 +35,8 @@ MonoBehaviour:
     startsAfterSeconds: 0
     onEnter: {fileID: 11400000, guid: d67674612e5e4104a3b8d5fec9e5c982, type: 2}
     abilities:
+    - {fileID: 11400000, guid: 2957a88733a84af696fd31ec10fa1944, type: 2}
+    - {fileID: 11400000, guid: efcfe2d7ec1e49b89a3d08b37b243010, type: 2}
     - {fileID: 11400000, guid: f55a856b5e0d45969ccfc582b2789e3d, type: 2}
     - {fileID: 11400000, guid: a13568bdd4724cbda6b8e07779563b71, type: 2}
     - {fileID: 11400000, guid: 9cab15f855fd4862a5a0b17c2ba35e71, type: 2}
