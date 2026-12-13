@@ -8,12 +8,24 @@ public class AoeTelegraph : MonoBehaviour
     private static readonly Color OutlineColor = new Color(1f, 0.1f, 0.1f, 0.25f);
     private static readonly Color FillColor = new Color(1f, 0.2f, 0.1f, 0.35f);
     private const int SortingOrder = -50;
+    private static readonly List<AoeTelegraph> activeTelegraphs = new List<AoeTelegraph>();
+    public static IReadOnlyList<AoeTelegraph> ActiveTelegraphs { get; } = activeTelegraphs.AsReadOnly();
+    public static int ActiveRevision { get; private set; }
+
+    private readonly HashSet<PartyMember> threatenedMembers = new HashSet<PartyMember>();
+    private bool trackingThreats;
 
     private Boss owner;
     private BossAbility ability;
     private float startedAt;
     private float duration;
     private Transform fill;
+    private Collider2D trigger;
+
+    public Collider2D Area => trigger;
+    public float ImpactTime => startedAt + duration;
+    public BossAbility Ability => ability;
+    internal bool IsIncoming => trackingThreats;
 
     public static void Spawn(Boss owner, BossAbility ability, Vector2 origin, float angle,
         float duration, Material material)
@@ -27,18 +39,30 @@ public class AoeTelegraph : MonoBehaviour
         telegraph.startedAt = Time.time;
         telegraph.duration = duration;
 
-        AddShape(marker, ability, OutlineColor, material);
+        float innerRadius = InnerRadius(ability);
+        float sectorAngle = SectorAngle(ability);
+        Vector2[] arc = ability.shape == AoeShape.Line ? null : SectorDirections(sectorAngle);
+        Mesh outline = ability.shape == AoeShape.Line
+            ? RectangleMesh(ability.lineLength, ability.lineWidth)
+            : RingSectorMesh(innerRadius, ability.radius, arc);
+        AddShape(marker, outline, OutlineColor, material);
+        // A body on the telegraph gives trigger callbacks against stationary NPC hitboxes.
+        marker.AddComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Kinematic;
+        telegraph.trigger = AddTrigger(marker, ability, innerRadius, sectorAngle, arc);
+
         GameObject fillObject = new GameObject("Fill");
         fillObject.transform.SetParent(marker.transform, false);
-        AddShape(fillObject, ability, FillColor, material);
+        AddShape(fillObject, Instantiate(outline), FillColor, material);
         telegraph.fill = fillObject.transform;
         telegraph.UpdateFill(0f);
+        telegraph.BeginThreatTracking();
     }
 
     private void Update()
     {
         if (owner == null || !owner.IsFighting)
         {
+            EndThreatTracking();
             Destroy(gameObject);
             return;
         }
@@ -47,9 +71,79 @@ public class AoeTelegraph : MonoBehaviour
         UpdateFill(Mathf.Clamp01(progress));
         if (progress < 1f) return;
 
-        foreach (Health member in PartyMember.AliveMembers())
-            if (Contains(member.transform.position)) ability.Hit(member);
+        ResolveHits();
+        EndThreatTracking();
         Destroy(gameObject);
+    }
+
+    private void OnEnable() => BeginThreatTracking();
+
+    private void OnDisable() => EndThreatTracking();
+
+    private void BeginThreatTracking()
+    {
+        if (trackingThreats || trigger == null || !trigger.enabled || owner == null ||
+            !owner.IsFighting || Time.time >= ImpactTime) return;
+
+        trackingThreats = true;
+        activeTelegraphs.Add(this);
+        ActiveRevision++;
+        foreach (Collider2D overlap in QueryOverlaps())
+            OnTriggerEnter2D(overlap);
+    }
+
+    private void EndThreatTracking()
+    {
+        if (!trackingThreats) return;
+
+        trackingThreats = false;
+        activeTelegraphs.Remove(this);
+        ActiveRevision++;
+        foreach (PartyMember member in threatenedMembers)
+            if (member != null) member.SetAoeThreat(this, false);
+        threatenedMembers.Clear();
+    }
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (!trackingThreats) return;
+
+        PartyMember member = other.GetComponentInParent<PartyMember>();
+        if (member != null && member.CanTrackAoes)
+            SetThreat(member, true);
+    }
+
+    private void OnTriggerExit2D(Collider2D other)
+    {
+        if (!trackingThreats) return;
+
+        PartyMember member = other.GetComponentInParent<PartyMember>();
+        if (member != null && threatenedMembers.Contains(member))
+            RefreshThreatFor(member);
+    }
+
+    internal void RefreshThreatFor(PartyMember member)
+    {
+        if (!trackingThreats) return;
+
+        if (member.CanTrackAoes && trigger.enabled)
+        {
+            // A member can leave with one collider while another still overlaps.
+            foreach (Collider2D overlap in QueryOverlaps())
+            {
+                if (overlap.GetComponentInParent<PartyMember>() != member) continue;
+                SetThreat(member, true);
+                return;
+            }
+        }
+
+        SetThreat(member, false);
+    }
+
+    private void SetThreat(PartyMember member, bool isThreatened)
+    {
+        bool changed = isThreatened ? threatenedMembers.Add(member) : threatenedMembers.Remove(member);
+        if (changed) member.SetAoeThreat(this, isThreatened);
     }
 
     private void UpdateFill(float progress)
@@ -58,17 +152,41 @@ public class AoeTelegraph : MonoBehaviour
         fill.localScale = isLine ? new Vector3(progress, 1f, 1f) : new Vector3(progress, progress, 1f);
     }
 
-    public bool Contains(Vector2 worldPoint)
+    private void ResolveHits()
     {
-        Vector2 local = transform.InverseTransformPoint(worldPoint);
+        if (!trigger.enabled) return;
 
-        if (ability.shape == AoeShape.Line)
-            return local.x >= 0f && local.x <= ability.lineLength && Mathf.Abs(local.y) <= ability.lineWidth / 2f;
+        HashSet<Health> hitTargets = new HashSet<Health>();
+        foreach (Collider2D overlap in QueryOverlaps())
+        {
+            Health target = FindTarget(overlap);
+            if (target != null && target.CurrentHP > 0 && hitTargets.Add(target))
+                ability.Hit(target);
+        }
+    }
 
-        float distance = local.magnitude;
-        bool insideRing = distance <= ability.radius && distance >= InnerRadius(ability);
-        bool insideAngle = Mathf.Abs(Vector2.SignedAngle(Vector2.right, local)) <= SectorAngle(ability) / 2f;
-        return insideRing && insideAngle;
+    private List<Collider2D> QueryOverlaps()
+    {
+        Physics2D.SyncTransforms();
+        List<Collider2D> overlaps = new List<Collider2D>();
+        trigger.Overlap(new ContactFilter2D { useTriggers = true }, overlaps);
+        return overlaps;
+    }
+
+    private static Health FindTarget(Collider2D overlap)
+    {
+        PartyMember member = overlap.GetComponentInParent<PartyMember>();
+        GameObject body = overlap.attachedRigidbody != null ? overlap.attachedRigidbody.gameObject : overlap.gameObject;
+        if (member == null && body.CompareTag("Player"))
+        {
+            // The scene player has a body collider on the root and a PartyMember on a child.
+            member = body.GetComponentInChildren<PartyMember>();
+            if (member == null) return body.GetComponent<Health>();
+        }
+
+        return member != null && member.isActiveAndEnabled && member.Alive
+            ? member.GetComponent<Health>()
+            : null;
     }
 
     // Circle, cone and donut are all a "ring sector": a ring cut to an angle.
@@ -82,12 +200,66 @@ public class AoeTelegraph : MonoBehaviour
         return ability.shape == AoeShape.Cone ? ability.coneAngle : 360f;
     }
 
-    private static void AddShape(GameObject target, BossAbility ability, Color color, Material material)
+    private static Collider2D AddTrigger(GameObject target, BossAbility ability, float innerRadius,
+        float sectorAngle, Vector2[] arc)
     {
-        Mesh mesh = ability.shape == AoeShape.Line
-            ? RectangleMesh(ability.lineLength, ability.lineWidth)
-            : RingSectorMesh(InnerRadius(ability), ability.radius, SectorAngle(ability));
+        if (ability.shape == AoeShape.Line)
+        {
+            BoxCollider2D line = target.AddComponent<BoxCollider2D>();
+            line.isTrigger = true;
+            line.size = new Vector2(ability.lineLength, ability.lineWidth);
+            line.offset = new Vector2(ability.lineLength / 2f, 0f);
+            return line;
+        }
 
+        if (innerRadius > 0f)
+            return AddRingTrigger(target, innerRadius, ability.radius, arc);
+
+        if (sectorAngle >= 360f)
+        {
+            CircleCollider2D circle = target.AddComponent<CircleCollider2D>();
+            circle.isTrigger = true;
+            circle.radius = ability.radius;
+            return circle;
+        }
+
+        PolygonCollider2D cone = target.AddComponent<PolygonCollider2D>();
+        cone.isTrigger = true;
+        Vector2[] points = new Vector2[arc.Length + 1];
+        points[0] = Vector2.zero;
+        for (int i = 0; i < arc.Length; i++)
+            points[i + 1] = arc[i] * ability.radius;
+        cone.SetPath(0, points);
+        return cone;
+    }
+
+    private static PolygonCollider2D AddRingTrigger(GameObject target, float innerRadius, float outerRadius, Vector2[] arc)
+    {
+        PolygonCollider2D ring = target.AddComponent<PolygonCollider2D>();
+        ring.isTrigger = true;
+        if (innerRadius >= outerRadius)
+        {
+            ring.enabled = false;
+            return ring;
+        }
+
+        // The last arc point repeats the first. Reverse the inner path to preserve the hole.
+        int pointCount = arc.Length - 1;
+        Vector2[] outerPath = new Vector2[pointCount];
+        Vector2[] innerPath = new Vector2[pointCount];
+        for (int i = 0; i < pointCount; i++)
+        {
+            outerPath[i] = arc[i] * outerRadius;
+            innerPath[i] = arc[pointCount - i] * innerRadius;
+        }
+        ring.pathCount = 2;
+        ring.SetPath(0, outerPath);
+        ring.SetPath(1, innerPath);
+        return ring;
+    }
+
+    private static void AddShape(GameObject target, Mesh mesh, Color color, Material material)
+    {
         Color[] colors = new Color[mesh.vertexCount];
         for (int i = 0; i < colors.Length; i++) colors[i] = color;
         mesh.colors = colors;
@@ -110,18 +282,28 @@ public class AoeTelegraph : MonoBehaviour
         return mesh;
     }
 
-    private static Mesh RingSectorMesh(float innerRadius, float outerRadius, float angle)
+    private static Vector2[] SectorDirections(float angle)
     {
         int segments = Mathf.Max(3, Mathf.CeilToInt(angle / 6f));
-        List<Vector3> vertices = new List<Vector3>();
-        List<int> triangles = new List<int>();
-
+        Vector2[] directions = new Vector2[segments + 1];
         for (int i = 0; i <= segments; i++)
         {
             float radians = Mathf.Deg2Rad * (-angle / 2f + angle * i / segments);
-            Vector3 direction = new Vector3(Mathf.Cos(radians), Mathf.Sin(radians));
-            vertices.Add(direction * innerRadius);
-            vertices.Add(direction * outerRadius);
+            directions[i] = new Vector2(Mathf.Cos(radians), Mathf.Sin(radians));
+        }
+        if (angle >= 360f) directions[segments] = directions[0];
+        return directions;
+    }
+
+    private static Mesh RingSectorMesh(float innerRadius, float outerRadius, Vector2[] arc)
+    {
+        List<Vector3> vertices = new List<Vector3>();
+        List<int> triangles = new List<int>();
+
+        for (int i = 0; i < arc.Length; i++)
+        {
+            vertices.Add(arc[i] * innerRadius);
+            vertices.Add(arc[i] * outerRadius);
 
             if (i == 0) continue;
             int inner = vertices.Count - 2;
