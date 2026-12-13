@@ -30,4 +30,7 @@ public class StatusEffect : ScriptableObject
     // Crowd control: a root blocks movement, a stun blocks movement and casting.
     public bool blocksMovement = false;
     public bool blocksCasting = false;
+
+    [Range(-90, 100), Tooltip("Cast speed change per stack, in percent.")]
+    public int castSpeedPercentPerStack;
 }

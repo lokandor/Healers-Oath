@@ -15,7 +15,8 @@ public enum SpellCastFailure
     SpellCooldown,
     GlobalCooldown,
     InvalidTarget,
-    OutOfRange
+    OutOfRange,
+    AlreadyCasting
 }
 
 [RequireComponent(typeof(CrowdControl))]
@@ -26,41 +27,62 @@ public class SpellCaster : MonoBehaviour
     [SerializeField, Min(0f)] private float globalCooldownDuration = 1.5f;
     [SerializeField] private Transform partyRoot;
     [SerializeField] private Health selfHealth;
+    [SerializeField] private Vector2 castBarSize = new Vector2(120f, 14f);
+    [SerializeField] private float castBarOffset = 0.9f;
+    [SerializeField] private Color castBarColor = new Color(0.35f, 0.85f, 1f);
 
     private readonly Dictionary<Spell, float> cooldownEndsAt = new Dictionary<Spell, float>();
     private readonly List<Health> resolvedTargets = new List<Health>();
     private readonly List<Health> partyCandidates = new List<Health>();
     private readonly List<RaycastResult> pointerHits = new List<RaycastResult>();
     private CrowdControl crowdControl;
+    private PlayerMovement movement;
+    private StatusEffects ownEffects;
     private float globalCooldownEndsAt;
     private Health currentTarget;
     private SpriteRenderer selectedSprite;
     private Color selectedSpriteColor;
+    private Spell activeSpell;
+    private Health activePrimaryTarget;
+    private float castProgress;
+    private Vector3 castStartPosition;
 
     public event Action<Spell> SpellCast;
 
     public float GlobalCooldownRemaining => Mathf.Max(0f, globalCooldownEndsAt - Time.time);
     public Health CurrentTarget => IsLiving(currentTarget) ? currentTarget : null;
+    public bool IsCasting => activeSpell != null;
+    public float CastProgress => activeSpell != null && activeSpell.CastTime > 0f
+        ? Mathf.Clamp01(castProgress / activeSpell.CastTime) : 0f;
 
     private void Awake()
     {
         crowdControl = GetComponent<CrowdControl>();
+        movement = GetComponent<PlayerMovement>();
+        ownEffects = GetComponent<StatusEffects>();
         if (selfHealth == null) selfHealth = GetComponent<Health>();
         if (selfHealth == null) selfHealth = GetComponentInChildren<Health>();
     }
 
     private void Update()
     {
-        if (currentTarget != null && !IsLiving(currentTarget)) SelectTarget(null);
-        if (Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame) return;
-
-        Health hovered = GetHoveredTarget();
-        if (IsLiving(hovered)) SelectTarget(hovered);
+        UpdateTargetSelection();
+        UpdateCast();
     }
 
     private void OnDisable()
     {
         SelectTarget(null);
+        CancelCast();
+    }
+
+    private void UpdateTargetSelection()
+    {
+        if (currentTarget != null && !IsLiving(currentTarget)) SelectTarget(null);
+        if (Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame) return;
+
+        Health hovered = GetHoveredTarget();
+        if (IsLiving(hovered)) SelectTarget(hovered);
     }
 
     public void SelectTarget(Health target)
@@ -86,6 +108,13 @@ public class SpellCaster : MonoBehaviour
         return Mathf.Max(0f, endTime - Time.time);
     }
 
+    public float GetCastDuration(Spell spell)
+    {
+        if (spell == null) return 0f;
+        float speed = ownEffects != null ? ownEffects.CastSpeedMultiplier() : 1f;
+        return spell.CastTime / speed;
+    }
+
     public bool TryCast(Spell spell)
     {
         Health primaryTarget = null;
@@ -107,6 +136,21 @@ public class SpellCaster : MonoBehaviour
     {
         if (!PrepareCast(spell, primaryTarget, out failure)) return false;
 
+        if (spell.CastTime > 0f)
+        {
+            activeSpell = spell;
+            activePrimaryTarget = primaryTarget;
+            castProgress = 0f;
+            castStartPosition = transform.position;
+            return true;
+        }
+
+        CompleteCast(spell);
+        return true;
+    }
+
+    private void CompleteCast(Spell spell)
+    {
         foreach (Health target in resolvedTargets)
         {
             spell.Apply(target);
@@ -118,7 +162,42 @@ public class SpellCaster : MonoBehaviour
         cooldownEndsAt[spell] = now + spell.Cooldown;
         globalCooldownEndsAt = now + Mathf.Max(0f, globalCooldownDuration);
         SpellCast?.Invoke(spell);
-        return true;
+    }
+
+    private void UpdateCast()
+    {
+        if (activeSpell == null) return;
+        if (ShouldCancelCast())
+        {
+            CancelCast();
+            return;
+        }
+
+        float speed = ownEffects != null ? ownEffects.CastSpeedMultiplier() : 1f;
+        castProgress += Time.deltaTime * speed;
+        if (castProgress < activeSpell.CastTime) return;
+
+        Spell completedSpell = activeSpell;
+        Health primaryTarget = activePrimaryTarget;
+        CancelCast();
+        resolvedTargets.Clear();
+        if (!ResolveTargets(completedSpell, primaryTarget, out _)) return;
+        CompleteCast(completedSpell);
+    }
+
+    public void CancelCast()
+    {
+        activeSpell = null;
+        activePrimaryTarget = null;
+        castProgress = 0f;
+    }
+
+    private bool ShouldCancelCast()
+    {
+        return (selfHealth != null && !IsLiving(selfHealth))
+            || (crowdControl != null && !crowdControl.CanCast)
+            || (movement != null && movement.IsMoving)
+            || Vector2.Distance(castStartPosition, transform.position) > 0.01f;
     }
 
     public bool CanCast(Spell spell, Health primaryTarget, out SpellCastFailure failure)
@@ -133,6 +212,11 @@ public class SpellCaster : MonoBehaviour
         if (spell == null)
         {
             failure = SpellCastFailure.EmptySlot;
+            return false;
+        }
+        if (IsCasting)
+        {
+            failure = SpellCastFailure.AlreadyCasting;
             return false;
         }
         if (selfHealth != null && !IsLiving(selfHealth))
@@ -339,5 +423,32 @@ public class SpellCaster : MonoBehaviour
     private void OnValidate()
     {
         globalCooldownDuration = Mathf.Max(0f, globalCooldownDuration);
+    }
+
+    private void OnGUI()
+    {
+        if (!IsCasting || Camera.main == null) return;
+
+        Vector3 screen = Camera.main.WorldToScreenPoint(transform.position + Vector3.down * castBarOffset);
+        Rect bar = new Rect(screen.x - castBarSize.x / 2f, Screen.height - screen.y,
+            castBarSize.x, castBarSize.y);
+        DrawBox(bar, new Color(0f, 0f, 0f, 0.7f));
+        DrawBox(new Rect(bar.x, bar.y, bar.width * CastProgress, bar.height), castBarColor);
+        GUIStyle centered = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontStyle = FontStyle.Bold,
+            fontSize = Mathf.RoundToInt(castBarSize.y * 0.8f),
+            clipping = TextClipping.Overflow
+        };
+        GUI.Label(bar, activeSpell.DisplayName, centered);
+    }
+
+    private static void DrawBox(Rect rect, Color color)
+    {
+        Color previous = GUI.color;
+        GUI.color = color;
+        GUI.DrawTexture(rect, Texture2D.whiteTexture);
+        GUI.color = previous;
     }
 }

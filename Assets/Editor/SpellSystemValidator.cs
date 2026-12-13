@@ -29,9 +29,9 @@ public static class SpellSystemValidator
     public static void Validate()
     {
         Spell quickHeal = ValidateSpell(
-            "QuickHeal", 3f, 20, null, SpellTargetType.Single, 30f);
+            "QuickHeal", 3f, 20, null, SpellTargetType.Single, 30f, 0f, 10);
         ValidateSpell(
-            "GreaterHeal", 5f, 50, null, SpellTargetType.Single, 30f);
+            "GreaterHeal", 5f, 60, null, SpellTargetType.Single, 30f, 2f, 18);
         ValidateSpell(
             "Regeneration", 6f, 0, "Regeneration", SpellTargetType.Single, 30f);
         ValidateSpell("SelfHeal", 5f, 20, null, SpellTargetType.Self);
@@ -46,6 +46,7 @@ public static class SpellSystemValidator
             "Revive must restore 30% of maximum HP.");
         Spell dispel = ValidateSpell("Dispel", 12f, 0, null, SpellTargetType.Single, 30f);
         Require(dispel.DispelsHarmful, "Dispel must remove harmful status effects.");
+        ValidateCastingEffects();
         ValidateInputActions();
         ValidatePrefabs();
         ValidatePrototypeScene();
@@ -55,12 +56,14 @@ public static class SpellSystemValidator
         RunTargetingSmokeTest();
         RunReviveSmokeTest(quickHeal, revive);
         RunDispelSmokeTest();
+        RunCastingSmokeTest();
         Debug.Log("Spell system validation passed.");
     }
 
     private static Spell ValidateSpell(
         string assetName, float cooldown, int healAmount, string statusEffectName,
-        SpellTargetType targetType = SpellTargetType.Single, float range = 0f)
+        SpellTargetType targetType = SpellTargetType.Single, float range = 0f,
+        float castTime = 0f, int manaCost = 0)
     {
         string path = "Assets/ScriptableObjects/Spells/" + assetName + ".asset";
         Spell spell = AssetDatabase.LoadAssetAtPath<Spell>(path);
@@ -68,8 +71,10 @@ public static class SpellSystemValidator
         Require(spell.Icon != null, spell.DisplayName + " has no icon.");
         Require(Mathf.Approximately(spell.Cooldown, cooldown),
             spell.DisplayName + " has an unexpected cooldown.");
-        Require(Mathf.Approximately(spell.CastTime, 0f),
-            spell.DisplayName + " must be instant in the current tier.");
+        Require(Mathf.Approximately(spell.CastTime, castTime),
+            spell.DisplayName + " has an unexpected cast time.");
+        Require(spell.ManaCost == manaCost,
+            spell.DisplayName + " has an unexpected mana cost.");
         Require(spell.TargetType == targetType,
             spell.DisplayName + " has an unexpected target type.");
         Require(Mathf.Approximately(spell.Range, range),
@@ -84,6 +89,18 @@ public static class SpellSystemValidator
         Require(spell.StatusEffect == expectedStatus,
             spell.DisplayName + " has an unexpected status effect.");
         return spell;
+    }
+
+    private static void ValidateCastingEffects()
+    {
+        StatusEffect chill = AssetDatabase.LoadAssetAtPath<StatusEffect>(
+            "Assets/ScriptableObjects/StatusEffects/Chill.asset");
+        StatusEffect silence = AssetDatabase.LoadAssetAtPath<StatusEffect>(
+            "Assets/ScriptableObjects/StatusEffects/Silence.asset");
+        Require(chill != null && chill.maxStacks == 5 && chill.castSpeedPercentPerStack == -10,
+            "Chill must slow cast speed by 10% per stack.");
+        Require(silence != null && silence.blocksCasting && !silence.blocksMovement,
+            "Silence must block casting without stopping movement.");
     }
 
     private static void ValidateInputActions()
@@ -174,6 +191,8 @@ public static class SpellSystemValidator
             "Data-Driven Spells scene needs a Boss with BossData to damage and debuff the party.");
         Require(player.GetComponent<StatusEffectsDebugControls>() != null,
             "Data-Driven Spells Player needs F5 controls to test self-dispel.");
+        Require(player.GetComponent<MovementDebugControls>() != null,
+            "Data-Driven Spells Player needs casting test controls.");
 
         bool enabledInBuild = false;
         foreach (EditorBuildSettingsScene buildScene in EditorBuildSettings.scenes)
@@ -447,6 +466,99 @@ public static class SpellSystemValidator
             Object.DestroyImmediate(allyObject);
             Object.DestroyImmediate(casterObject);
         }
+    }
+
+    private static void RunCastingSmokeTest()
+    {
+        Spell greaterHeal = AssetDatabase.LoadAssetAtPath<Spell>(
+            "Assets/ScriptableObjects/Spells/GreaterHeal.asset");
+        Spell quickHeal = AssetDatabase.LoadAssetAtPath<Spell>(
+            "Assets/ScriptableObjects/Spells/QuickHeal.asset");
+        StatusEffect chill = AssetDatabase.LoadAssetAtPath<StatusEffect>(
+            "Assets/ScriptableObjects/StatusEffects/Chill.asset");
+        StatusEffect silence = AssetDatabase.LoadAssetAtPath<StatusEffect>(
+            "Assets/ScriptableObjects/StatusEffects/Silence.asset");
+        StatusEffect stun = AssetDatabase.LoadAssetAtPath<StatusEffect>(
+            "Assets/ScriptableObjects/StatusEffects/Stun.asset");
+        Require(greaterHeal != null && quickHeal != null && chill != null
+            && silence != null && stun != null, "Casting test assets are missing.");
+
+        GameObject casterObject = new GameObject("Casting Test Player");
+        GameObject targetObject = new GameObject("Casting Test Ally");
+        try
+        {
+            Health casterHealth = casterObject.AddComponent<Health>();
+            StatusEffects effects = casterObject.AddComponent<StatusEffects>();
+            CrowdControl control = casterObject.AddComponent<CrowdControl>();
+            SpellCaster caster = casterObject.AddComponent<SpellCaster>();
+            Health targetHealth = targetObject.AddComponent<Health>();
+            InvokeAwake(casterHealth);
+            InvokeAwake(control);
+            InvokeAwake(caster);
+            InvokeAwake(targetHealth);
+            targetHealth.Damage(80);
+
+            Require(caster.TryCast(greaterHeal, targetHealth, out SpellCastFailure failure)
+                && caster.IsCasting && targetHealth.CurrentHP == 20,
+                "Greater Heal must start a cast without healing immediately.");
+            Require(!caster.CanCast(quickHeal, targetHealth, out failure)
+                && failure == SpellCastFailure.AlreadyCasting,
+                "An instant spell was allowed during a cast.");
+            caster.CancelCast();
+            Require(!caster.IsCasting && caster.GetCooldownRemaining(greaterHeal) == 0f
+                && targetHealth.CurrentHP == 20,
+                "A cancelled cast healed or started cooldown.");
+
+            Require(caster.TryCast(greaterHeal, targetHealth, out failure),
+                "Greater Heal could not restart after cancellation.");
+            casterObject.transform.position = Vector3.right;
+            InvokeUpdate(caster);
+            Require(!caster.IsCasting && targetHealth.CurrentHP == 20,
+                "Moving did not cancel the cast.");
+            casterObject.transform.position = Vector3.zero;
+
+            Require(caster.TryCast(greaterHeal, targetHealth, out failure),
+                "Greater Heal could not start before stun.");
+            effects.Apply(stun);
+            InvokeUpdate(caster);
+            Require(!caster.IsCasting && targetHealth.CurrentHP == 20,
+                "Stun did not cancel the cast.");
+            effects.Remove(stun);
+
+            Require(caster.TryCast(greaterHeal, targetHealth, out failure),
+                "Greater Heal could not start before silence.");
+            effects.Apply(silence);
+            InvokeUpdate(caster);
+            Require(!caster.IsCasting && targetHealth.CurrentHP == 20,
+                "Silence did not cancel the cast.");
+            effects.Remove(silence);
+
+            effects.Apply(chill);
+            effects.Apply(chill);
+            Require(Mathf.Approximately(effects.CastSpeedMultiplier(), 0.8f)
+                && Mathf.Approximately(caster.GetCastDuration(greaterHeal), 2.5f),
+                "Two Chill stacks did not slow the cast by 20%.");
+            Require(caster.TryCast(greaterHeal, targetHealth, out failure),
+                "Greater Heal could not start under Chill.");
+            typeof(SpellCaster).GetField("castProgress",
+                BindingFlags.Instance | BindingFlags.NonPublic).SetValue(caster, greaterHeal.CastTime);
+            InvokeUpdate(caster);
+            Require(!caster.IsCasting && targetHealth.CurrentHP == 80
+                && caster.GetCooldownRemaining(greaterHeal) > 0f,
+                "Completed Greater Heal did not heal 60 HP and start cooldown.");
+        }
+        finally
+        {
+            Object.DestroyImmediate(targetObject);
+            Object.DestroyImmediate(casterObject);
+        }
+    }
+
+    private static void InvokeUpdate(MonoBehaviour component)
+    {
+        MethodInfo update = component.GetType().GetMethod(
+            "Update", BindingFlags.Instance | BindingFlags.NonPublic);
+        if (update != null) update.Invoke(component, null);
     }
 
     private static void InvokeAwake(MonoBehaviour component)

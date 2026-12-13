@@ -130,6 +130,15 @@ public class StatusEffects : MonoBehaviour
         return false;
     }
 
+    public float CastSpeedMultiplier()
+    {
+        int percent = 100;
+        foreach (ActiveEffect current in active)
+            if (current.effect != null && current.timeLeft > 0f)
+                percent += current.effect.castSpeedPercentPerStack * current.stacks;
+        return Mathf.Clamp(percent / 100f, 0.1f, 3f);
+    }
+
     private void Update()
     {
         // Go backwards so we can remove finished effects while looping.
