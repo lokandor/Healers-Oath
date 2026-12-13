@@ -46,6 +46,7 @@ public static class SpellSystemValidator
         ValidateDemoScene();
         RunRuntimeSmokeTest(quickHeal);
         ValidateBeneficialEffects();
+        RunTargetingSmokeTest();
         Debug.Log("Spell system validation passed.");
     }
 
@@ -308,6 +309,43 @@ public static class SpellSystemValidator
         MethodInfo awake = component.GetType().GetMethod(
             "Awake", BindingFlags.Instance | BindingFlags.NonPublic);
         if (awake != null) awake.Invoke(component, null);
+    }
+
+    private static void RunTargetingSmokeTest()
+    {
+        GameObject casterObject = new GameObject("Targeting Test Caster");
+        GameObject allyObject = new GameObject("Targeting Test Ally");
+        try
+        {
+            Health self = casterObject.AddComponent<Health>();
+            casterObject.AddComponent<StatusEffects>();
+            casterObject.AddComponent<CrowdControl>();
+            SpellCaster caster = casterObject.AddComponent<SpellCaster>();
+            Health ally = allyObject.AddComponent<Health>();
+            allyObject.AddComponent<PartyMember>();
+            SpriteRenderer sprite = allyObject.AddComponent<SpriteRenderer>();
+            sprite.color = Color.blue;
+            InvokeAwake(self);
+            InvokeAwake(ally);
+            InvokeAwake(caster);
+
+            Require(caster.ResolvePreferredTarget(null) == self,
+                "Without a target, a single-target spell must fall back to self.");
+            caster.SelectTarget(ally);
+            Require(caster.CurrentTarget == ally && caster.ResolvePreferredTarget(null) == ally,
+                "The selected party member was not used as fallback.");
+            Require(sprite.color != Color.blue, "The selected character was not highlighted.");
+            Require(caster.ResolvePreferredTarget(self) == self,
+                "Mouseover must take priority over the selected target.");
+            caster.SelectTarget(null);
+            Require(sprite.color == Color.blue && caster.ResolvePreferredTarget(null) == self,
+                "Clearing selection did not restore the character highlight or self fallback.");
+        }
+        finally
+        {
+            Object.DestroyImmediate(allyObject);
+            Object.DestroyImmediate(casterObject);
+        }
     }
 
     private static GameObject FindInScene(Scene scene, string objectName)
