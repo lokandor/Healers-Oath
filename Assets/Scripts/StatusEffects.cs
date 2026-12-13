@@ -74,6 +74,20 @@ public class StatusEffects : MonoBehaviour
         }
     }
 
+    public bool HasDispellableHarmful()
+    {
+        return FindDispellableHarmful() != null;
+    }
+
+    public StatusEffect DispelOneHarmful()
+    {
+        ActiveEffect chosen = FindDispellableHarmful();
+        if (chosen == null) return null;
+
+        active.Remove(chosen);
+        return chosen.effect;
+    }
+
     public bool Has(StatusEffect effect)
     {
         return Find(effect) != null;
@@ -165,5 +179,17 @@ public class StatusEffects : MonoBehaviour
             }
         }
         return null;
+    }
+
+    private ActiveEffect FindDispellableHarmful()
+    {
+        ActiveEffect chosen = null;
+        foreach (ActiveEffect current in active)
+        {
+            if (current.effect == null || !current.effect.isHarmful
+                || !current.effect.isDispellable || current.timeLeft <= 0f) continue;
+            if (chosen == null || current.timeLeft < chosen.timeLeft) chosen = current;
+        }
+        return chosen;
     }
 }

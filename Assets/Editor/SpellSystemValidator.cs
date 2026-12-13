@@ -22,7 +22,7 @@ public static class SpellSystemValidator
     private static readonly string[] SpellAssetNames =
     {
         "QuickHeal", "GreaterHeal", "Regeneration", "ProtectiveWard",
-        "PartyHeal", "AreaHeal", "Revive"
+        "PartyHeal", "Dispel", "Revive"
     };
 
     [MenuItem("Tools/Healer's Oath/Validate Spell System")]
@@ -44,6 +44,8 @@ public static class SpellSystemValidator
             SpellTargetType.DeadPartyMember, 30f);
         Require(revive.ReviveHealthPercent == 30,
             "Revive must restore 30% of maximum HP.");
+        Spell dispel = ValidateSpell("Dispel", 12f, 0, null, SpellTargetType.Single, 30f);
+        Require(dispel.DispelsHarmful, "Dispel must remove harmful status effects.");
         ValidateInputActions();
         ValidatePrefabs();
         ValidatePrototypeScene();
@@ -52,6 +54,7 @@ public static class SpellSystemValidator
         ValidateBeneficialEffects();
         RunTargetingSmokeTest();
         RunReviveSmokeTest(quickHeal, revive);
+        RunDispelSmokeTest();
         Debug.Log("Spell system validation passed.");
     }
 
@@ -168,7 +171,9 @@ public static class SpellSystemValidator
         GameObject bossObject = FindInScene(scene, "Boss");
         Boss boss = bossObject != null ? bossObject.GetComponent<Boss>() : null;
         Require(boss != null && new SerializedObject(boss).FindProperty("data").objectReferenceValue != null,
-            "Data-Driven Spells scene needs a Boss with BossData to damage the party.");
+            "Data-Driven Spells scene needs a Boss with BossData to damage and debuff the party.");
+        Require(player.GetComponent<StatusEffectsDebugControls>() != null,
+            "Data-Driven Spells Player needs F5 controls to test self-dispel.");
 
         bool enabledInBuild = false;
         foreach (EditorBuildSettingsScene buildScene in EditorBuildSettings.scenes)
@@ -364,6 +369,81 @@ public static class SpellSystemValidator
         }
         finally
         {
+            Object.DestroyImmediate(allyObject);
+            Object.DestroyImmediate(casterObject);
+        }
+    }
+
+    private static void RunDispelSmokeTest()
+    {
+        Spell dispel = AssetDatabase.LoadAssetAtPath<Spell>(
+            "Assets/ScriptableObjects/Spells/Dispel.asset");
+        Require(dispel != null, "Dispel asset is missing from the runtime test.");
+        StatusEffect wound = AssetDatabase.LoadAssetAtPath<StatusEffect>(
+            "Assets/ScriptableObjects/StatusEffects/InfectedWound.asset");
+        StatusEffect root = AssetDatabase.LoadAssetAtPath<StatusEffect>(
+            "Assets/ScriptableObjects/StatusEffects/Root.asset");
+        StatusEffect stun = AssetDatabase.LoadAssetAtPath<StatusEffect>(
+            "Assets/ScriptableObjects/StatusEffects/Stun.asset");
+        StatusEffect regeneration = AssetDatabase.LoadAssetAtPath<StatusEffect>(
+            "Assets/ScriptableObjects/StatusEffects/Regeneration.asset");
+        Require(wound != null && root != null && stun != null && regeneration != null,
+            "Dispel test status effect assets are missing.");
+
+        GameObject casterObject = new GameObject("Dispel Caster Test");
+        GameObject allyObject = new GameObject("Dispel Ally Test");
+        GameObject selfObject = new GameObject("Self Dispel Test");
+        try
+        {
+            Health casterHealth = casterObject.AddComponent<Health>();
+            casterObject.AddComponent<StatusEffects>();
+            CrowdControl crowdControl = casterObject.AddComponent<CrowdControl>();
+            SpellCaster caster = casterObject.AddComponent<SpellCaster>();
+            Health allyHealth = allyObject.AddComponent<Health>();
+            StatusEffects allyEffects = allyObject.AddComponent<StatusEffects>();
+            allyObject.AddComponent<PartyMember>();
+
+            InvokeAwake(casterHealth);
+            InvokeAwake(crowdControl);
+            InvokeAwake(caster);
+            InvokeAwake(allyHealth);
+
+            bool canCastWithoutDebuff = caster.CanCast(dispel, allyHealth,
+                out SpellCastFailure failure);
+            Require(!canCastWithoutDebuff && failure == SpellCastFailure.InvalidTarget,
+                "Dispel accepted a target without an eligible debuff: " + failure);
+            allyEffects.Apply(wound);
+            allyEffects.Apply(root);
+            allyEffects.Apply(stun);
+            allyEffects.Apply(regeneration);
+            Require(caster.TryCast(dispel, allyHealth, out failure),
+                "Dispel failed on a debuffed companion: " + failure);
+            Require(!allyEffects.Has(root) && allyEffects.Has(wound)
+                && allyEffects.Has(stun) && allyEffects.Has(regeneration),
+                "Dispel must remove only the soonest-expiring eligible debuff.");
+            Require(!caster.CanCast(dispel, allyHealth, out failure)
+                && failure == SpellCastFailure.SpellCooldown,
+                "Dispel cooldown did not block a repeated cast.");
+
+            Health selfHealth = selfObject.AddComponent<Health>();
+            StatusEffects selfEffects = selfObject.AddComponent<StatusEffects>();
+            CrowdControl selfControl = selfObject.AddComponent<CrowdControl>();
+            SpellCaster selfCaster = selfObject.AddComponent<SpellCaster>();
+            InvokeAwake(selfHealth);
+            InvokeAwake(selfControl);
+            InvokeAwake(selfCaster);
+            selfEffects.Apply(regeneration);
+            Require(!selfCaster.CanCast(dispel, selfHealth, out failure)
+                && failure == SpellCastFailure.InvalidTarget,
+                "Dispel accepted a beneficial effect without a debuff.");
+            selfEffects.Apply(wound);
+            Require(selfCaster.TryCast(dispel, selfHealth, out failure)
+                && !selfEffects.Has(wound) && selfEffects.Has(regeneration),
+                "Dispel failed to remove a harmful effect from the caster.");
+        }
+        finally
+        {
+            Object.DestroyImmediate(selfObject);
             Object.DestroyImmediate(allyObject);
             Object.DestroyImmediate(casterObject);
         }

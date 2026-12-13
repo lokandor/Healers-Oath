@@ -1044,6 +1044,7 @@ GameObject:
   - component: {fileID: 1025434154}
   - component: {fileID: 1025434155}
   - component: {fileID: 1025434156}
+  - component: {fileID: 1025434157}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -1051,6 +1052,19 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &1025434157
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1025434148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83abec9741b75b5f7b6c289f3dd7e09a, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::StatusEffectsDebugControls
+  testEffect: {fileID: 11400000, guid: dd2a01c07361b084da028771cb5ee84c, type: 2}
 --- !u!4 &1025434149
 Transform:
   m_ObjectHideFlags: 0
@@ -2592,13 +2606,15 @@ MonoBehaviour:
     m_LineSpacing: 1
   m_Text: 'DATA-DRIVEN SPELLS
 
-    Hover a party frame: 1 Quick Heal | 2 Greater Heal | 3 Regeneration | 4 Protective Ward
+    Hover a party frame: 1 Quick Heal | 2 Greater Heal | 3 Regeneration | 4 Protective Ward | Q Dispel
 
     Hover a dead party frame: E Revive (30% HP, 60s cooldown)
 
-    No target needed: 5 Party Heal | Q Area Heal
+    No target needed: 5 Party Heal
 
-    The boss damages the party automatically. Cooldowns and global cooldown are enabled.'
+    No hover: Q dispels your selected target, or yourself. F5 applies Infected Wound to self for testing.
+
+    The boss debuffs the party. Dispel removes one eligible debuff; cooldown is 12s.'
 --- !u!222 &1576551532
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -4288,7 +4304,7 @@ PrefabInstance:
     - target: {fileID: 5329293638076835268, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
       propertyPath: spell
       value:
-      objectReference: {fileID: 11400000, guid: dc3591fe0ec3342088cf7cc63a4e5e32, type: 2}
+      objectReference: {fileID: 11400000, guid: 2ce74e2183144905984285f7c6de026b, type: 2}
     - target: {fileID: 5329293638076835268, guid: ce606df2ed1cb92489dc40115ed9974c, type: 3}
       propertyPath: inputAction
       value:

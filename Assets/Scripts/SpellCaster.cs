@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -107,7 +108,11 @@ public class SpellCaster : MonoBehaviour
         if (!PrepareCast(spell, primaryTarget, out failure)) return false;
 
         foreach (Health target in resolvedTargets)
+        {
             spell.Apply(target);
+            if (spell.DispelsHarmful && Application.isPlaying)
+                StartCoroutine(FlashDispelTarget(target));
+        }
 
         float now = Time.time;
         cooldownEndsAt[spell] = now + spell.Cooldown;
@@ -167,6 +172,11 @@ public class SpellCaster : MonoBehaviour
                 if (!IsWithinRange(primaryTarget.transform, spell.Range))
                 {
                     failure = SpellCastFailure.OutOfRange;
+                    return false;
+                }
+                if (spell.DispelsHarmful && !CanDispel(primaryTarget))
+                {
+                    failure = SpellCastFailure.InvalidTarget;
                     return false;
                 }
                 resolvedTargets.Add(primaryTarget);
@@ -261,6 +271,24 @@ public class SpellCaster : MonoBehaviour
             || health.CurrentHP != 0) return false;
         PartyMember member = health.GetComponent<PartyMember>();
         return member != null && member.isActiveAndEnabled && !member.Alive;
+    }
+
+    private bool CanDispel(Health target)
+    {
+        if (target != selfHealth && target.GetComponent<PartyMember>() == null) return false;
+        StatusEffects effects = target.GetComponent<StatusEffects>();
+        return effects != null && effects.HasDispellableHarmful();
+    }
+
+    private static IEnumerator FlashDispelTarget(Health target)
+    {
+        SpriteRenderer sprite = target.GetComponentInChildren<SpriteRenderer>();
+        if (sprite == null) yield break;
+
+        Color original = sprite.color;
+        sprite.color = new Color(0.45f, 1f, 0.9f, original.a);
+        yield return new WaitForSeconds(0.35f);
+        if (sprite != null) sprite.color = original;
     }
 
     private Health GetHoveredTarget()
