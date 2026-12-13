@@ -56,6 +56,22 @@ public class SpellSlotUI : MonoBehaviour
         UpdateCooldownVisual();
     }
 
+#if UNITY_EDITOR
+    // Shows the spell's icon in Edit mode too, not only once Play starts.
+    // Delayed because UI changes are not allowed inside OnValidate.
+    private void OnValidate()
+    {
+        UnityEditor.EditorApplication.delayCall += ShowIconInEditor;
+    }
+
+    private void ShowIconInEditor()
+    {
+        if (this == null || Application.isPlaying || spell == null) return;
+        Image image = spellImage != null ? spellImage : GetComponent<Image>();
+        if (image != null && image.sprite != spell.Icon) image.sprite = spell.Icon;
+    }
+#endif
+
     private void RefreshSpell()
     {
         if (spell == displayedSpell) return;
