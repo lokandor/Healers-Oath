@@ -66,6 +66,7 @@ public class SpellCaster : MonoBehaviour
 
     private void Update()
     {
+        if (PauseMenu.IsPaused) return;
         UpdateTargetSelection();
         UpdateCast();
     }
@@ -208,6 +209,12 @@ public class SpellCaster : MonoBehaviour
     private bool PrepareCast(Spell spell, Health primaryTarget, out SpellCastFailure failure)
     {
         resolvedTargets.Clear();
+
+        if (PauseMenu.IsPaused)
+        {
+            failure = SpellCastFailure.CastingBlocked;
+            return false;
+        }
 
         if (spell == null)
         {

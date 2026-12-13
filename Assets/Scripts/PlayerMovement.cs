@@ -30,6 +30,13 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
+        if (PauseMenu.IsPaused)
+        {
+            input = Vector2.zero;
+            IsMoving = false;
+            return;
+        }
+
         input = moveAction.ReadValue<Vector2>();
 
         bool knockedBack = Time.time < knockbackEndTime;
