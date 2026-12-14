@@ -123,6 +123,14 @@ public class Boss : MonoBehaviour
 
     private List<Health> ChooseTargets(BossAbility ability)
     {
+        if (ability.target == BossTarget.Healer)
+        {
+            SpellCaster caster = FindAnyObjectByType<SpellCaster>();
+            Health healer = caster != null ? caster.GetComponentInChildren<Health>() : null;
+            return healer != null && healer.CurrentHP > 0
+                ? new List<Health> { healer } : new List<Health>();
+        }
+
         List<Health> alive = PartyMember.AliveMembers();
         if (alive.Count == 0) return alive;
 

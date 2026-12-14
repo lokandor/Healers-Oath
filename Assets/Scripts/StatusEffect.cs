@@ -33,4 +33,7 @@ public class StatusEffect : ScriptableObject
 
     [Range(-90, 100), Tooltip("Cast speed change per stack, in percent.")]
     public int castSpeedPercentPerStack;
+
+    [Range(-90, 200), Tooltip("Spell mana cost change per stack, in percent.")]
+    public int manaCostPercentPerStack;
 }

@@ -139,6 +139,15 @@ public class StatusEffects : MonoBehaviour
         return Mathf.Clamp(percent / 100f, 0.1f, 3f);
     }
 
+    public float ManaCostMultiplier()
+    {
+        int percent = 100;
+        foreach (ActiveEffect current in active)
+            if (current.effect != null && current.timeLeft > 0f)
+                percent += current.effect.manaCostPercentPerStack * current.stacks;
+        return Mathf.Clamp(percent / 100f, 0.1f, 5f);
+    }
+
     private void Update()
     {
         if (PauseMenu.IsPaused) return;
