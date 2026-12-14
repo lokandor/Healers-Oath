@@ -31,7 +31,8 @@ public class PauseMenu : MonoBehaviour
     {
         if (!IsPaused) return;
 
-        int previousDepth = GUI.depth;
+        // Draw above the mana bar and boss labels. Unity reads the depth when
+        // OnGUI returns, so it must not be reset at the end.
         GUI.depth = -100;
         Matrix4x4 previous = MenuVisuals.BeginCanvas();
         MenuVisuals.DrawTitle();
@@ -43,7 +44,6 @@ public class PauseMenu : MonoBehaviour
         bool exit = MenuVisuals.Action(new Rect(266f, 435f, 268f, 52f),
             "MAIN MENU", MenuVisuals.Gold);
         MenuVisuals.EndCanvas(previous);
-        GUI.depth = previousDepth;
 
         if (resume) SetPaused(false);
         else if (exit)
