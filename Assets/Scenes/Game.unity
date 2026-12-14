@@ -1049,6 +1049,7 @@ GameObject:
   - component: {fileID: 1025434155}
   - component: {fileID: 1025434156}
   - component: {fileID: 1025434157}
+  - component: {fileID: 1025434158}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -1272,6 +1273,34 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Mana
   maxMana: 100
   regenPerSecond: 2.5
+--- !u!114 &1025434158
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1025434148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cc7b8e1eac144280be4d8d86643dddd7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HealerKit
+  priestSpells:
+  - {fileID: 11400000, guid: a5a18b0e08c394ecba34ae2ba39d50a0, type: 2}
+  - {fileID: 11400000, guid: b99b7af3934a443d0a807897c12bb796, type: 2}
+  - {fileID: 11400000, guid: 794671c32eae346cb9d05dffa26586e0, type: 2}
+  - {fileID: 11400000, guid: 965e9e3122394c49a46f15380dfa0ad2, type: 2}
+  - {fileID: 11400000, guid: 02de6dbb8e9454c479ff0c44df51ecc5, type: 2}
+  - {fileID: 11400000, guid: 2ce74e2183144905984285f7c6de026b, type: 2}
+  - {fileID: 11400000, guid: 6a9c302c02ec4a5db406fb106af7bfb6, type: 2}
+  bardSpells:
+  - {fileID: 11400000, guid: 549bbbbe95a745b79399c07bacb9fd45, type: 2}
+  - {fileID: 11400000, guid: a77eea85c1f14ec4ad90ef84ed6080c6, type: 2}
+  - {fileID: 11400000, guid: 12583dfe82d849dca9148baf8e5bd90c, type: 2}
+  - {fileID: 11400000, guid: ea1cd50331d44bc9b81ccbaa2c4bf487, type: 2}
+  - {fileID: 11400000, guid: b7052ab3124b4c198b0f4df4d51e6459, type: 2}
+  - {fileID: 11400000, guid: d9bf6f3dc52b40b5af3affb8a20ad01a, type: 2}
+  - {fileID: 11400000, guid: 4815f158ff424265b197330a800677c7, type: 2}
 --- !u!1001 &1027680636
 PrefabInstance:
   m_ObjectHideFlags: 0

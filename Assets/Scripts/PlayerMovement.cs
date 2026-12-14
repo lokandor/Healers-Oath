@@ -19,6 +19,9 @@ public class PlayerMovement : MonoBehaviour
     // Spells with a cast time check this and cancel the cast when it becomes true.
     public bool IsMoving { get; private set; }
 
+    // Set while the Bard plays a song: the move keys play notes instead.
+    public bool HeldInPlace { get; set; }
+
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
@@ -30,7 +33,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        if (PauseMenu.IsPaused)
+        if (PauseMenu.IsPaused || HeldInPlace)
         {
             input = Vector2.zero;
             IsMoving = false;

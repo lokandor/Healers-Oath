@@ -57,5 +57,6 @@ public class PauseMenu : MonoBehaviour
     {
         IsPaused = paused;
         Time.timeScale = paused ? 0f : 1f;
+        AudioListener.pause = paused;
     }
 }

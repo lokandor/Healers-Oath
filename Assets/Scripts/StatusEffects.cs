@@ -29,7 +29,8 @@ public class StatusEffects : MonoBehaviour
         {
             existing.timeLeft = effect.duration;
             existing.stacks = Mathf.Min(existing.stacks + 1, effect.maxStacks);
-            existing.remainingAbsorb = Mathf.Max(0, effect.absorbAmount);
+            int absorb = Mathf.Max(0, effect.absorbAmount);
+            existing.remainingAbsorb = Mathf.Min(existing.remainingAbsorb + absorb, absorb * existing.stacks);
         }
         else
         {
