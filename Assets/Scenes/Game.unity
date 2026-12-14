@@ -634,7 +634,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9100442041223115654, guid: f53c3d8bf3a59234cb10958d78b23338, type: 3}
       propertyPath: m_Name
-      value: PartyMember (1)
+      value: Orange
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -2619,7 +2619,9 @@ MonoBehaviour:
 
     E Revive: hover a dead frame (30% HP, 60s cooldown).
 
-    Moving cancels a cast. Mana regenerates slowly; the boss can drain it.'
+    Moving cancels a cast. Mana regenerates slowly; the boss can drain it.
+
+    Esc: pause.'
 --- !u!222 &1576551532
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -3475,7 +3477,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9100442041223115654, guid: f53c3d8bf3a59234cb10958d78b23338, type: 3}
       propertyPath: m_Name
-      value: PartyMember (2)
+      value: Purple
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -4560,7 +4562,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9100442041223115654, guid: f53c3d8bf3a59234cb10958d78b23338, type: 3}
       propertyPath: m_Name
-      value: PartyMember
+      value: Blue
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
