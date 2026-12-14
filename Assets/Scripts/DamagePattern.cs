@@ -47,6 +47,8 @@ public class DamagePattern : MonoBehaviour
 
     private void Update()
     {
+        if (PauseMenu.IsPaused) return;
+
         // An incoming attack can add this component after Awake.
         if (ownStatusEffects == null) ownStatusEffects = GetComponent<StatusEffects>();
 

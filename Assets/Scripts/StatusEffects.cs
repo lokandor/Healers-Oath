@@ -141,6 +141,8 @@ public class StatusEffects : MonoBehaviour
 
     private void Update()
     {
+        if (PauseMenu.IsPaused) return;
+
         // Go backwards so we can remove finished effects while looping.
         for (int i = active.Count - 1; i >= 0; i--)
         {

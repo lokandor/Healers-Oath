@@ -32,7 +32,7 @@ public class Boss : MonoBehaviour
     private float castDuration;
 
     private BossPhase CurrentPhase => data.phases[phaseIndex];
-    private float Speed => CurrentPhase.speedMultiplier;
+    private float Speed => CurrentPhase.speedMultiplier * RunSelection.BossSpeedMultiplier;
     private float HealthPercent => 100f * health.CurrentHP / health.MaxHP;
     private bool IsCasting => Time.time < castEndsAt;
 
@@ -56,7 +56,7 @@ public class Boss : MonoBehaviour
 
     private void Update()
     {
-        if (!IsFighting) return;
+        if (PauseMenu.IsPaused || !IsFighting) return;
 
         bool hasNextPhase = phaseIndex + 1 < data.phases.Count;
         if (hasNextPhase && data.phases[phaseIndex + 1].ShouldStart(HealthPercent, Time.time - fightStartedAt))

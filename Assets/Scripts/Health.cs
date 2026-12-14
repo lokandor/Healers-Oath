@@ -10,6 +10,8 @@ public class Health : MonoBehaviour
     public int CurrentHP { get; private set; }
 
     public event System.Action Changed;
+    public event System.Action<Health, int, int> Healed;
+    public event System.Action<Health> Died;
 
     private Vector3 fullBarScale;
 
@@ -37,8 +39,10 @@ public class Health : MonoBehaviour
         PartyMember member = GetComponent<PartyMember>();
         if (member != null && !member.Alive) return;
 
-        CurrentHP += Mathf.Min(amount, MaxHP - CurrentHP);
+        int restored = Mathf.Min(amount, MaxHP - CurrentHP);
+        CurrentHP += restored;
         UpdateHealthBar();
+        Healed?.Invoke(this, restored, amount - restored);
         Changed?.Invoke();
     }
 
@@ -58,7 +62,7 @@ public class Health : MonoBehaviour
 
     public void Damage(int amount)
     {
-        if (amount <= 0) return;
+        if (amount <= 0 || CurrentHP <= 0) return;
 
         StatusEffects effects = GetComponent<StatusEffects>();
         if (effects != null && effects.isActiveAndEnabled)
@@ -71,6 +75,7 @@ public class Health : MonoBehaviour
         {
             PartyMember member = GetComponent<PartyMember>();
             if (member != null) member.Alive = false;
+            Died?.Invoke(this);
         }
 
         UpdateHealthBar();

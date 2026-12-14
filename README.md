@@ -32,6 +32,7 @@ A 2D PvE dungeon simulator where you play the healer. Your AI party fights the b
 | Move | W A S D |
 | Abilities | 1–5, Q, E |
 | Target | Mouse over or click a party frame |
+| Pause / resume | Esc |
 
 ## Mechanics by priority
 
@@ -49,7 +50,11 @@ Main menu (dungeon & healer select) · Dungeon / boss fight (party frames at the
 Open the project folder in Unity Hub with Unity **6000.6.6f1**.
 The repo uses **Git LFS** for images, audio, models and other binaries — run `git lfs install` once before cloning.
 
-After cloning, open `Assets/Scenes/Game.unity` and press Play.
+After cloning, open `Assets/Scenes/MainMenu.unity` and press Play. Choose a healer, dungeon, and difficulty, then select Enter. Bard and Dungeons 2–3 are locked until their content is available. Veteran difficulty makes boss abilities 25% faster. Esc pauses the encounter; Victory and Defeat screens show combat statistics and allow a boss retry or return to the menu.
+
+Until the separate mana feature is merged, the result screen's mana-spent figure totals the base costs of successfully cast spells, not actual resource deduction or cost modifiers.
+
+To unlock a later dungeon, add its scene to Build Settings and enter its scene name on the `MainMenu` component in `MainMenu.unity`; its button then becomes available. Add an `Encounter` component to that scene for the Victory/Defeat flow. Enable `bardUnlocked` on the same menu component only when Bard gameplay handles `RunSelection.Healer`. `RunSelection` carries the selected dungeon, healer, and difficulty to the result screens.
 
 ### Project structure
 
@@ -58,7 +63,7 @@ After cloning, open `Assets/Scenes/Game.unity` and press Play.
 | `Assets/Scripts/` | Runtime C# scripts |
 | `Assets/ScriptableObjects/` | Data assets (spells, bosses, difficulty, …) |
 | `Assets/Prefabs/` | Prefabs |
-| `Assets/Scenes/` | `Game` (main scene), `Movement` (movement test scene), `StatusEffects` (status effect test scene) |
+| `Assets/Scenes/` | `MainMenu`, `Game`, `Victory`, and `Defeat` |
 | `Assets/Art/` | Sprites, tilesets, UI art |
 | `Assets/Audio/` | Music and SFX |
 
