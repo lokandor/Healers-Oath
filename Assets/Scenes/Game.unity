@@ -1301,6 +1301,16 @@ MonoBehaviour:
   - {fileID: 11400000, guid: b7052ab3124b4c198b0f4df4d51e6459, type: 2}
   - {fileID: 11400000, guid: d9bf6f3dc52b40b5af3affb8a20ad01a, type: 2}
   - {fileID: 11400000, guid: 4815f158ff424265b197330a800677c7, type: 2}
+  noteArt:
+  - {fileID: 2800000, guid: 2d02aef2feb04b5aa1c973a388ced8b2, type: 3}
+  - {fileID: 2800000, guid: 3f499c6558814b168501142a29a34560, type: 3}
+  - {fileID: 2800000, guid: f0d6113e9fcd475f8fd3b50419d4e5bc, type: 3}
+  - {fileID: 2800000, guid: 3676e0c9e026419f8d07176e9ed10b46, type: 3}
+  receptorArt:
+  - {fileID: 2800000, guid: 2d0e6987f177412391bf5a4a4e358d6c, type: 3}
+  - {fileID: 2800000, guid: 0263ce5aa7904faa96f409237c78803b, type: 3}
+  - {fileID: 2800000, guid: 6db7a6d3d5014999981c467a24a212da, type: 3}
+  - {fileID: 2800000, guid: 0e02238938e54c54b5ecd9ffcdf6ecd9, type: 3}
 --- !u!1001 &1027680636
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -12,6 +12,16 @@ public static class GuiDraw
         GUI.color = previous;
     }
 
+    // A filled box with a border of the given thickness and cut corners.
+    public static void Panel(Rect rect, int border, Color fill, Color edge)
+    {
+        Box(new Rect(rect.x + border, rect.y + border, rect.width - 2 * border, rect.height - 2 * border), fill);
+        Box(new Rect(rect.x + border, rect.y, rect.width - 2 * border, border), edge);
+        Box(new Rect(rect.x + border, rect.yMax - border, rect.width - 2 * border, border), edge);
+        Box(new Rect(rect.x, rect.y + border, border, rect.height - 2 * border), edge);
+        Box(new Rect(rect.xMax - border, rect.y + border, border, rect.height - 2 * border), edge);
+    }
+
     public static void Label(Rect rect, string text, int size, Color color,
         TextAnchor alignment = TextAnchor.MiddleCenter)
     {

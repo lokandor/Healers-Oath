@@ -11,6 +11,7 @@ public class SongStrip : MonoBehaviour
 
     private const int ColumnWidth = 11;
     private const int LabelHeight = 9;
+    private const int ArrowSize = 9;
 
     private static readonly Color Panel = MenuVisuals.Ink * new Color(1f, 1f, 1f, 0.5f);
     private static readonly Color Column = MenuVisuals.Cream * new Color(1f, 1f, 1f, 0.05f);
@@ -24,8 +25,17 @@ public class SongStrip : MonoBehaviour
     private readonly Vector3[] corners = new Vector3[4];
     private SongCast song;
     private SpellSlotUI[] slots;
+    private Texture2D[] notes;
+    private Texture2D[] receptors;
 
     private void Awake() => song = GetComponent<SongCast>();
+
+    // Arrow images in lane order: left, down, up, right.
+    public void SetArt(Texture2D[] noteArt, Texture2D[] receptorArt)
+    {
+        notes = noteArt;
+        receptors = receptorArt;
+    }
 
     private void Start() => slots = FindObjectsByType<SpellSlotUI>(FindObjectsInactive.Exclude);
 
@@ -50,6 +60,7 @@ public class SongStrip : MonoBehaviour
 
     private void OnGUI()
     {
+        if (notes == null || receptors == null) return;
         int s = PixelScale;
         float width = (ColumnWidth * SongLanes.Count + 4) * s;
         float height = heightInPixels * s;
@@ -57,18 +68,18 @@ public class SongStrip : MonoBehaviour
         Rect area = new Rect(Snap(bar.x - gapBesideSpellBar - width, s), Snap(bar.y - height, s), width, height);
 
         float alpha = song.Active ? 1f : 0.5f;
-        PixelArt.Panel(area, s, Panel * new Color(1f, 1f, 1f, alpha), Border * new Color(1f, 1f, 1f, alpha));
+        GuiDraw.Panel(area, s, Panel * new Color(1f, 1f, 1f, alpha), Border * new Color(1f, 1f, 1f, alpha));
 
-        float receptorY = area.yMax - (LabelHeight + 2 + PixelArt.ArrowSize) * s;
+        float receptorY = area.yMax - (LabelHeight + 2 + ArrowSize) * s;
         for (int lane = 0; lane < SongLanes.Count; lane++)
         {
             float x = ColumnX(area, lane, s);
             if (lane % 2 == 1)
-                PixelArt.Box(new Rect(x - s, area.y + 2 * s, ColumnWidth * s, area.height - 4 * s),
+                GuiDraw.Box(new Rect(x - s, area.y + 2 * s, ColumnWidth * s, area.height - 4 * s),
                     Column);
-            DrawTexture(new Rect(x, receptorY, PixelArt.ArrowSize * s, PixelArt.ArrowSize * s),
-                PixelArt.Receptor(lane), ReceptorTint(lane, alpha));
-            GuiDraw.Label(new Rect(x, receptorY + (PixelArt.ArrowSize + 1) * s, PixelArt.ArrowSize * s, LabelHeight * s),
+            DrawTexture(new Rect(x, receptorY, ArrowSize * s, ArrowSize * s),
+                receptors[lane], ReceptorTint(lane, alpha));
+            GuiDraw.Label(new Rect(x, receptorY + (ArrowSize + 1) * s, ArrowSize * s, LabelHeight * s),
                 song.Lanes.Label(lane) ?? "?", 4 * s, Lanes[lane] * new Color(1f, 1f, 1f, alpha));
         }
 
@@ -78,14 +89,14 @@ public class SongStrip : MonoBehaviour
 
     private void DrawNotes(Rect area, float receptorY, int s)
     {
-        float size = PixelArt.ArrowSize * s;
+        float size = ArrowSize * s;
         foreach (SongNote note in song.Notes)
         {
             if (note.Result == NoteJudgement.Perfect || note.Result == NoteJudgement.Good) continue;
             float y = Snap(receptorY - (float)(note.Beat - song.Beat) * pixelsPerBeat * s, s);
             if (y < area.y + 2 * s || y > receptorY + size) continue;
             Color tint = note.Result == NoteJudgement.Miss ? new Color(0.35f, 0.2f, 0.2f) : Lanes[note.Lane];
-            DrawTexture(new Rect(ColumnX(area, note.Lane, s), y, size, size), PixelArt.Note(note.Lane), tint);
+            DrawTexture(new Rect(ColumnX(area, note.Lane, s), y, size, size), notes[note.Lane], tint);
         }
     }
 
@@ -119,13 +130,13 @@ public class SongStrip : MonoBehaviour
     private void DrawTempoMeter(Rect area, int s)
     {
         Rect meter = new Rect(area.x - 8 * s, area.y, 6 * s, area.height);
-        PixelArt.Panel(meter, s, Panel, Border);
+        GuiDraw.Panel(meter, s, Panel, Border);
         int blocks = (int)((area.height / s - 4) / 3);
         int lit = Mathf.RoundToInt(Mathf.Clamp01(song.Tempo / tempoMeterMax) * blocks);
         for (int i = 0; i < lit; i++)
         {
             Color color = Color.Lerp(Lanes[0], Lanes[3], (float)i / blocks);
-            PixelArt.Box(new Rect(meter.x + 2 * s, meter.yMax - (4 + i * 3) * s, 2 * s, 2 * s), color);
+            GuiDraw.Box(new Rect(meter.x + 2 * s, meter.yMax - (4 + i * 3) * s, 2 * s, 2 * s), color);
         }
         GuiDraw.Label(new Rect(meter.x - 6 * s, meter.y - 7 * s, 18 * s, 6 * s),
             Mathf.RoundToInt(song.Tempo) + "bpm", 4 * s, Text);
