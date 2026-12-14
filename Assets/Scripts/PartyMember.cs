@@ -6,10 +6,14 @@ using UnityEngine;
 public class PartyMember : MonoBehaviour
 {
     [SerializeField] private bool alive = true;
+    private static readonly Color DeadColor = new Color(0.3f, 0.3f, 0.3f, 0.6f);
     private readonly HashSet<AoeTelegraph> threateningAoes = new HashSet<AoeTelegraph>();
 
     public IReadOnlyCollection<AoeTelegraph> ThreateningAoes => threateningAoes;
     public event Action<AoeTelegraph, bool> AoeThreatChanged;
+
+    // Shown on the party frame. The player's own member is the healer.
+    public string DisplayName => BelongsToPlayer(transform) ? "Healer" : name;
 
     internal bool CanTrackAoes => isActiveAndEnabled && Alive && !BelongsToPlayer(transform);
 
@@ -22,10 +26,27 @@ public class PartyMember : MonoBehaviour
             if (alive == value) return;
             alive = value;
             RefreshAoeThreats();
+            ShowAlive();
         }
     }
 
     private HealthBarTarget bar;
+    private SpriteRenderer body;
+    private Color bodyColor;
+
+    private void Awake()
+    {
+        // The player's sprite sits elsewhere under the Player object, so look upward too.
+        for (Transform current = transform; current != null && body == null; current = current.parent)
+            body = current.GetComponentInChildren<SpriteRenderer>();
+        if (body != null) bodyColor = body.color;
+    }
+
+    // Dead members are greyed out until revived.
+    private void ShowAlive()
+    {
+        if (body != null) body.color = alive ? bodyColor : DeadColor;
+    }
 
     private void OnEnable() => RefreshAoeThreats();
 

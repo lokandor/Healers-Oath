@@ -27,6 +27,11 @@ public class HealthBarTarget : MonoBehaviour
     private bool initialized;
     private SpellCaster caster;
     private Outline selectionOutline;
+    private Image background;
+    private Color backgroundColor;
+    private Text nameLabel;
+
+    private static readonly Color DeadBackground = new Color(0.35f, 0.35f, 0.35f);
 
     public Health Target => target;
 
@@ -50,9 +55,11 @@ public class HealthBarTarget : MonoBehaviour
 
     private void Awake()
     {
-        Image background = transform.Find("Background")?.GetComponent<Image>();
+        nameLabel = CreateNameLabel();
+        background = transform.Find("Background")?.GetComponent<Image>();
         if (background != null)
         {
+            backgroundColor = background.color;
             selectionOutline = background.GetComponent<Outline>();
             if (selectionOutline == null) selectionOutline = background.gameObject.AddComponent<Outline>();
             selectionOutline.effectColor = Color.yellow;
@@ -182,10 +189,42 @@ public class HealthBarTarget : MonoBehaviour
         return text;
     }
 
+    // Member name along the bottom of the frame. Only party members get one.
+    private Text CreateNameLabel()
+    {
+        // Bars cloned from the template already have one.
+        Transform existing = transform.Find("Name");
+        if (existing != null) return existing.GetComponent<Text>();
+
+        Text label = CreateEffectLabel("Name", transform, TextAnchor.MiddleCenter, 12);
+        RectTransform rect = (RectTransform)label.transform;
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = new Vector2(1f, 0f);
+        rect.pivot = new Vector2(0.5f, 0f);
+        rect.sizeDelta = new Vector2(0f, 16f);
+        rect.anchoredPosition = new Vector2(0f, 2f);
+        return label;
+    }
+
     private void Refresh()
     {
         if (!initialized || target == null) return;
         hpImage.localScale = new Vector3(
             fullScale.x * target.CurrentHP / target.MaxHP, fullScale.y, fullScale.z);
+        RefreshName();
+    }
+
+    // Dead members get a grey frame and "(dead)" after their name.
+    private void RefreshName()
+    {
+        PartyMember member = target.GetComponent<PartyMember>();
+        bool dead = target.CurrentHP <= 0;
+        if (background != null) background.color = dead && member != null ? DeadBackground : backgroundColor;
+        if (nameLabel == null) return;
+
+        nameLabel.enabled = member != null;
+        if (member == null) return;
+        nameLabel.text = dead ? member.DisplayName + " (dead)" : member.DisplayName;
+        nameLabel.color = dead ? new Color(0.75f, 0.75f, 0.75f) : Color.white;
     }
 }
