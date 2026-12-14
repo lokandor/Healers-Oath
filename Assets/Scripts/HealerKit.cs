@@ -22,10 +22,6 @@ public class HealerKit : MonoBehaviour
 
         Mana mana = GetComponent<Mana>();
         if (mana != null) mana.enabled = false;
-        SongStrip strip = GetComponent<SongStrip>();
-        if (strip == null) strip = gameObject.AddComponent<SongStrip>();
-
-        PartyHealthBars frames = FindAnyObjectByType<PartyHealthBars>();
-        if (frames != null) ((RectTransform)frames.transform).anchoredPosition += Vector2.up * strip.Height;
+        if (GetComponent<SongStrip>() == null) gameObject.AddComponent<SongStrip>();
     }
 }

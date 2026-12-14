@@ -61,6 +61,7 @@ public class SongCast : MonoBehaviour
     public bool CrescendoReady => PerfectStreak >= crescendoStreak;
     public bool Empowered => power > 1f;
     public NoteJudgement LastJudgement { get; private set; }
+    public int LastLane { get; private set; }
     public float LastJudgementAt { get; private set; } = -10f;
     public string Summary { get; private set; }
     public float SummaryAt { get; private set; } = -10f;
@@ -235,6 +236,7 @@ public class SongCast : MonoBehaviour
     {
         note.Result = judgement;
         LastJudgement = judgement;
+        LastLane = note.Lane;
         LastJudgementAt = Time.unscaledTime;
 
         if (judgement == NoteJudgement.Miss)
