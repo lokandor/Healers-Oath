@@ -20,6 +20,7 @@ MonoBehaviour:
   damage: 8
   statusEffects: []
   target: 0
+  meleeRange: 0.9
   shape: 0
   placement: 0
   radius: 2

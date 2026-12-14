@@ -6,8 +6,10 @@ using UnityEngine;
 public class Boss : MonoBehaviour
 {
     [SerializeField] private BossData data;
-    [SerializeField, Tooltip("Empty = the party member closest to the boss.")]
+    [SerializeField, Tooltip("Preferred target for tank-targeted abilities.")]
     private Health tank;
+    [SerializeField, Tooltip("Optional combat footprint. Defaults to the bounds of the boss sprite.")]
+    private Collider2D meleeFootprint;
     [SerializeField, Tooltip("Material for the red ground markers, e.g. Sprite-Lit-Default.")]
     private Material telegraphMaterial;
     [SerializeField, Min(0f), Tooltip("Pause after each ability, in seconds.")]
@@ -20,6 +22,20 @@ public class Boss : MonoBehaviour
     [SerializeField] private Color castBarColor = new Color(1f, 0.6f, 0.1f);
 
     public bool IsFighting => enabled && health.CurrentHP > 0;
+    internal Collider2D MeleeFootprint => meleeFootprint != null && meleeFootprint.isActiveAndEnabled ? meleeFootprint : null;
+    internal Bounds MeleeBounds => MeleeFootprint != null ? MeleeFootprint.bounds : new Bounds(transform.position, Vector3.zero);
+
+    internal float MeleeDistance(Vector2 center, float radius)
+    {
+        Collider2D footprint = MeleeFootprint;
+        Vector2 closest = footprint != null ? footprint.ClosestPoint(center) : (Vector2)transform.position;
+        return Mathf.Max(0f, Vector2.Distance(center, closest) - radius);
+    }
+
+    internal float MeleeDistance(CircleCollider2D hitbox)
+        => hitbox != null && hitbox.isActiveAndEnabled
+            ? MeleeDistance(hitbox.transform.TransformPoint(hitbox.offset), PartyMember.HitboxRadius(hitbox))
+            : float.PositiveInfinity;
 
     private Health health;
     private int phaseIndex;
@@ -39,6 +55,14 @@ public class Boss : MonoBehaviour
     private void Awake()
     {
         health = GetComponent<Health>();
+        if (meleeFootprint != null || !TryGetComponent(out SpriteRenderer renderer) || renderer.sprite == null) return;
+
+        Bounds spriteBounds = renderer.sprite.bounds;
+        BoxCollider2D footprint = gameObject.AddComponent<BoxCollider2D>();
+        footprint.isTrigger = true;
+        footprint.offset = spriteBounds.center;
+        footprint.size = spriteBounds.size;
+        meleeFootprint = footprint;
     }
 
     private void Start()
@@ -64,8 +88,8 @@ public class Boss : MonoBehaviour
 
         if (Time.time < nextAbilityAt) return;
 
-        BossAbility ability = NextReadyAbility();
-        if (ability != null) Use(ability);
+        foreach (BossAbility ability in CurrentPhase.abilities)
+            if (ability != null && Time.time >= readyAt[ability] && TryUse(ability)) break;
     }
 
     private void EnterPhase(int index)
@@ -75,34 +99,45 @@ public class Boss : MonoBehaviour
         foreach (BossAbility ability in CurrentPhase.abilities)
             if (ability != null) readyAt[ability] = Time.time + ability.firstUseAfter / Speed;
 
-        if (CurrentPhase.onEnter != null) Use(CurrentPhase.onEnter);
+        if (CurrentPhase.onEnter != null) TryUse(CurrentPhase.onEnter);
     }
 
-    private BossAbility NextReadyAbility()
+    private bool TryUse(BossAbility ability)
     {
-        foreach (BossAbility ability in CurrentPhase.abilities)
-            if (ability != null && Time.time >= readyAt[ability]) return ability;
-        return null;
-    }
+        Health meleeTarget = null;
+        if (ability.RequiresMeleeTarget)
+        {
+            meleeTarget = ChooseMeleeTarget(ability.meleeRange);
+            if (meleeTarget == null) return false;
+        }
 
-    private void Use(BossAbility ability)
-    {
         readyAt[ability] = Time.time + ability.cooldown / Speed;
         castName = ability.displayName;
         castDuration = ability.castTime / Speed;
         castEndsAt = Time.time + castDuration;
         nextAbilityAt = castEndsAt + globalCooldown / Speed;
-        StartCoroutine(RunWaves(ability, castDuration));
+        StartCoroutine(RunWaves(ability, castDuration, meleeTarget));
+        return true;
     }
 
-    private IEnumerator RunWaves(BossAbility ability, float telegraphTime)
+    private IEnumerator RunWaves(BossAbility ability, float telegraphTime, Health firstMeleeTarget)
     {
         for (int wave = 0; wave < ability.waves; wave++)
         {
             if (wave > 0) yield return new WaitForSeconds(ability.waveInterval / Speed);
             if (!IsFighting) yield break;
 
-            List<Health> targets = ChooseTargets(ability);
+            List<Health> targets;
+            if (ability.RequiresMeleeTarget)
+            {
+                Health target = wave == 0 ? firstMeleeTarget : ChooseMeleeTarget(ability.meleeRange);
+                if (target == null) continue;
+                targets = new List<Health> { target };
+            }
+            else
+            {
+                targets = ChooseTargets(ability);
+            }
             if (ability.shape == AoeShape.None)
                 StartCoroutine(HitAfter(telegraphTime, ability, targets));
             else
@@ -115,11 +150,48 @@ public class Boss : MonoBehaviour
         yield return new WaitForSeconds(delay);
         if (!IsFighting) yield break;
 
+        if (ability.RequiresMeleeTarget) Physics2D.SyncTransforms();
         foreach (Health target in targets)
-            if (target != null && target.CurrentHP > 0) ability.Hit(target);
+        {
+            if (target == null || target.CurrentHP <= 0) continue;
+            if (ability.RequiresMeleeTarget && TargetMeleeDistance(target) > ability.meleeRange) continue;
+            ability.Hit(target);
+        }
     }
 
     // Targets
+
+    private Health ChooseMeleeTarget(float range)
+    {
+        Physics2D.SyncTransforms();
+        if (TargetMeleeDistance(tank) <= range) return tank;
+
+        Health closestDps = null;
+        float closestDistance = float.PositiveInfinity;
+        foreach (Health candidate in PartyMember.AliveMembers())
+        {
+            PartyMember member = candidate.GetComponent<PartyMember>();
+            PartyRole role = member.Role;
+            if (role == PartyRole.Healer) continue;
+
+            float distance = MeleeDistance(member.CombatHitbox);
+            if (distance > range) continue;
+            if (role == PartyRole.Tank) return candidate;
+            if (distance >= closestDistance) continue;
+            closestDps = candidate;
+            closestDistance = distance;
+        }
+        return closestDps;
+    }
+
+    private float TargetMeleeDistance(Health target)
+    {
+        if (target == null || target.CurrentHP <= 0 || !target.TryGetComponent(out PartyMember member) ||
+            !member.isActiveAndEnabled || !member.Alive || member.Role == PartyRole.Healer)
+            return float.PositiveInfinity;
+
+        return MeleeDistance(member.CombatHitbox);
+    }
 
     private List<Health> ChooseTargets(BossAbility ability)
     {
@@ -220,14 +292,14 @@ public class Boss : MonoBehaviour
         switch (ability.placement)
         {
             case AoePlacement.AtBoss:
-                Vector2 aim = targets.Count > 0 ? (Vector2)targets[0].transform.position : bossPosition + Vector2.right;
+                Vector2 aim = targets.Count > 0 ? AimSpot(ability, targets[0]) : bossPosition + Vector2.right;
                 for (int i = 0; i < ability.count; i++)
                     spots.Add(bossPosition + Rotate(aim - bossPosition, i * ability.angleStep));
                 break;
 
             case AoePlacement.OnTargets:
                 foreach (Health target in targets)
-                    spots.Add(target.transform.position);
+                    spots.Add(AimSpot(ability, target));
                 break;
 
             case AoePlacement.RandomInArena:
@@ -236,6 +308,14 @@ public class Boss : MonoBehaviour
                 break;
         }
         return spots;
+    }
+
+    private static Vector2 AimSpot(BossAbility ability, Health target)
+    {
+        if (ability.RequiresMeleeTarget && target.TryGetComponent(out PartyMember member) && member.CombatHitbox != null)
+            return member.CombatHitbox.transform.TransformPoint(member.CombatHitbox.offset);
+
+        return target.transform.position;
     }
 
     private float AngleFromBoss(Vector2 spot)
