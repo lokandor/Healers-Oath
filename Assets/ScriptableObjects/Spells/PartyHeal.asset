@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PartyHeal
   m_EditorClassIdentifier: Assembly-CSharp::Spell
   displayName: Party Heal
-  icon: {fileID: 21300000, guid: 036f6b36f2256594e913d9ed5eb2c340, type: 3}
+  icon: {fileID: 21300160, guid: bbe999fd8a0e40b2b200b42af20059ba, type: 3}
   cooldown: 8
   manaCost: 28
   castTime: 0

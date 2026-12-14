@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Dispel
   m_EditorClassIdentifier: Assembly-CSharp::Spell
   displayName: Dispel
-  icon: {fileID: 21300000, guid: 767b299f10dee10499a386f9d8f2672f, type: 3}
+  icon: {fileID: 21300120, guid: bbe999fd8a0e40b2b200b42af20059ba, type: 3}
   cooldown: 12
   manaCost: 15
   castTime: 0
