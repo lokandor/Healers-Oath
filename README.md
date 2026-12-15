@@ -31,6 +31,7 @@ A 2D PvE dungeon simulator where you play the healer. Your AI party fights the b
 |---|---|
 | Move | W A S D |
 | Abilities | 1–5, Q, E |
+| Bard song notes | W A S D or arrow keys |
 | Target | Mouse over or click a party frame |
 | Pause / resume | Esc |
 
@@ -50,22 +51,23 @@ Main menu (dungeon & healer select) · Dungeon / boss fight (party frames at the
 Open the project folder in Unity Hub with Unity **6000.6.6f1**.
 The repo uses **Git LFS** for images, audio, models and other binaries — run `git lfs install` once before cloning.
 
-After cloning, open `Assets/Scenes/MainMenu.unity` and press Play. Choose a healer, dungeon, and difficulty, then select Enter. Bard and Dungeons 2–3 are locked until their content is available. Veteran difficulty makes boss abilities 25% faster. Esc pauses the encounter; Victory and Defeat screens show combat statistics and allow a boss retry or return to the menu.
+After cloning, open `Assets/Scenes/MainMenu.unity` and press Play. Choose a healer, dungeon, and difficulty, then select Enter. Dungeons 2–3 are locked until their scenes exist. Veteran difficulty makes boss abilities 25% faster. Esc pauses the encounter; Victory and Defeat screens show combat statistics and allow a boss retry or return to the menu.
 
-Until the separate mana feature is merged, the result screen's mana-spent figure totals the base costs of successfully cast spells, not actual resource deduction or cost modifiers.
+The result screen's mana-spent figure totals the base costs of successfully cast spells, not the mana actually taken by the Mana component.
 
-To unlock a later dungeon, add its scene to Build Settings and enter its scene name on the `MainMenu` component in `MainMenu.unity`; its button then becomes available. Add an `Encounter` component to that scene for the Victory/Defeat flow. Enable `bardUnlocked` on the same menu component only when Bard gameplay handles `RunSelection.Healer`. `RunSelection` carries the selected dungeon, healer, and difficulty to the result screens.
+To unlock a later dungeon, add its scene to Build Settings and enter its scene name on the `MainMenu` component in `MainMenu.unity`; its button then becomes available. Add an `Encounter` component to that scene for the Victory/Defeat flow. `RunSelection` carries the selected dungeon, healer, and difficulty to the result screens.
 
 ### Project structure
 
 | Folder | Contents |
 |---|---|
-| `Assets/Scripts/` | Runtime C# scripts |
-| `Assets/ScriptableObjects/` | Data assets (spells, bosses, difficulty, …) |
-| `Assets/Prefabs/` | Prefabs |
+| `Assets/Scripts/` | C# scripts by area: `Bard`, `Bosses`, `Combat` (health, mana, status effects), `Menus`, `Party`, `Player`, `Spells` (casting, healer classes), `UI` (HUD) |
+| `Assets/ScriptableObjects/` | Data assets: spells, status effects, bosses, healer classes |
+| `Assets/Prefabs/` | Party members, health bars, spell slots, cast bar, song highway |
+| `Assets/Settings/` | URP, Input Actions and spell slot key bindings |
 | `Assets/Scenes/` | `MainMenu`, `Game`, `Victory`, and `Defeat` |
-| `Assets/Art/` | Sprites, tilesets, UI art |
-| `Assets/Audio/` | Music and SFX |
+| `Assets/Art/` | Sprites: spell icons, Bard note art, prototype shapes |
+| `Assets/Audio/` | Bard harp and drum sounds |
 
 ### Conventions
 
