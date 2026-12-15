@@ -50,11 +50,11 @@ Main menu (dungeon & healer select) · Dungeon / boss fight (party frames at the
 Open the project folder in Unity Hub with Unity **6000.6.6f1**.
 The repo uses **Git LFS** for images, audio, models and other binaries — run `git lfs install` once before cloning.
 
-After cloning, open `Assets/Scenes/MainMenu.unity` and press Play. Choose a healer, dungeon, and difficulty, then select Enter. Dungeons 2–3 are locked until their content is available. The Credits button lists the team and third-party assets. Veteran difficulty makes boss abilities 25% faster. Esc pauses the encounter; Victory and Defeat screens show combat statistics and allow a boss retry or return to the menu.
+After cloning, open `Assets/Scenes/MainMenu.unity` and press Play. Choose a healer, dungeon, and difficulty, then select Enter. Bard and Dungeons 2–3 are locked until their content is available. Veteran difficulty makes boss abilities 25% faster. Esc pauses the encounter; Victory and Defeat screens show combat statistics and allow a boss retry or return to the menu.
 
 Until the separate mana feature is merged, the result screen's mana-spent figure totals the base costs of successfully cast spells, not actual resource deduction or cost modifiers.
 
-To unlock a later dungeon, add its scene to Build Settings and enter its scene name on the `MainMenu` component in `MainMenu.unity`; its button then becomes available. Add an `Encounter` component to that scene for the Victory/Defeat flow. `RunSelection` carries the selected dungeon, healer, and difficulty to the result screens.
+To unlock a later dungeon, add its scene to Build Settings and enter its scene name on the `MainMenu` component in `MainMenu.unity`; its button then becomes available. Add an `Encounter` component to that scene for the Victory/Defeat flow. Enable `bardUnlocked` on the same menu component only when Bard gameplay handles `RunSelection.Healer`. `RunSelection` carries the selected dungeon, healer, and difficulty to the result screens.
 
 ### Project structure
 
