@@ -10,9 +10,19 @@ public class MainMenu : MonoBehaviour
     private HealerChoice healer = HealerChoice.Priest;
     private int dungeon = 1;
     private int difficulty = 1;
+    private bool showCredits;
 
     private void OnGUI()
     {
+        if (showCredits)
+        {
+            Matrix4x4 canvas = MenuVisuals.BeginCanvas();
+            bool back = CreditsPage.Draw();
+            MenuVisuals.EndCanvas(canvas);
+            if (back) showCredits = false;
+            return;
+        }
+
         bool dungeonTwoReady = HasDungeonScene(dungeonTwoScene);
         bool dungeonThreeReady = HasDungeonScene(dungeonThreeScene);
         if ((dungeon == 2 && !dungeonTwoReady) || (dungeon == 3 && !dungeonThreeReady))
@@ -55,9 +65,12 @@ public class MainMenu : MonoBehaviour
             "ENTER", MenuVisuals.Heal);
         bool exit = MenuVisuals.Option(new Rect(588f, 541f, 92f, 33f),
             "EXIT", MenuVisuals.Gold, false);
+        bool credits = MenuVisuals.Option(new Rect(120f, 541f, 92f, 33f),
+            "CREDITS", MenuVisuals.Gold, false);
         MenuVisuals.EndCanvas(previous);
 
-        if (start) RunSelection.StartDungeon(SelectedScene(), dungeon, healer, difficulty);
+        if (credits) showCredits = true;
+        else if (start) RunSelection.StartDungeon(SelectedScene(), dungeon, healer, difficulty);
         else if (exit) ExitGame();
     }
 
