@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: SelfHeal
   m_EditorClassIdentifier: Assembly-CSharp::Spell
   displayName: Self Heal
-  icon: {fileID: 21300190, guid: bbe999fd8a0e40b2b200b42af20059ba, type: 3}
+  icon: {fileID: 21300000, guid: 736c5bfe60e3481a944019de8ebd6a4b, type: 3}
   cooldown: 5
   manaCost: 10
   castTime: 0

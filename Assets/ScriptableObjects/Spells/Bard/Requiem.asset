@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Requiem
   m_EditorClassIdentifier: Assembly-CSharp::Spell
   displayName: Requiem
-  icon: {fileID: 21300306, guid: 87a89a2178384b82a6558127f845bb05, type: 3}
+  icon: {fileID: 21300000, guid: 4e9db78ba9bb4788a23c8e81b5b712b4, type: 3}
   cooldown: 60
   manaCost: 0
   castTime: 0

@@ -76,5 +76,5 @@ To unlock a later dungeon, add its scene to Build Settings and enter its scene n
 
 ### Credits
 
-- Spell icons: [Free 8-bit Spells](https://marvyra.itch.io/unique-free-spell-icons) by **Marvyra** (`Assets/Art/SpellIcons`). Free to use with credit; not to be redistributed or resold on their own.
-- Bard instrument icons: [The Musical](https://bitsmall.itch.io/the-musical) by **bitsmall**, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Placed on dark squares to match the spell icons.
+- Spell icons: [250 Magical Pixel-art Icons](https://batareya.itch.io/250-magical-icons-pixel-art-icons) by **Batareya** (`Assets/Art/SpellIcons`). Free for commercial and non-commercial use with credit.
+- Bard instruments (on the Bard spell icons): [The Musical](https://bitsmall.itch.io/the-musical) by **bitsmall**, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

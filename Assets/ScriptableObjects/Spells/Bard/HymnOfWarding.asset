@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: HymnOfWarding
   m_EditorClassIdentifier: Assembly-CSharp::Spell
   displayName: Hymn of Warding
-  icon: {fileID: 21300303, guid: 87a89a2178384b82a6558127f845bb05, type: 3}
+  icon: {fileID: 21300000, guid: e42e53224d644c839970d30633a36d3f, type: 3}
   cooldown: 8
   manaCost: 0
   castTime: 0

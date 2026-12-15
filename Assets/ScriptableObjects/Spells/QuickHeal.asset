@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: QuickHeal
   m_EditorClassIdentifier: Assembly-CSharp::Spell
   displayName: Quick Heal
-  icon: {fileID: 21300163, guid: bbe999fd8a0e40b2b200b42af20059ba, type: 3}
+  icon: {fileID: 21300000, guid: e20dc36b7e8f44d18fd7d2492548166f, type: 3}
   cooldown: 3
   manaCost: 10
   castTime: 0
