@@ -20,7 +20,19 @@ public class PlayerMovement : MonoBehaviour
     public bool IsMoving { get; private set; }
 
     // Set while the Bard plays a song: the move keys play notes instead.
-    public bool HeldInPlace { get; set; }
+    // When released, keys still held from the song are ignored until let go.
+    public bool HeldInPlace
+    {
+        get => heldInPlace;
+        set
+        {
+            if (heldInPlace && !value) waitForKeyRelease = true;
+            heldInPlace = value;
+        }
+    }
+
+    private bool heldInPlace;
+    private bool waitForKeyRelease;
 
     private void Awake()
     {
@@ -41,6 +53,11 @@ public class PlayerMovement : MonoBehaviour
         }
 
         input = moveAction.ReadValue<Vector2>();
+        if (waitForKeyRelease)
+        {
+            if (input != Vector2.zero) input = Vector2.zero;
+            else waitForKeyRelease = false;
+        }
 
         bool knockedBack = Time.time < knockbackEndTime;
         IsMoving = input != Vector2.zero && crowdControl.CanMove && !knockedBack;
