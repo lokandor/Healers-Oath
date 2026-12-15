@@ -29,17 +29,22 @@ public class NpcAoeMovement : MonoBehaviour
     private readonly List<Collider2D> areaHits = new List<Collider2D>();
     private readonly List<Collider2D> obstacles = new List<Collider2D>();
     private readonly List<Hazard> hazards = new List<Hazard>();
+    private readonly List<Vector2> meleeDestinations = new List<Vector2>();
     private readonly ContactFilter2D solidFilter = new ContactFilter2D { useTriggers = false };
     private readonly ContactFilter2D areaFilter = new ContactFilter2D { useTriggers = true };
 
     private PartyMember member;
     private Health health;
+    private DamagePattern attacks;
     private CrowdControl crowdControl;
     private Rigidbody2D body;
+    private Collider2D bossFootprint;
     private System.Random dodgeRandom;
     private Route route;
     private bool goingToCorner;
     private bool hasRoute;
+    private bool approaching;
+    private Vector2 approachGoalCenter;
     private bool needsPlan = true;
     private int plannedRevision;
     private float nextPlanAt;
@@ -58,6 +63,7 @@ public class NpcAoeMovement : MonoBehaviour
         }
 
         health = GetComponent<Health>();
+        attacks = GetComponent<DamagePattern>();
         // Dodges have their own randomness so they do not change the boss's attack rolls.
         dodgeRandom = new System.Random(dodgeSeeds.Next());
         crowdControl = GetComponent<CrowdControl>();
@@ -75,6 +81,7 @@ public class NpcAoeMovement : MonoBehaviour
     {
         if (body == null) return;
         member.AoeThreatChanged += OnThreatChanged;
+        if (member.Role == PartyRole.Tank) health.Changed += OnTankHealthChanged;
         needsPlan = true;
     }
 
@@ -82,7 +89,9 @@ public class NpcAoeMovement : MonoBehaviour
     {
         if (body == null) return;
         member.AoeThreatChanged -= OnThreatChanged;
+        health.Changed -= OnTankHealthChanged;
         hasRoute = false;
+        approaching = false;
         reactAt = -1f;
         tryLongerRoute = false;
         tryMistake = false;
@@ -100,29 +109,56 @@ public class NpcAoeMovement : MonoBehaviour
         }
     }
 
+    private void OnTankHealthChanged()
+    {
+        if (member.ThreateningAoes.Count > 0 || (hasRoute && !approaching))
+            needsPlan = true;
+    }
+
     private void FixedUpdate()
     {
         if (!member.isActiveAndEnabled || !member.Alive || !hitbox.isActiveAndEnabled)
         {
             hasRoute = false;
+            approaching = false;
             needsPlan = true;
             mistakeCast = null;
             return;
         }
 
         bool isThreatened = member.ThreateningAoes.Count > 0;
+        if (hasRoute && approaching && isThreatened)
+        {
+            hasRoute = false;
+            approaching = false;
+            needsPlan = true;
+        }
         if (isThreatened && reactAt < 0f) BeginReaction();
         if (!crowdControl.CanMove)
         {
             hasRoute = false;
+            approaching = false;
             needsPlan = true;
             mistakeCast = null;
             return;
         }
-        if (!hasRoute && (!isThreatened || Time.time < reactAt)) return;
+        if (!hasRoute && isThreatened && Time.time < reactAt) return;
+
+        Boss target = attacks != null && attacks.isActiveAndEnabled && attacks.UsesMeleeRange ? attacks.TargetBoss : null;
+        if (target != null && (!target.isActiveAndEnabled || !target.IsFighting)) target = null;
+        if (!hasRoute && !isThreatened && target == null) return;
 
         Vector2 center = hitbox.transform.TransformPoint(hitbox.offset);
-        float radius = Mathf.Max(hitbox.bounds.extents.x, hitbox.bounds.extents.y);
+        float radius = PartyMember.HitboxRadius(hitbox);
+        bossFootprint = target != null ? target.MeleeFootprint : null;
+        if (approaching && target == null)
+        {
+            approaching = false;
+            hasRoute = false;
+        }
+        bool needsApproach = target != null && !attacks.IsInMeleeRange(target, center, radius);
+        if (!hasRoute && !isThreatened && !needsApproach) return;
+
         // Let the NPC commit to its mistaken stop until the attack resolves or is canceled.
         if (mistakeCast != null && mistakeCast.IsIncoming)
         {
@@ -132,12 +168,16 @@ public class NpcAoeMovement : MonoBehaviour
 
         bool castsChanged = plannedRevision != AoeTelegraph.ActiveRevision;
         plannedRevision = AoeTelegraph.ActiveRevision;
+        bool bossMoved = approaching && target != null &&
+            Vector2.Distance(approachGoalCenter, target.MeleeBounds.center) >= SampleSpacing;
         if (needsPlan || (castsChanged && (!hasRoute || RouteHazardsChanged(center, radius))) ||
-            (!hasRoute && isThreatened && Time.time >= nextPlanAt))
+            bossMoved || (!hasRoute && (isThreatened || needsApproach) && Time.time >= nextPlanAt))
         {
             needsPlan = false;
             nextPlanAt = Time.time + BlockedRetryInterval;
-            if (hasRoute || isThreatened) PlanEscape(center, radius);
+            if (isThreatened || (hasRoute && !approaching)) PlanEscape(center, radius, target);
+            else if (needsApproach) PlanMeleeApproach(target, center, radius);
+            else hasRoute = false;
         }
 
         if (hasRoute) FollowRoute(center, radius);
@@ -177,11 +217,10 @@ public class NpcAoeMovement : MonoBehaviour
         return Mathf.Max(0f, telegraph.ImpactTime - Time.time - Time.fixedDeltaTime) * moveSpeed;
     }
 
-    private void PlanEscape(Vector2 start, float radius)
+    private float CollectHazards(Vector2 start, float radius)
     {
         Physics2D.SyncTransforms();
         hazards.Clear();
-        obstacles.Clear();
         float maxDistance = 0f;
         foreach (AoeTelegraph telegraph in AoeTelegraph.ActiveTelegraphs)
         {
@@ -198,22 +237,27 @@ public class NpcAoeMovement : MonoBehaviour
             hazards.Add(new Hazard(telegraph, bounds, distance, damage));
             maxDistance = Mathf.Max(maxDistance, distance);
         }
+        return maxDistance;
+    }
+
+    private void PlanEscape(Vector2 start, float radius, Boss target)
+    {
+        approaching = false;
+        float maxDistance = CollectHazards(start, radius);
+        obstacles.Clear();
+        EscapePriorities priorities = target != null
+            ? new EscapePriorities(target, attacks.MeleeReach, member.Role == PartyRole.Tank, health.CurrentHP, start, radius)
+            : default;
 
         Route best = new Route(start, start, start);
-        RouteRisk bestRisk = Assess(best, radius);
+        RouteRisk bestRisk = Assess(best, radius, priorities);
         if (!bestRisk.IsClear && maxDistance > 0f)
         {
-            ScanDirections(start, start, radius, maxDistance, true, ref best, ref bestRisk);
+            ScanDirections(start, start, radius, maxDistance, true, priorities, ref best, ref bestRisk);
             foreach (Collider2D obstacle in obstacles)
             {
-                Bounds bounds = obstacle.bounds;
-                Vector2 padding = Vector2.one * (radius + 2f * ObstacleGap);
-                Vector2 min = (Vector2)bounds.min - padding;
-                Vector2 max = (Vector2)bounds.max + padding;
-                TryCorner(start, min, radius, maxDistance, ref best, ref bestRisk);
-                TryCorner(start, new Vector2(min.x, max.y), radius, maxDistance, ref best, ref bestRisk);
-                TryCorner(start, new Vector2(max.x, min.y), radius, maxDistance, ref best, ref bestRisk);
-                TryCorner(start, max, radius, maxDistance, ref best, ref bestRisk);
+                for (int i = 0; i < 4; i++)
+                    TryCorner(start, ObstacleCorner(obstacle.bounds, radius, i), radius, maxDistance, priorities, ref best, ref bestRisk);
             }
         }
 
@@ -223,12 +267,95 @@ public class NpcAoeMovement : MonoBehaviour
         {
             if (tryMistake) route = PickMistakeRoute(best, radius);
             if (mistakeCast == null && tryLongerRoute && bestRisk.IsClear)
-                route = PickLongerRoute(start, best, radius, maxDistance);
+                route = PickLongerRoute(start, best, radius, maxDistance, priorities, bestRisk.Priority);
         }
         tryLongerRoute = false;
         tryMistake = false;
         hasRoute = route.Length > 0f;
         goingToCorner = route.FirstLeg > 0f;
+    }
+
+    private void PlanMeleeApproach(Boss target, Vector2 start, float radius)
+    {
+        CollectHazards(start, radius);
+        obstacles.Clear();
+        meleeDestinations.Clear();
+        Bounds bounds = target.MeleeBounds;
+        approachGoalCenter = bounds.center;
+        float reach = attacks.MeleeReach;
+        float desiredGap = reach - Mathf.Min(0.1f, reach / 2f);
+        float bestLength = float.PositiveInfinity;
+        Route best = default;
+
+        for (int i = 0; i < DirectionCount; i++)
+        {
+            float angle = i * (2f * Mathf.PI / DirectionCount);
+            Vector2 direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+            // Find a point just inside melee reach along this ray from the boss's center.
+            float inner = 0f;
+            float outer = ((Vector2)bounds.extents).magnitude + radius + reach;
+            for (int step = 0; step < 8; step++)
+            {
+                float distance = (inner + outer) / 2f;
+                if (target.MeleeDistance(approachGoalCenter + direction * distance, radius) < desiredGap)
+                    inner = distance;
+                else
+                    outer = distance;
+            }
+
+            Vector2 end = approachGoalCenter + direction * outer;
+            if (!attacks.IsInMeleeRange(target, end, radius)) continue;
+            meleeDestinations.Add(end);
+            Collider2D blocker = ObstacleBetween(start, end, radius);
+            if (blocker == null)
+                ConsiderApproach(new Route(start, start, end), radius, ref best, ref bestLength);
+            else if (!obstacles.Contains(blocker))
+                obstacles.Add(blocker);
+        }
+
+        foreach (Collider2D obstacle in obstacles)
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                Vector2 corner = ObstacleCorner(obstacle.bounds, radius, i);
+                if (Vector2.Distance(start, corner) >= bestLength || ObstacleBetween(start, corner, radius) != null)
+                    continue;
+
+                foreach (Vector2 end in meleeDestinations)
+                {
+                    Route candidate = new Route(start, corner, end);
+                    if (candidate.Length < bestLength && ObstacleBetween(corner, end, radius) == null)
+                        ConsiderApproach(candidate, radius, ref best, ref bestLength);
+                }
+            }
+        }
+
+        route = best;
+        hasRoute = best.Length > 0f;
+        approaching = hasRoute;
+        goingToCorner = best.FirstLeg > 0f;
+    }
+
+    private void ConsiderApproach(Route candidate, float radius, ref Route best, ref float bestLength)
+    {
+        if (candidate.Length >= bestLength || !Assess(candidate, radius).IsClear) return;
+        best = candidate;
+        bestLength = candidate.Length;
+    }
+
+    private static Vector2 ObstacleCorner(Bounds bounds, float radius, int index)
+    {
+        float padding = radius + 2f * ObstacleGap;
+        return new Vector2(
+            index < 2 ? bounds.min.x - padding : bounds.max.x + padding,
+            index % 2 == 0 ? bounds.min.y - padding : bounds.max.y + padding);
+    }
+
+    private Collider2D ObstacleBetween(Vector2 start, Vector2 end, float radius)
+    {
+        Vector2 offset = end - start;
+        float distance = offset.magnitude;
+        return distance > 0f ? FindObstacle(start, radius, offset / distance, distance).collider : null;
     }
 
     private Route PickMistakeRoute(Route safeRoute, float radius)
@@ -246,7 +373,8 @@ public class NpcAoeMovement : MonoBehaviour
         return safeRoute;
     }
 
-    private Route PickLongerRoute(Vector2 start, Route shortest, float radius, float maxDistance)
+    private Route PickLongerRoute(Vector2 start, Route shortest, float radius, float maxDistance,
+        EscapePriorities priorities, int bestPriority)
     {
         float extraDistance = Mathf.Min(0.6f, shortest.Length * 0.35f, maxDistance - shortest.Length);
         if (extraDistance <= 0f) return shortest;
@@ -264,30 +392,31 @@ public class NpcAoeMovement : MonoBehaviour
             if (FindObstacle(shortest.Corner, radius, direction, distance).collider != null) continue;
 
             var candidate = new Route(start, shortest.Corner, shortest.Corner + direction * distance);
-            if (Assess(candidate, radius).IsClear) return candidate;
+            RouteRisk risk = Assess(candidate, radius, priorities);
+            if (risk.IsClear && risk.Priority <= bestPriority) return candidate;
         }
         return shortest;
     }
 
     private void TryCorner(Vector2 start, Vector2 corner, float radius, float maxDistance,
-        ref Route best, ref RouteRisk bestRisk)
+        EscapePriorities priorities, ref Route best, ref RouteRisk bestRisk)
     {
         Vector2 offset = corner - start;
         float distance = offset.magnitude;
-        if (distance == 0f || distance > maxDistance || (bestRisk.IsClear && distance >= best.Length)) return;
+        if (distance == 0f || distance > maxDistance || (bestRisk.CanPruneByLength && distance >= best.Length)) return;
         if (FindObstacle(start, radius, offset / distance, distance).collider != null) return;
 
-        Consider(new Route(start, corner, corner), radius, ref best, ref bestRisk);
-        ScanDirections(start, corner, radius, maxDistance, false, ref best, ref bestRisk);
+        Consider(new Route(start, corner, corner), radius, priorities, ref best, ref bestRisk);
+        ScanDirections(start, corner, radius, maxDistance, false, priorities, ref best, ref bestRisk);
     }
 
     private void ScanDirections(Vector2 start, Vector2 corner, float radius, float maxDistance,
-        bool collectObstacles, ref Route best, ref RouteRisk bestRisk)
+        bool collectObstacles, EscapePriorities priorities, ref Route best, ref RouteRisk bestRisk)
     {
         float firstLeg = Vector2.Distance(start, corner);
         for (int i = 0; i < DirectionCount; i++)
         {
-            float limit = (bestRisk.IsClear ? Mathf.Min(best.Length, maxDistance) : maxDistance) - firstLeg;
+            float limit = (bestRisk.CanPruneByLength ? Mathf.Min(best.Length, maxDistance) : maxDistance) - firstLeg;
             if (limit <= 0f) return;
 
             float angle = i * (2f * Mathf.PI / DirectionCount);
@@ -301,20 +430,20 @@ public class NpcAoeMovement : MonoBehaviour
 
             for (float distance = SampleSpacing; distance < limit; distance += SampleSpacing)
             {
-                Consider(new Route(start, corner, corner + direction * distance), radius, ref best, ref bestRisk);
-                if (bestRisk.IsClear && best.Length <= firstLeg + distance) break;
+                Consider(new Route(start, corner, corner + direction * distance), radius, priorities, ref best, ref bestRisk);
+                if (bestRisk.CanPruneByLength && best.Length <= firstLeg + distance) break;
             }
 
             if (limit > 0f)
-                Consider(new Route(start, corner, corner + direction * limit), radius, ref best, ref bestRisk);
+                Consider(new Route(start, corner, corner + direction * limit), radius, priorities, ref best, ref bestRisk);
         }
     }
 
-    private void Consider(Route candidate, float radius, ref Route best, ref RouteRisk bestRisk)
+    private void Consider(Route candidate, float radius, EscapePriorities priorities, ref Route best, ref RouteRisk bestRisk)
     {
-        if (bestRisk.IsClear && candidate.Length >= best.Length) return;
+        if (bestRisk.CanPruneByLength && candidate.Length >= best.Length) return;
 
-        RouteRisk risk = Assess(candidate, radius);
+        RouteRisk risk = Assess(candidate, radius, priorities);
         int comparison = risk.CompareTo(bestRisk);
         if (comparison < 0 || (comparison == 0 && candidate.Length < best.Length))
         {
@@ -323,7 +452,7 @@ public class NpcAoeMovement : MonoBehaviour
         }
     }
 
-    private RouteRisk Assess(Route candidate, float radius)
+    private RouteRisk Assess(Route candidate, float radius, EscapePriorities priorities = default)
     {
         RouteRisk risk = default;
         foreach (Hazard hazard in hazards)
@@ -340,6 +469,7 @@ public class NpcAoeMovement : MonoBehaviour
                     risk.FirstHit = hazard.Telegraph;
             }
         }
+        risk.Priority = priorities.Rank(candidate, risk, radius);
         return risk;
     }
 
@@ -355,10 +485,11 @@ public class NpcAoeMovement : MonoBehaviour
 
     private RaycastHit2D FindObstacle(Vector2 origin, float radius, Vector2 direction, float distance)
     {
-        Physics2D.CircleCast(origin, radius, direction, solidFilter, obstacleHits, distance);
+        ContactFilter2D filter = bossFootprint != null ? areaFilter : solidFilter;
+        Physics2D.CircleCast(origin, radius, direction, filter, obstacleHits, distance);
         foreach (RaycastHit2D hit in obstacleHits)
         {
-            if (hit.collider.attachedRigidbody == body) continue;
+            if (hit.collider.attachedRigidbody == body || (hit.collider.isTrigger && hit.collider != bossFootprint)) continue;
 
             // A touching convex collider can report a zero-distance hit even when moving away.
             if (hit.distance == 0f && (hit.collider is CircleCollider2D || hit.collider is BoxCollider2D))
@@ -493,16 +624,56 @@ public class NpcAoeMovement : MonoBehaviour
         }
     }
 
+    private readonly struct EscapePriorities
+    {
+        private readonly Boss boss;
+        private readonly float meleeReach;
+        private readonly bool isTank;
+        private readonly int currentHp;
+        private readonly bool startsInMelee;
+
+        public EscapePriorities(Boss boss, float meleeReach, bool isTank, int currentHp, Vector2 start, float radius)
+        {
+            this.boss = boss;
+            this.meleeReach = meleeReach;
+            this.isTank = isTank;
+            this.currentHp = currentHp;
+            startsInMelee = boss.MeleeDistance(start, radius) <= meleeReach;
+        }
+
+        public int Rank(Route route, RouteRisk risk, float radius)
+        {
+            if (boss == null) return 0;
+
+            bool keepsMelee = boss.MeleeDistance(route.End, radius) <= meleeReach &&
+                (!startsInMelee || boss.MeleeDistance(route.Corner, radius) <= meleeReach);
+            if (!isTank)
+            {
+                if (risk.Hits > 0) return 2;
+                return keepsMelee ? 0 : 1;
+            }
+
+            // Compare all predicted hits against current HP before favoring melee uptime.
+            if (risk.Damage >= currentHp) return 4;
+            if (keepsMelee) return risk.Hits == 0 ? 0 : 1;
+            return risk.Hits == 0 ? 2 : 3;
+        }
+    }
+
     private struct RouteRisk
     {
-        public int Damage;
+        public int Priority;
+        public long Damage;
         public int Hits;
         public int NearHits;
         public AoeTelegraph FirstHit;
         public bool IsClear => NearHits == 0;
+        public bool CanPruneByLength => Priority == 0 && IsClear;
 
         public int CompareTo(RouteRisk other)
         {
+            int priority = Priority.CompareTo(other.Priority);
+            if (priority != 0) return priority;
             int damage = Damage.CompareTo(other.Damage);
             if (damage != 0) return damage;
             int hits = Hits.CompareTo(other.Hits);

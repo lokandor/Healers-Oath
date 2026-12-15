@@ -24,6 +24,9 @@ public class BossAbility : ScriptableObject
 
     [Header("Targets")]
     public BossTarget target;
+    [Min(0f), Tooltip("For tank-targeted abilities, maximum gap between the boss and target hitboxes. Zero leaves targeting unrestricted.")]
+    public float meleeRange;
+    internal bool RequiresMeleeTarget => target == BossTarget.Tank && meleeRange > 0f;
 
     [Header("Area (None = direct hit on the targets)")]
     public AoeShape shape;

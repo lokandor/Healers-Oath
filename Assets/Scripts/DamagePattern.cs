@@ -22,6 +22,8 @@ public class DamagePattern : MonoBehaviour
 
     [SerializeField, Min(0.01f)] private float attackInterval = 1f;
     [SerializeField, Min(0f)] private float initialDelay = 1f;
+    [SerializeField, Min(0.1f), Tooltip("Distance from this unit's hitbox to the boss's footprint for melee attacks.")]
+    private float meleeReach = 0.75f;
     [SerializeField] private List<Attack> attacks = new List<Attack>
     {
         new Attack { name = "Basic Attack", damage = 10, weight = 9f },
@@ -31,8 +33,27 @@ public class DamagePattern : MonoBehaviour
 
     private PartyMember ownMember;
     private StatusEffects ownStatusEffects;
-    private Health boss;
+    private Boss boss;
+    private Health bossHealth;
     private float nextAttackAt;
+
+    internal bool UsesMeleeRange => ownMember != null && (ownMember.Role == PartyRole.Tank || ownMember.Role == PartyRole.MeleeDps);
+    internal float MeleeReach => meleeReach;
+    internal Boss TargetBoss
+    {
+        get
+        {
+            if (boss == null)
+            {
+                boss = FindAnyObjectByType<Boss>();
+                bossHealth = boss != null ? boss.GetComponent<Health>() : null;
+            }
+            return boss;
+        }
+    }
+
+    internal bool IsInMeleeRange(Boss target, Vector2 center, float radius)
+        => target.MeleeDistance(center, radius) <= meleeReach;
 
     private void Awake()
     {
@@ -53,13 +74,14 @@ public class DamagePattern : MonoBehaviour
         if (ownStatusEffects == null) ownStatusEffects = GetComponent<StatusEffects>();
 
         if (Time.time < nextAttackAt || !CanAct()) return;
-        if (boss == null) boss = FindBoss();
-        if (boss == null || boss.CurrentHP <= 0) return;
+        Boss target = TargetBoss;
+        if (target == null || bossHealth == null || bossHealth.CurrentHP <= 0) return;
+        if (UsesMeleeRange && target.MeleeDistance(ownMember.CombatHitbox) > meleeReach) return;
 
         Attack attack = ChooseAttack();
         if (attack == null) return;
 
-        Hit(boss, attack);
+        Hit(bossHealth, attack);
         attack.readyAt = Time.time + attack.cooldown;
         nextAttackAt = Time.time + attackInterval;
     }
@@ -69,12 +91,6 @@ public class DamagePattern : MonoBehaviour
         bool alive = ownMember == null || ownMember.Alive;
         bool stunned = ownStatusEffects != null && ownStatusEffects.isActiveAndEnabled && ownStatusEffects.BlocksCasting();
         return alive && !stunned;
-    }
-
-    private static Health FindBoss()
-    {
-        Boss found = FindAnyObjectByType<Boss>();
-        return found != null ? found.GetComponent<Health>() : null;
     }
 
     private static void Hit(Health target, Attack attack)

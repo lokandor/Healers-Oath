@@ -2,15 +2,25 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum PartyRole { RangedDps, Tank, MeleeDps, Healer }
+
 [RequireComponent(typeof(Health))]
 public class PartyMember : MonoBehaviour
 {
     [SerializeField] private bool alive = true;
+    [SerializeField] private PartyRole role = PartyRole.RangedDps;
     private static readonly Color DeadColor = new Color(0.3f, 0.3f, 0.3f, 0.6f);
     private readonly HashSet<AoeTelegraph> threateningAoes = new HashSet<AoeTelegraph>();
+    private CircleCollider2D combatHitbox;
 
     public IReadOnlyCollection<AoeTelegraph> ThreateningAoes => threateningAoes;
     public event Action<AoeTelegraph, bool> AoeThreatChanged;
+    public PartyRole Role => BelongsToPlayer(transform) ? PartyRole.Healer : role;
+    internal CircleCollider2D CombatHitbox
+        => combatHitbox != null ? combatHitbox : combatHitbox = GetComponentInChildren<CircleCollider2D>();
+
+    internal static float HitboxRadius(CircleCollider2D hitbox)
+        => Mathf.Max(hitbox.bounds.extents.x, hitbox.bounds.extents.y);
 
     // Shown on the party frame. The player's own member is the healer.
     public string DisplayName => BelongsToPlayer(transform) ? "Healer" : name;
