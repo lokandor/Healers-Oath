@@ -9,6 +9,7 @@ public class SongNote
     public int Lane;
     public double Beat;
     public NoteJudgement Result;
+    public float JudgedAt;
 }
 
 // Plays a spell as a short note phrase instead of a cast bar. The song clock follows
@@ -43,13 +44,14 @@ public class SongCast : MonoBehaviour
     private double realAnchor;
     private int nextTick;
     private double nextEncoreBeat;
+    private int encoreNote;
     private float score;
     private float power = 1f;
     private bool paused;
 
-    public Spell Spell { get; private set; }
+    public SongSpell Spell { get; private set; }
     public bool Active => Spell != null;
-    public bool Endless => Spell != null && Spell.SongScaling == SongScaling.Endless;
+    public bool Endless => Spell != null && Spell.Scaling == SongScaling.Endless;
     public IReadOnlyList<SongNote> Notes => notes;
     public SongLanes Lanes => lanes;
     public double Beat { get; private set; }
@@ -76,11 +78,11 @@ public class SongCast : MonoBehaviour
         movement = GetComponent<PlayerMovement>();
     }
 
-    public void Begin(Spell spell, Health songTarget)
+    public void Begin(SongSpell spell, Health songTarget)
     {
         Spell = spell;
         target = songTarget;
-        Tempo = spell.SongTempo;
+        Tempo = spell.Tempo;
         Beat = 0.0;
         Hits = 0;
         Misses = 0;
@@ -90,10 +92,11 @@ public class SongCast : MonoBehaviour
         power = CrescendoReady ? crescendoBonus : 1f;
         if (CrescendoReady) PerfectStreak = 0;
 
+        encoreNote = 0;
         if (Endless) nextEncoreBeat = leadInBeats;
         else
-            for (int i = 0; i < spell.SongNotes; i++)
-                notes.Add(new SongNote { Lane = UnityEngine.Random.Range(0, SongLanes.Count), Beat = leadInBeats + i });
+            for (int i = 0; i < spell.NoteCount; i++)
+                notes.Add(new SongNote { Lane = spell.LaneAt(i), Beat = leadInBeats + i });
 
         lastClock = Clock();
         paused = false;
@@ -112,17 +115,17 @@ public class SongCast : MonoBehaviour
     public void Finish()
     {
         if (!Active) return;
-        Spell spell = Spell;
+        SongSpell spell = Spell;
         Health songTarget = target;
-        float accuracy = Endless ? 0f : score / spell.SongNotes;
+        float accuracy = Endless ? 0f : score / spell.NoteCount;
         float scale = 0f;
-        if (spell.SongScaling == SongScaling.PerPhrase) scale = accuracy * power;
-        else if (spell.SongScaling == SongScaling.Threshold && accuracy >= spell.SongThreshold) scale = power;
+        if (spell.Scaling == SongScaling.PerPhrase) scale = accuracy * power;
+        else if (spell.Scaling == SongScaling.Threshold && accuracy >= spell.Threshold) scale = power;
 
         Summary = Endless
             ? spell.DisplayName + ": " + Hits + " notes"
             : spell.DisplayName + " " + Mathf.RoundToInt(accuracy * 100f) + "%"
-                + (spell.SongScaling == SongScaling.Threshold && scale <= 0f ? " - failed" : "");
+                + (spell.Scaling == SongScaling.Threshold && scale <= 0f ? " - failed" : "");
         SummaryAt = Time.unscaledTime;
         Stop();
         caster.FinishCast(spell, songTarget, scale);
@@ -235,6 +238,7 @@ public class SongCast : MonoBehaviour
     private void Judge(SongNote note, NoteJudgement judgement)
     {
         note.Result = judgement;
+        note.JudgedAt = Time.unscaledTime;
         LastJudgement = judgement;
         LastLane = note.Lane;
         LastJudgementAt = Time.unscaledTime;
@@ -256,7 +260,7 @@ public class SongCast : MonoBehaviour
         score += weight;
         songAudio.PlayNote(note.Lane);
 
-        if (Spell.SongScaling == SongScaling.PerNote)
+        if (Spell.Scaling == SongScaling.PerNote)
             caster.ApplyNow(Spell, target, weight * power);
         else if (Endless)
         {
@@ -270,7 +274,7 @@ public class SongCast : MonoBehaviour
     {
         while (nextEncoreBeat < Beat + 8.0)
         {
-            notes.Add(new SongNote { Lane = UnityEngine.Random.Range(0, SongLanes.Count), Beat = nextEncoreBeat });
+            notes.Add(new SongNote { Lane = Spell.LaneAt(encoreNote++), Beat = nextEncoreBeat });
             nextEncoreBeat += 1.0;
         }
     }

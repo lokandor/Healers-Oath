@@ -9,7 +9,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9d4c6a2f84e941b18b65c31a0fcb1a47, type: 3}
+  m_Script: {fileID: 11500000, guid: c6b0ef373ff54009beadaf75d847401c, type: 3}
   m_Name: Ballad
   m_EditorClassIdentifier: Assembly-CSharp::Spell
   displayName: Ballad
@@ -25,6 +25,12 @@ MonoBehaviour:
   reviveHealthPercent: 30
   dispelsHarmful: 0
   songScaling: 1
-  songNotes: 6
   songTempo: 120
   songThreshold: 0.75
+  songPattern:
+  - 0
+  - 3
+  - 1
+  - 2
+  - 3
+  - 0

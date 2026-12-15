@@ -22,6 +22,7 @@ public enum SpellCastFailure
 
 [RequireComponent(typeof(CrowdControl))]
 [RequireComponent(typeof(Mana))]
+[RequireComponent(typeof(TimedCast))]
 public class SpellCaster : MonoBehaviour
 {
     public const int SlotCount = 7;
@@ -48,13 +49,12 @@ public class SpellCaster : MonoBehaviour
 
     public float GlobalCooldownRemaining => Mathf.Max(0f, globalCooldownEndsAt - Time.time);
     public Health CurrentTarget => IsLiving(currentTarget) ? currentTarget : null;
-    public bool IsCasting => timedCast.Active || (Song != null && Song.Active);
+    public bool IsCasting => timedCast.Active || (songCast != null && songCast.Active);
     public float CastProgress => timedCast.Progress;
     public float CastSpeed => ownEffects != null ? ownEffects.CastSpeedMultiplier() : 1f;
     public bool CanKeepCasting => (selfHealth == null || IsLiving(selfHealth))
         && (crowdControl == null || crowdControl.CanCast);
     private bool UsesMana => mana != null && mana.enabled;
-    private SongCast Song => songCast != null ? songCast : songCast = GetComponent<SongCast>();
 
     private void Awake()
     {
@@ -62,7 +62,7 @@ public class SpellCaster : MonoBehaviour
         mana = GetComponent<Mana>();
         ownEffects = GetComponent<StatusEffects>();
         timedCast = GetComponent<TimedCast>();
-        if (timedCast == null) timedCast = gameObject.AddComponent<TimedCast>();
+        songCast = GetComponent<SongCast>();
         if (selfHealth == null) selfHealth = GetComponent<Health>();
         if (selfHealth == null) selfHealth = GetComponentInChildren<Health>();
     }
@@ -148,10 +148,10 @@ public class SpellCaster : MonoBehaviour
 
     public bool TryCast(Spell spell, Health primaryTarget, out SpellCastFailure failure)
     {
-        if (spell != null && Song != null && Song.Spell == spell
-            && spell.SongScaling == SongScaling.Endless)
+        if (spell != null && songCast != null && songCast.Spell == spell
+            && songCast.Spell.Scaling == SongScaling.Endless)
         {
-            Song.Finish();
+            songCast.Finish();
             failure = SpellCastFailure.None;
             return true;
         }
@@ -162,10 +162,9 @@ public class SpellCaster : MonoBehaviour
             return false;
         }
 
-        if (spell.IsSong)
+        if (spell is SongSpell song && songCast != null)
         {
-            if (Song == null) songCast = gameObject.AddComponent<SongCast>();
-            Song.Begin(spell, primaryTarget);
+            songCast.Begin(song, primaryTarget);
             return true;
         }
         if (spell.CastTime > 0f)
@@ -182,7 +181,7 @@ public class SpellCaster : MonoBehaviour
     {
         resolvedTargets.Clear();
         if (ResolveTargets(spell, primaryTarget, out _)) return CompleteCast(spell, scale, out _);
-        if (spell.IsSong) StartCooldown(spell);
+        if (spell is SongSpell) StartCooldown(spell);
         return false;
     }
 
@@ -240,7 +239,7 @@ public class SpellCaster : MonoBehaviour
     public void CancelCast()
     {
         if (timedCast != null) timedCast.Cancel();
-        if (Song != null) Song.Cancel();
+        if (songCast != null) songCast.Cancel();
     }
 
     public bool CanCast(Spell spell, Health primaryTarget, out SpellCastFailure failure)

@@ -9,15 +9,6 @@ public enum SpellTargetType
     DeadPartyMember
 }
 
-public enum SongScaling
-{
-    None,
-    PerPhrase,
-    PerNote,
-    Threshold,
-    Endless
-}
-
 // Defines one spell. Runtime state such as cooldowns belongs to SpellCaster.
 [CreateAssetMenu(menuName = "Healer's Oath/Spell")]
 public class Spell : ScriptableObject
@@ -35,12 +26,6 @@ public class Spell : ScriptableObject
     [SerializeField, Range(1, 100)] private int reviveHealthPercent = 30;
     [SerializeField] private bool dispelsHarmful;
 
-    [Header("Song (Bard)")]
-    [SerializeField] private SongScaling songScaling;
-    [SerializeField, Min(1)] private int songNotes = 4;
-    [SerializeField, Min(30f)] private float songTempo = 120f;
-    [SerializeField, Range(0f, 1f)] private float songThreshold = 0.75f;
-
     public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? name : displayName;
     public Sprite Icon => icon;
     public float Cooldown => Mathf.Max(0f, cooldown);
@@ -53,11 +38,6 @@ public class Spell : ScriptableObject
     public StatusEffect StatusEffect => statusEffect;
     public int ReviveHealthPercent => Mathf.Clamp(reviveHealthPercent, 1, 100);
     public bool DispelsHarmful => dispelsHarmful;
-    public bool IsSong => songScaling != SongScaling.None;
-    public SongScaling SongScaling => songScaling;
-    public int SongNotes => Mathf.Max(1, songNotes);
-    public float SongTempo => Mathf.Max(30f, songTempo);
-    public float SongThreshold => Mathf.Clamp01(songThreshold);
 
     public void Apply(Health target) => Apply(target, 1f);
 

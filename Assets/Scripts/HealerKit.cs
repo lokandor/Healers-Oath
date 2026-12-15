@@ -1,33 +1,32 @@
-using System;
 using UnityEngine;
 
-// Swaps the spell bar for the healer picked in the main menu.
-// Bard spells replace the Priest spells at the same index; the Bard has no mana.
+// Sets up the player for the healer picked in the main menu.
 [RequireComponent(typeof(SpellCaster))]
 public class HealerKit : MonoBehaviour
 {
-    [SerializeField] private Spell[] priestSpells = new Spell[SpellCaster.SlotCount];
-    [SerializeField] private Spell[] bardSpells = new Spell[SpellCaster.SlotCount];
-
-    [Header("Bard note art (left, down, up, right)")]
-    [SerializeField] private Texture2D[] noteArt = new Texture2D[SongLanes.Count];
-    [SerializeField] private Texture2D[] receptorArt = new Texture2D[SongLanes.Count];
+    [SerializeField] private HealerClass[] healers;
+    [SerializeField, Tooltip("In spell bar order: 1-5, Q, E.")] private SpellSlotUI[] slots;
+    [SerializeField] private Mana mana;
+    [SerializeField] private SongCast song;
+    [SerializeField] private GameObject songHighway;
 
     private void Start()
     {
-        if (RunSelection.Healer != HealerChoice.Bard) return;
+        HealerClass healer = Selected();
+        if (healer == null) return;
 
-        foreach (SpellSlotUI slot in FindObjectsByType<SpellSlotUI>(FindObjectsInactive.Include))
-        {
-            int index = Array.IndexOf(priestSpells, slot.Spell);
-            if (index >= 0 && index < bardSpells.Length && bardSpells[index] != null)
-                slot.SetSpell(bardSpells[index]);
-        }
+        for (int i = 0; i < slots.Length; i++)
+            if (slots[i] != null) slots[i].SetSpell(i < healer.Spells.Count ? healer.Spells[i] : null);
 
-        Mana mana = GetComponent<Mana>();
-        if (mana != null) mana.enabled = false;
-        SongStrip strip = GetComponent<SongStrip>();
-        if (strip == null) strip = gameObject.AddComponent<SongStrip>();
-        strip.SetArt(noteArt, receptorArt);
+        if (mana != null) mana.enabled = healer.UsesMana;
+        if (song != null) song.enabled = healer.UsesSongs;
+        if (songHighway != null) songHighway.SetActive(healer.UsesSongs);
+    }
+
+    private HealerClass Selected()
+    {
+        foreach (HealerClass healer in healers)
+            if (healer != null && healer.Choice == RunSelection.Healer) return healer;
+        return healers.Length > 0 ? healers[0] : null;
     }
 }
