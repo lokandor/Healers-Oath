@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 // Sets up the player for the healer picked in the main menu.
 [RequireComponent(typeof(SpellCaster))]
@@ -9,6 +10,7 @@ public class HealerKit : MonoBehaviour
     [SerializeField] private Mana mana;
     [SerializeField] private SongCast song;
     [SerializeField] private GameObject songHighway;
+    [SerializeField, Tooltip("Shows the picked healer's controls help.")] private Text controlsHelp;
 
     private void Start()
     {
@@ -21,6 +23,7 @@ public class HealerKit : MonoBehaviour
         if (mana != null) mana.enabled = healer.UsesMana;
         if (song != null) song.enabled = healer.UsesSongs;
         if (songHighway != null) songHighway.SetActive(healer.UsesSongs);
+        if (controlsHelp != null && !string.IsNullOrEmpty(healer.ControlsHelp)) controlsHelp.text = healer.ControlsHelp;
     }
 
     private HealerClass Selected()

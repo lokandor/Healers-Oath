@@ -10,8 +10,10 @@ public class HealerClass : ScriptableObject
     private Spell[] spells = new Spell[SpellCaster.SlotCount];
     [SerializeField] private bool usesMana = true;
     [SerializeField, Tooltip("Plays spells as songs on the note highway.")] private bool usesSongs;
+    [SerializeField, TextArea(4, 10), Tooltip("Controls help shown in the Game scene.")] private string controlsHelp;
 
     public HealerChoice Choice => choice;
+    public string ControlsHelp => controlsHelp;
     public IReadOnlyList<Spell> Spells => spells;
     public bool UsesMana => usesMana;
     public bool UsesSongs => usesSongs;

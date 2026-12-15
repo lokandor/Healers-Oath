@@ -23,3 +23,16 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6a9c302c02ec4a5db406fb106af7bfb6, type: 2}
   usesMana: 1
   usesSongs: 0
+  controlsHelp: 'PRIEST
+
+    1 Quick Heal | 2 Greater Heal (2s cast) | 3 Regeneration
+
+    4 Protective Ward | 5 Party Heal | Q Dispel | E Revive
+
+    Aim: hover a frame, else your clicked target, else yourself.
+
+    E Revive: hover a dead frame (30% HP, 60s cooldown).
+
+    Moving cancels a cast. Mana regenerates slowly; the boss can drain it.
+
+    Esc: pause.'

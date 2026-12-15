@@ -23,3 +23,16 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4815f158ff424265b197330a800677c7, type: 2}
   usesMana: 0
   usesSongs: 1
+  controlsHelp: 'BARD
+
+    1 Quick Chord | 2 Ballad | 3 Lullaby | 4 Hymn of Warding
+
+    5 Encore | Q Cleansing Note | E Requiem
+
+    A spell plays a song: hit the notes with W A S D or the arrow keys.
+
+    Better timing makes the spell stronger. You stand still while playing.
+
+    Aim: hover a frame, else your clicked target, else yourself.
+
+    Esc: pause.'
