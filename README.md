@@ -61,7 +61,7 @@ To unlock a later dungeon, add its scene to Build Settings and enter its scene n
 
 | Folder | Contents |
 |---|---|
-| `Assets/Scripts/` | Runtime C# scripts |
+| `Assets/Scripts/` | C# scripts by area: `Bard`, `Bosses`, `Combat` (health, mana, status effects), `Menus`, `Party`, `Player`, `Spells` (casting, healer classes), `UI` (HUD) |
 | `Assets/ScriptableObjects/` | Data assets: spells, status effects, bosses, healer classes |
 | `Assets/Prefabs/` | Party members, health bars, spell slots, cast bar, song highway |
 | `Assets/Settings/` | URP, Input Actions and spell slot key bindings |
