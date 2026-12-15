@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ProtectiveWard
   m_EditorClassIdentifier: Assembly-CSharp::Spell
   displayName: Protective Ward
-  icon: {fileID: 21300000, guid: 036f6b36f2256594e913d9ed5eb2c340, type: 3}
+  icon: {fileID: 21300000, guid: 1575362016ca455c9360df3cec87bcdf, type: 3}
   cooldown: 6
   manaCost: 18
   castTime: 0

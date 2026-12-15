@@ -2,8 +2,6 @@ using UnityEngine;
 
 public class MainMenu : MonoBehaviour
 {
-    [SerializeField, Tooltip("Enable when Bard gameplay is ready to use RunSelection.Healer.")]
-    private bool bardUnlocked;
     [SerializeField, Tooltip("Scene name for Dungeon 2. Add it to Build Settings to unlock.")]
     private string dungeonTwoScene;
     [SerializeField, Tooltip("Scene name for Dungeon 3. Add it to Build Settings to unlock.")]
@@ -12,12 +10,21 @@ public class MainMenu : MonoBehaviour
     private HealerChoice healer = HealerChoice.Priest;
     private int dungeon = 1;
     private int difficulty = 1;
+    private bool showCredits;
 
     private void OnGUI()
     {
+        if (showCredits)
+        {
+            Matrix4x4 canvas = MenuVisuals.BeginCanvas();
+            bool back = CreditsPage.Draw();
+            MenuVisuals.EndCanvas(canvas);
+            if (back) showCredits = false;
+            return;
+        }
+
         bool dungeonTwoReady = HasDungeonScene(dungeonTwoScene);
         bool dungeonThreeReady = HasDungeonScene(dungeonThreeScene);
-        if (!bardUnlocked) healer = HealerChoice.Priest;
         if ((dungeon == 2 && !dungeonTwoReady) || (dungeon == 3 && !dungeonThreeReady))
             dungeon = 1;
 
@@ -29,7 +36,7 @@ public class MainMenu : MonoBehaviour
                 MenuVisuals.Heal, selected: healer == HealerChoice.Priest))
             healer = HealerChoice.Priest;
         if (MenuVisuals.Button(new Rect(420f, 219f, 250f, 64f), "BARD",
-                MenuVisuals.Gold, selected: healer == HealerChoice.Bard, locked: !bardUnlocked))
+                MenuVisuals.Gold, selected: healer == HealerChoice.Bard))
             healer = HealerChoice.Bard;
 
         MenuVisuals.Section(new Rect(130f, 303f, 540f, 22f), "DUNGEON");
@@ -58,9 +65,12 @@ public class MainMenu : MonoBehaviour
             "ENTER", MenuVisuals.Heal);
         bool exit = MenuVisuals.Option(new Rect(588f, 541f, 92f, 33f),
             "EXIT", MenuVisuals.Gold, false);
+        bool credits = MenuVisuals.Option(new Rect(120f, 541f, 92f, 33f),
+            "CREDITS", MenuVisuals.Gold, false);
         MenuVisuals.EndCanvas(previous);
 
-        if (start) RunSelection.StartDungeon(SelectedScene(), dungeon, healer, difficulty);
+        if (credits) showCredits = true;
+        else if (start) RunSelection.StartDungeon(SelectedScene(), dungeon, healer, difficulty);
         else if (exit) ExitGame();
     }
 

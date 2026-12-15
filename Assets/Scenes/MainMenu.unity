@@ -44,7 +44,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bd5693a36db84fb4b3253dd642bcbf2c, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::MainMenu
-  bardUnlocked: 0
   dungeonTwoScene:
   dungeonThreeScene:
 --- !u!1 &2000

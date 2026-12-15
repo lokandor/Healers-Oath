@@ -39,9 +39,12 @@ public class Spell : ScriptableObject
     public int ReviveHealthPercent => Mathf.Clamp(reviveHealthPercent, 1, 100);
     public bool DispelsHarmful => dispelsHarmful;
 
-    public void Apply(Health target)
+    public void Apply(Health target) => Apply(target, 1f);
+
+    // Scale multiplies the heal; any scale above zero applies the rest of the spell.
+    public void Apply(Health target, float scale)
     {
-        if (target == null) return;
+        if (target == null || scale <= 0f) return;
 
         if (TargetType == SpellTargetType.DeadPartyMember)
         {
@@ -51,7 +54,7 @@ public class Spell : ScriptableObject
 
         if (DamageAmount > 0) target.Damage(DamageAmount);
         if (target.CurrentHP <= 0) return;
-        if (HealAmount > 0) target.Heal(HealAmount);
+        if (HealAmount > 0) target.Heal(Mathf.Max(1, Mathf.RoundToInt(HealAmount * scale)));
 
         if (dispelsHarmful)
         {

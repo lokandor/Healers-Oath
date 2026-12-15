@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6b0ef373ff54009beadaf75d847401c, type: 3}
+  m_Name: Ballad
+  m_EditorClassIdentifier: Assembly-CSharp::Spell
+  displayName: Ballad
+  icon: {fileID: 21300000, guid: 84c893a2d55f44b389da64502538725c, type: 3}
+  cooldown: 6
+  manaCost: 0
+  castTime: 0
+  range: 30
+  targetType: 0
+  healAmount: 70
+  damageAmount: 0
+  statusEffect: {fileID: 0}
+  reviveHealthPercent: 30
+  dispelsHarmful: 0
+  songScaling: 1
+  songTempo: 120
+  songThreshold: 0.75
+  songPattern:
+  - 0
+  - 3
+  - 1
+  - 2
+  - 3
+  - 0

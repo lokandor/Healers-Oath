@@ -73,3 +73,9 @@ To unlock a later dungeon, add its scene to Build Settings and enter its scene n
 - **Unity settings:** Asset Serialization = Force Text, Version Control = Visible Meta Files. Don't install Unity Version Control (`com.unity.collab-proxy`); we use Git.
 - **Input:** New Input System only.
 - **Branches:** work on a feature branch (`feature/…`, `ui/…`, `fix/…`), open a PR into `main`. Don't push to `main` directly.
+
+### Credits
+
+- Spell icons: [250 Magical Pixel-art Icons](https://batareya.itch.io/250-magical-icons-pixel-art-icons) by **Batareya** (`Assets/Art/SpellIcons`). Free for commercial and non-commercial use with credit.
+- Bard instruments (on the Bard spell icons): [The Musical](https://bitsmall.itch.io/the-musical) by **bitsmall**, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Bard sounds: folk harp (mixed into strummed chords), frame drum and claves from the [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (CC0), trimmed and normalised (`Assets/Audio/Bard`).

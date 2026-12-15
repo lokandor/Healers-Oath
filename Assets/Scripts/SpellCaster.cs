@@ -22,6 +22,7 @@ public enum SpellCastFailure
 
 [RequireComponent(typeof(CrowdControl))]
 [RequireComponent(typeof(Mana))]
+[RequireComponent(typeof(TimedCast))]
 public class SpellCaster : MonoBehaviour
 {
     public const int SlotCount = 7;
@@ -29,9 +30,6 @@ public class SpellCaster : MonoBehaviour
     [SerializeField, Min(0f)] private float globalCooldownDuration = 1.5f;
     [SerializeField] private Transform partyRoot;
     [SerializeField] private Health selfHealth;
-    [SerializeField] private Vector2 castBarSize = new Vector2(120f, 14f);
-    [SerializeField] private float castBarOffset = 0.9f;
-    [SerializeField] private Color castBarColor = new Color(0.35f, 0.85f, 1f);
 
     private readonly Dictionary<Spell, float> cooldownEndsAt = new Dictionary<Spell, float>();
     private readonly List<Health> resolvedTargets = new List<Health>();
@@ -39,31 +37,32 @@ public class SpellCaster : MonoBehaviour
     private readonly List<RaycastResult> pointerHits = new List<RaycastResult>();
     private CrowdControl crowdControl;
     private Mana mana;
-    private PlayerMovement movement;
     private StatusEffects ownEffects;
+    private TimedCast timedCast;
+    private SongCast songCast;
     private float globalCooldownEndsAt;
     private Health currentTarget;
     private SpriteRenderer selectedSprite;
     private Color selectedSpriteColor;
-    private Spell activeSpell;
-    private Health activePrimaryTarget;
-    private float castProgress;
-    private Vector3 castStartPosition;
 
     public event Action<Spell> SpellCast;
 
     public float GlobalCooldownRemaining => Mathf.Max(0f, globalCooldownEndsAt - Time.time);
     public Health CurrentTarget => IsLiving(currentTarget) ? currentTarget : null;
-    public bool IsCasting => activeSpell != null;
-    public float CastProgress => activeSpell != null && activeSpell.CastTime > 0f
-        ? Mathf.Clamp01(castProgress / activeSpell.CastTime) : 0f;
+    public bool IsCasting => timedCast.Active || (songCast != null && songCast.Active);
+    public float CastProgress => timedCast.Progress;
+    public float CastSpeed => ownEffects != null ? ownEffects.CastSpeedMultiplier() : 1f;
+    public bool CanKeepCasting => (selfHealth == null || IsLiving(selfHealth))
+        && (crowdControl == null || crowdControl.CanCast);
+    private bool UsesMana => mana != null && mana.enabled;
 
     private void Awake()
     {
         crowdControl = GetComponent<CrowdControl>();
         mana = GetComponent<Mana>();
-        movement = GetComponent<PlayerMovement>();
         ownEffects = GetComponent<StatusEffects>();
+        timedCast = GetComponent<TimedCast>();
+        songCast = GetComponent<SongCast>();
         if (selfHealth == null) selfHealth = GetComponent<Health>();
         if (selfHealth == null) selfHealth = GetComponentInChildren<Health>();
     }
@@ -72,7 +71,6 @@ public class SpellCaster : MonoBehaviour
     {
         if (PauseMenu.IsPaused) return;
         UpdateTargetSelection();
-        UpdateCast();
     }
 
     private void OnDisable()
@@ -116,8 +114,7 @@ public class SpellCaster : MonoBehaviour
     public float GetCastDuration(Spell spell)
     {
         if (spell == null) return 0f;
-        float speed = ownEffects != null ? ownEffects.CastSpeedMultiplier() : 1f;
-        return spell.CastTime / speed;
+        return spell.CastTime / CastSpeed;
     }
 
     public int GetManaCost(Spell spell)
@@ -151,82 +148,98 @@ public class SpellCaster : MonoBehaviour
 
     public bool TryCast(Spell spell, Health primaryTarget, out SpellCastFailure failure)
     {
+        if (spell != null && songCast != null && songCast.Spell == spell
+            && songCast.Spell.Scaling == SongScaling.Endless)
+        {
+            songCast.Finish();
+            failure = SpellCastFailure.None;
+            return true;
+        }
+
         if (!PrepareCast(spell, primaryTarget, out failure))
         {
             if (failure == SpellCastFailure.OutOfMana && mana != null) mana.ShowOutOfMana();
             return false;
         }
 
+        if (spell is SongSpell song && songCast != null)
+        {
+            songCast.Begin(song, primaryTarget);
+            return true;
+        }
         if (spell.CastTime > 0f)
         {
-            activeSpell = spell;
-            activePrimaryTarget = primaryTarget;
-            castProgress = 0f;
-            castStartPosition = transform.position;
+            timedCast.Begin(spell, primaryTarget);
             return true;
         }
 
-        return CompleteCast(spell, out failure);
+        return CompleteCast(spell, 1f, out failure);
     }
 
-    private bool CompleteCast(Spell spell, out SpellCastFailure failure)
+    // Ends a cast that took time. Songs start their cooldown even when nothing is left to affect.
+    public bool FinishCast(Spell spell, Health primaryTarget, float scale)
     {
-        if (mana != null && !mana.TrySpend(GetManaCost(spell)))
+        resolvedTargets.Clear();
+        if (ResolveTargets(spell, primaryTarget, out _)) return CompleteCast(spell, scale, out _);
+        if (spell is SongSpell) StartCooldown(spell);
+        return false;
+    }
+
+    // Applies a spell right away without a cooldown, as each note of a song does.
+    public void ApplyNow(Spell spell, Health primaryTarget, float scale)
+    {
+        resolvedTargets.Clear();
+        if (!ResolveTargets(spell, primaryTarget, out _)) return;
+        foreach (Health target in resolvedTargets) spell.Apply(target, scale);
+    }
+
+    public Health FindLowestAlly(Spell spell)
+    {
+        resolvedTargets.Clear();
+        if (!ResolveTargets(spell, null, out _)) return null;
+        Health lowest = null;
+        foreach (Health target in resolvedTargets)
+            if (lowest == null || (float)target.CurrentHP / target.MaxHP
+                < (float)lowest.CurrentHP / lowest.MaxHP) lowest = target;
+        return lowest;
+    }
+
+    private bool CompleteCast(Spell spell, float scale, out SpellCastFailure failure)
+    {
+        if (UsesMana && !mana.TrySpend(GetManaCost(spell)))
         {
             failure = SpellCastFailure.OutOfMana;
             mana.ShowOutOfMana();
             return false;
         }
 
-        foreach (Health target in resolvedTargets)
+        if (scale > 0f)
         {
-            spell.Apply(target);
-            if (spell.DispelsHarmful && Application.isPlaying)
-                StartCoroutine(FlashDispelTarget(target));
+            foreach (Health target in resolvedTargets)
+            {
+                spell.Apply(target, scale);
+                if (spell.DispelsHarmful && Application.isPlaying)
+                    StartCoroutine(FlashDispelTarget(target));
+            }
         }
 
-        float now = Time.time;
-        cooldownEndsAt[spell] = now + spell.Cooldown;
-        globalCooldownEndsAt = now + Mathf.Max(0f, globalCooldownDuration);
+        StartCooldown(spell);
         SpellCast?.Invoke(spell);
         failure = SpellCastFailure.None;
         return true;
     }
 
-    private void UpdateCast()
+    private void StartCooldown(Spell spell)
     {
-        if (activeSpell == null) return;
-        if (ShouldCancelCast())
-        {
-            CancelCast();
-            return;
-        }
-
-        float speed = ownEffects != null ? ownEffects.CastSpeedMultiplier() : 1f;
-        castProgress += Time.deltaTime * speed;
-        if (castProgress < activeSpell.CastTime) return;
-
-        Spell completedSpell = activeSpell;
-        Health primaryTarget = activePrimaryTarget;
-        CancelCast();
-        resolvedTargets.Clear();
-        if (!ResolveTargets(completedSpell, primaryTarget, out _)) return;
-        CompleteCast(completedSpell, out _);
+        float now = Time.time;
+        cooldownEndsAt[spell] = now + spell.Cooldown;
+        globalCooldownEndsAt = now + Mathf.Max(0f, globalCooldownDuration);
     }
 
     public void CancelCast()
     {
-        activeSpell = null;
-        activePrimaryTarget = null;
-        castProgress = 0f;
-    }
-
-    private bool ShouldCancelCast()
-    {
-        return (selfHealth != null && !IsLiving(selfHealth))
-            || (crowdControl != null && !crowdControl.CanCast)
-            || (movement != null && movement.IsMoving)
-            || Vector2.Distance(castStartPosition, transform.position) > 0.01f;
+        if (timedCast != null) timedCast.Cancel();
+        if (songCast != null) songCast.Cancel();
     }
 
     public bool CanCast(Spell spell, Health primaryTarget, out SpellCastFailure failure)
@@ -276,7 +289,7 @@ public class SpellCaster : MonoBehaviour
         }
 
         if (!ResolveTargets(spell, primaryTarget, out failure)) return false;
-        if (mana != null && !mana.CanAfford(GetManaCost(spell)))
+        if (UsesMana && !mana.CanAfford(GetManaCost(spell)))
         {
             failure = SpellCastFailure.OutOfMana;
             return false;
@@ -464,32 +477,5 @@ public class SpellCaster : MonoBehaviour
     private void OnValidate()
     {
         globalCooldownDuration = Mathf.Max(0f, globalCooldownDuration);
-    }
-
-    private void OnGUI()
-    {
-        if (!IsCasting || Camera.main == null) return;
-
-        Vector3 screen = Camera.main.WorldToScreenPoint(transform.position + Vector3.down * castBarOffset);
-        Rect bar = new Rect(screen.x - castBarSize.x / 2f, Screen.height - screen.y,
-            castBarSize.x, castBarSize.y);
-        DrawBox(bar, new Color(0f, 0f, 0f, 0.7f));
-        DrawBox(new Rect(bar.x, bar.y, bar.width * CastProgress, bar.height), castBarColor);
-        GUIStyle centered = new GUIStyle(GUI.skin.label)
-        {
-            alignment = TextAnchor.MiddleCenter,
-            fontStyle = FontStyle.Bold,
-            fontSize = Mathf.RoundToInt(castBarSize.y * 0.8f),
-            clipping = TextClipping.Overflow
-        };
-        GUI.Label(bar, activeSpell.DisplayName, centered);
-    }
-
-    private static void DrawBox(Rect rect, Color color)
-    {
-        Color previous = GUI.color;
-        GUI.color = color;
-        GUI.DrawTexture(rect, Texture2D.whiteTexture);
-        GUI.color = previous;
     }
 }

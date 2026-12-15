@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6b0ef373ff54009beadaf75d847401c, type: 3}
+  m_Name: HymnOfWarding
+  m_EditorClassIdentifier: Assembly-CSharp::Spell
+  displayName: Hymn of Warding
+  icon: {fileID: 21300000, guid: e42e53224d644c839970d30633a36d3f, type: 3}
+  cooldown: 8
+  manaCost: 0
+  castTime: 0
+  range: 30
+  targetType: 0
+  healAmount: 0
+  damageAmount: 0
+  statusEffect: {fileID: 11400000, guid: 18e9fd7d40b14349ae3120be7fe37223, type: 2}
+  reviveHealthPercent: 30
+  dispelsHarmful: 0
+  songScaling: 2
+  songTempo: 120
+  songThreshold: 0.75
+  songPattern:
+  - 0
+  - 2
+  - 3
+  - 0

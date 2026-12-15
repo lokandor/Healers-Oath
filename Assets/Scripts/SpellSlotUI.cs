@@ -18,6 +18,12 @@ public class SpellSlotUI : MonoBehaviour
     public Spell Spell => spell;
     public InputActionReference InputAction => inputAction;
 
+    public void SetSpell(Spell newSpell)
+    {
+        spell = newSpell;
+        RefreshSpell();
+    }
+
     private void Awake()
     {
         if (caster == null) caster = FindAnyObjectByType<SpellCaster>();
