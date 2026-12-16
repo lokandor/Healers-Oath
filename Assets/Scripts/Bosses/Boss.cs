@@ -390,6 +390,7 @@ public class Boss : MonoBehaviour
 
     private void OnGUI()
     {
+        GameFont.UseInGUI();
         if (!IsFighting || Camera.main == null) return;
 
         Vector2 aboveBoss = ScreenPoint(new Vector3(body.center.x, body.max.y + castBarOffset));

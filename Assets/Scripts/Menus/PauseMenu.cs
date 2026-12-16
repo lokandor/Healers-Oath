@@ -29,6 +29,7 @@ public class PauseMenu : MonoBehaviour
 
     private void OnGUI()
     {
+        GameFont.UseInGUI();
         if (!IsPaused) return;
 
         // Draw above the mana bar and boss labels. Unity reads the depth when

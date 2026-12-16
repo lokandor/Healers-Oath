@@ -12,6 +12,7 @@ public class MainMenu : MonoBehaviour
 
     private void OnGUI()
     {
+        GameFont.UseInGUI();
         if (showCredits)
         {
             Matrix4x4 canvas = MenuVisuals.BeginCanvas();

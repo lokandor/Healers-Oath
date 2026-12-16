@@ -13,6 +13,7 @@ public class ResultScreen : MonoBehaviour
 
     private void OnGUI()
     {
+        GameFont.UseInGUI();
         CombatSnapshot stats = ShowsDungeon ? DungeonRun.TotalStats() : CombatStats.LastRun;
         Matrix4x4 previous = MenuVisuals.BeginCanvas();
         MenuVisuals.DrawTitle();
