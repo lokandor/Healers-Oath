@@ -13,11 +13,13 @@ MonoBehaviour:
   m_Name: Gnaw
   m_EditorClassIdentifier: Assembly-CSharp::BossAbility
   displayName: Gnaw
+  announce: 0
   castTime: 0
   cooldown: 2
   firstUseAfter: 0
   damageMode: 0
   damage: 8
+  manaDrain: 0
   statusEffects: []
   target: 0
   meleeRange: 0.9

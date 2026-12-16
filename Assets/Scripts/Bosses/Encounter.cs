@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -9,6 +10,8 @@ public class Encounter : MonoBehaviour
 
     [SerializeField, Tooltip("Shown between bosses. Empty = straight on to the next boss.")]
     private BossClearedPanel clearedPanel;
+    [SerializeField, Min(0f), Tooltip("Seconds to watch the boss die before the results.")]
+    private float victoryDelay = 1.2f;
 
     public Result Outcome { get; private set; }
     // A boss died and more remain; BossClearedPanel offers the next one.
@@ -50,17 +53,23 @@ public class Encounter : MonoBehaviour
             mana.enabled = false;
         GetComponent<CombatStats>().Finish();
 
-        if (result == Result.Victory)
+        if (result == Result.Defeat)
         {
-            DungeonRun.RecordBossDefeated(BossName, CombatStats.LastRun);
-            if (!DungeonRun.OnLastBoss)
-            {
-                BetweenBosses = true;
-                if (clearedPanel != null) clearedPanel.Show(BossName, CombatStats.LastRun);
-                else RunSelection.ContinueToNextBoss();
-                return;
-            }
+            SceneManager.LoadScene("Defeat");
+            return;
         }
-        SceneManager.LoadScene(result == Result.Victory ? "Victory" : "Defeat");
+
+        DungeonRun.RecordBossDefeated(BossName, CombatStats.LastRun);
+        BetweenBosses = !DungeonRun.OnLastBoss;
+        StartCoroutine(ShowVictoryAfterDelay());
+    }
+
+    private IEnumerator ShowVictoryAfterDelay()
+    {
+        yield return new WaitForSeconds(victoryDelay);
+
+        if (!BetweenBosses) SceneManager.LoadScene("Victory");
+        else if (clearedPanel != null) clearedPanel.Show(BossName, CombatStats.LastRun);
+        else RunSelection.ContinueToNextBoss();
     }
 }

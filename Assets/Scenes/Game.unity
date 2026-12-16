@@ -2098,7 +2098,7 @@ MonoBehaviour:
   telegraphMaterial: {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
   globalCooldown: 1
   castBarSize: {x: 120, y: 14}
-  castBarOffset: 0.9
+  castBarOffset: 0.2
   castBarColor: {r: 1, g: 0.6, b: 0.1, a: 1}
 --- !u!114 &1230990238
 MonoBehaviour:
@@ -4088,6 +4088,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Encounter
   clearedPanel: {fileID: 5345252774615835682}
+  victoryDelay: 1.2
 --- !u!114 &1900000004
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -17,9 +17,11 @@ public class Boss : MonoBehaviour
 
     [Header("Cast bar (OnGUI placeholder until the HUD card)")]
     [SerializeField] private Vector2 castBarSize = new Vector2(120f, 14f);
-    [SerializeField, Tooltip("World units from the boss's center to the cast bar below it.")]
-    private float castBarOffset = 0.9f;
+    [SerializeField, Tooltip("World units between the boss sprite and its name above / cast bar below.")]
+    private float castBarOffset = 0.2f;
     [SerializeField] private Color castBarColor = new Color(1f, 0.6f, 0.1f);
+    [SerializeField, Min(0.1f), Tooltip("Seconds an instant ability's name stays under the boss.")]
+    private float calloutDuration = 1.5f;
 
     public bool IsFighting => enabled && health.CurrentHP > 0;
     public string DisplayName => data != null ? data.displayName : name;
@@ -38,7 +40,13 @@ public class Boss : MonoBehaviour
             ? MeleeDistance(hitbox.transform.TransformPoint(hitbox.offset), PartyMember.HitboxRadius(hitbox))
             : float.PositiveInfinity;
 
+    private static readonly int AttackTrigger = Animator.StringToHash("Attack");
+    private static readonly int DeathTrigger = Animator.StringToHash("Death");
+
     private Health health;
+    private Animator animator;
+    // The first sprite's outline, so the name and cast bar don't jump with each animation frame.
+    private Bounds body = new Bounds(Vector3.zero, Vector3.one);
     private int phaseIndex;
     private float fightStartedAt;
     private float nextAbilityAt;
@@ -47,6 +55,8 @@ public class Boss : MonoBehaviour
     private string castName;
     private float castEndsAt;
     private float castDuration;
+    private string calloutText;
+    private float calloutEndsAt;
 
     private BossPhase CurrentPhase => data.phases[phaseIndex];
     private float Speed => CurrentPhase.speedMultiplier * RunSelection.BossSpeedMultiplier;
@@ -56,14 +66,16 @@ public class Boss : MonoBehaviour
     private void Awake()
     {
         health = GetComponent<Health>();
+        health.Died += _ => PlayAnimation(DeathTrigger);
         UseRunBoss();
-        if (meleeFootprint != null || !TryGetComponent(out SpriteRenderer renderer) || renderer.sprite == null) return;
+        if (!TryGetComponent(out SpriteRenderer renderer) || renderer.sprite == null) return;
 
-        Bounds spriteBounds = renderer.sprite.bounds;
+        body = renderer.sprite.bounds;
+        if (meleeFootprint != null) return;
         BoxCollider2D footprint = gameObject.AddComponent<BoxCollider2D>();
         footprint.isTrigger = true;
-        footprint.offset = spriteBounds.center;
-        footprint.size = spriteBounds.size;
+        footprint.offset = body.center;
+        footprint.size = body.size;
         meleeFootprint = footprint;
     }
 
@@ -71,8 +83,25 @@ public class Boss : MonoBehaviour
     private void UseRunBoss()
     {
         if (DungeonRun.CurrentBoss != null) data = DungeonRun.CurrentBoss;
-        if (data != null && data.sprite != null && TryGetComponent(out SpriteRenderer renderer))
+        if (data == null) return;
+        if (data.maxHealth > 0) health.SetMaxHP(data.maxHealth);
+        if (!TryGetComponent(out SpriteRenderer renderer)) return;
+
+        if (data.sprite != null)
+        {
             renderer.sprite = data.sprite;
+            renderer.color = Color.white; // the Boss object's tint is for the placeholder square
+        }
+        if (data.animations != null)
+        {
+            if (!TryGetComponent(out animator)) animator = gameObject.AddComponent<Animator>();
+            animator.runtimeAnimatorController = data.animations;
+        }
+    }
+
+    private void PlayAnimation(int trigger)
+    {
+        if (animator != null) animator.SetTrigger(trigger);
     }
 
     private void Start()
@@ -126,6 +155,7 @@ public class Boss : MonoBehaviour
         castDuration = ability.castTime / Speed;
         castEndsAt = Time.time + castDuration;
         nextAbilityAt = castEndsAt + globalCooldown / Speed;
+        PlayAnimation(AttackTrigger);
         StartCoroutine(RunWaves(ability, castDuration, meleeTarget));
         return true;
     }
@@ -148,6 +178,8 @@ public class Boss : MonoBehaviour
             {
                 targets = ChooseTargets(ability);
             }
+            // Cast abilities already show their name on the cast bar.
+            if (wave == 0 && telegraphTime <= 0f && ability.announce) Announce(ability, targets);
             if (ability.shape == AoeShape.None)
                 StartCoroutine(HitAfter(telegraphTime, ability, targets));
             else
@@ -167,6 +199,21 @@ public class Boss : MonoBehaviour
             if (ability.RequiresMeleeTarget && TargetMeleeDistance(target) > ability.meleeRange) continue;
             ability.Hit(target);
         }
+    }
+
+    private void Announce(BossAbility ability, List<Health> targets)
+    {
+        if (targets.Count == 0) return;
+
+        List<string> names = new List<string>();
+        if (ability.target == BossTarget.EveryMember)
+            names.Add("everyone");
+        else
+            foreach (Health target in targets)
+                names.Add(target.TryGetComponent(out PartyMember member) ? member.DisplayName : target.name);
+
+        calloutText = ability.displayName + " → " + string.Join(", ", names);
+        calloutEndsAt = Time.time + calloutDuration;
     }
 
     // Targets
@@ -345,8 +392,8 @@ public class Boss : MonoBehaviour
     {
         if (!IsFighting || Camera.main == null) return;
 
-        Vector2 aboveBoss = ScreenPoint(Vector3.up * castBarOffset);
-        Vector2 belowBoss = ScreenPoint(Vector3.down * castBarOffset);
+        Vector2 aboveBoss = ScreenPoint(new Vector3(body.center.x, body.max.y + castBarOffset));
+        Vector2 belowBoss = ScreenPoint(new Vector3(body.center.x, body.min.y - castBarOffset));
         Rect title = new Rect(aboveBoss.x - castBarSize.x / 2f, aboveBoss.y - castBarSize.y, castBarSize.x, castBarSize.y);
         Rect bar = new Rect(belowBoss.x - castBarSize.x / 2f, belowBoss.y, castBarSize.x, castBarSize.y);
         GUIStyle centered = new GUIStyle(GUI.skin.label)
@@ -359,7 +406,11 @@ public class Boss : MonoBehaviour
         };
 
         GUI.Label(title, data.displayName + " - " + CurrentPhase.name, centered);
-        if (!IsCasting) return;
+        if (!IsCasting)
+        {
+            DrawCallout(bar, centered);
+            return;
+        }
 
         float progress = 1f - (castEndsAt - Time.time) / castDuration;
         DrawBox(bar, new Color(0f, 0f, 0f, 0.7f));
@@ -367,10 +418,25 @@ public class Boss : MonoBehaviour
         GUI.Label(bar, castName, centered);
     }
 
-    // Screen y counts up from the bottom, GUI y counts down from the top.
-    private Vector2 ScreenPoint(Vector3 offsetFromBoss)
+    // Fades out over its last 0.4 seconds, with a dark shadow so it reads on any ground.
+    private void DrawCallout(Rect rect, GUIStyle style)
     {
-        Vector3 screen = Camera.main.WorldToScreenPoint(transform.position + offsetFromBoss);
+        float timeLeft = calloutEndsAt - Time.time;
+        if (timeLeft <= 0f || string.IsNullOrEmpty(calloutText)) return;
+
+        float alpha = Mathf.Clamp01(timeLeft / 0.4f);
+        Color previous = GUI.color;
+        GUI.color = new Color(0f, 0f, 0f, alpha * 0.8f);
+        GUI.Label(new Rect(rect.x + 1f, rect.y + 1f, rect.width, rect.height), calloutText, style);
+        GUI.color = new Color(castBarColor.r, castBarColor.g, castBarColor.b, alpha);
+        GUI.Label(rect, calloutText, style);
+        GUI.color = previous;
+    }
+
+    // Screen y counts up from the bottom, GUI y counts down from the top.
+    private Vector2 ScreenPoint(Vector3 localPoint)
+    {
+        Vector3 screen = Camera.main.WorldToScreenPoint(transform.TransformPoint(localPoint));
         return new Vector2(screen.x, Screen.height - screen.y);
     }
 

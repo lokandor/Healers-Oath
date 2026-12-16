@@ -32,6 +32,16 @@ public class Health : MonoBehaviour
         UpdateHealthBar();
     }
 
+    // Changes the maximum and fills up to it. Bosses use it to take their HP from BossData.
+    public void SetMaxHP(int value)
+    {
+        maxHP = Mathf.Max(1, value);
+        CurrentHP = MaxHP;
+        // Before Awake the bar's full size isn't known yet; Awake draws it then.
+        if (fullBarScale != Vector3.zero) UpdateHealthBar();
+        Changed?.Invoke();
+    }
+
     public void Heal(int amount)
     {
         if (amount <= 0) return;

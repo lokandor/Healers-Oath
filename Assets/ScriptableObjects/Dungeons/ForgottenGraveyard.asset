@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DungeonData
   displayName: The Forgotten Graveyard
   bosses:
-  - {fileID: 11400000, guid: 6e58ae2d472941fd9c8fa0502d924bd6, type: 2}
+  - {fileID: 11400000, guid: 545c2ce3a3cabb54b9c251c4ca09b82c, type: 2}
   - {fileID: 11400000, guid: 6e58ae2d472941fd9c8fa0502d924bd6, type: 2}
   - {fileID: 11400000, guid: 6e58ae2d472941fd9c8fa0502d924bd6, type: 2}
   backgroundColor: {r: 0.12156863, g: 0.16470589, b: 0.14117648, a: 1}

@@ -9,6 +9,8 @@ public enum AoePlacement { AtBoss, OnTargets, RandomInArena }
 public class BossAbility : ScriptableObject
 {
     public string displayName = "Attack";
+    [Tooltip("Instant abilities: briefly show the name and target under the boss. Turn off for the auto attack.")]
+    public bool announce = true;
     [Min(0f), Tooltip("0 = instant. Telegraphs stay on the ground for the whole cast.")]
     public float castTime;
     [Min(0f)] public float cooldown = 5f;
