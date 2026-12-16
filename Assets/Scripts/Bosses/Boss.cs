@@ -22,6 +22,7 @@ public class Boss : MonoBehaviour
     [SerializeField] private Color castBarColor = new Color(1f, 0.6f, 0.1f);
 
     public bool IsFighting => enabled && health.CurrentHP > 0;
+    public string DisplayName => data != null ? data.displayName : name;
     internal Collider2D MeleeFootprint => meleeFootprint != null && meleeFootprint.isActiveAndEnabled ? meleeFootprint : null;
     internal Bounds MeleeBounds => MeleeFootprint != null ? MeleeFootprint.bounds : new Bounds(transform.position, Vector3.zero);
 
@@ -55,6 +56,7 @@ public class Boss : MonoBehaviour
     private void Awake()
     {
         health = GetComponent<Health>();
+        UseRunBoss();
         if (meleeFootprint != null || !TryGetComponent(out SpriteRenderer renderer) || renderer.sprite == null) return;
 
         Bounds spriteBounds = renderer.sprite.bounds;
@@ -63,6 +65,14 @@ public class Boss : MonoBehaviour
         footprint.offset = spriteBounds.center;
         footprint.size = spriteBounds.size;
         meleeFootprint = footprint;
+    }
+
+    // In a dungeon run the boss comes from the run; the Inspector's data is the fallback.
+    private void UseRunBoss()
+    {
+        if (DungeonRun.CurrentBoss != null) data = DungeonRun.CurrentBoss;
+        if (data != null && data.sprite != null && TryGetComponent(out SpriteRenderer renderer))
+            renderer.sprite = data.sprite;
     }
 
     private void Start()

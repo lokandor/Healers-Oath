@@ -28,6 +28,8 @@ public class BossPhase
 public class BossData : ScriptableObject
 {
     public string displayName = "Boss";
+    [Tooltip("Optional. Empty = keep the sprite already on the Boss object.")]
+    public Sprite sprite;
     [Tooltip("The fight starts in the first phase and moves down the list, never back.")]
     public List<BossPhase> phases = new List<BossPhase>();
 }

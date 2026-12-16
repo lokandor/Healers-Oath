@@ -58,6 +58,19 @@ public static class MenuVisuals
         GUI.Label(rect, value, style);
     }
 
+    // A small label with a big value under it, as on the result screens.
+    public static void Stat(float x, float y, string label, string value)
+    {
+        Text(new Rect(x, y, 170f, 20f), label, 12, Muted, FontStyle.Bold);
+        Text(new Rect(x, y + 20f, 170f, 34f), value, 23, Cream, FontStyle.Bold);
+    }
+
+    public static string FormatTime(float seconds)
+    {
+        int elapsed = Mathf.FloorToInt(seconds);
+        return string.Format("{0:00}:{1:00}", elapsed / 60, elapsed % 60);
+    }
+
     public static void Section(Rect rect, string title)
     {
         Text(rect, title, 13, Gold, FontStyle.Bold, TextAnchor.MiddleLeft);

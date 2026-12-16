@@ -2,10 +2,8 @@ using UnityEngine;
 
 public class MainMenu : MonoBehaviour
 {
-    [SerializeField, Tooltip("Scene name for Dungeon 2. Add it to Build Settings to unlock.")]
-    private string dungeonTwoScene;
-    [SerializeField, Tooltip("Scene name for Dungeon 3. Add it to Build Settings to unlock.")]
-    private string dungeonThreeScene;
+    [SerializeField, Tooltip("Dungeons 1, 2 and 3 in order. A dungeon without bosses shows as locked.")]
+    private DungeonData[] dungeons = new DungeonData[3];
 
     private HealerChoice healer = HealerChoice.Priest;
     private int dungeon = 1;
@@ -23,8 +21,8 @@ public class MainMenu : MonoBehaviour
             return;
         }
 
-        bool dungeonTwoReady = HasDungeonScene(dungeonTwoScene);
-        bool dungeonThreeReady = HasDungeonScene(dungeonThreeScene);
+        bool dungeonTwoReady = IsPlayable(2);
+        bool dungeonThreeReady = IsPlayable(3);
         if ((dungeon == 2 && !dungeonTwoReady) || (dungeon == 3 && !dungeonThreeReady))
             dungeon = 1;
 
@@ -40,6 +38,10 @@ public class MainMenu : MonoBehaviour
             healer = HealerChoice.Bard;
 
         MenuVisuals.Section(new Rect(130f, 303f, 540f, 22f), "DUNGEON");
+        DungeonData selected = Dungeon(dungeon);
+        if (selected != null)
+            MenuVisuals.Text(new Rect(300f, 303f, 370f, 22f), selected.displayName.ToUpperInvariant(),
+                13, MenuVisuals.Cream, FontStyle.Bold, TextAnchor.MiddleRight);
         if (MenuVisuals.Button(new Rect(130f, 333f, 165f, 76f), "1",
                 MenuVisuals.Heal, selected: dungeon == 1))
             dungeon = 1;
@@ -70,20 +72,19 @@ public class MainMenu : MonoBehaviour
         MenuVisuals.EndCanvas(previous);
 
         if (credits) showCredits = true;
-        else if (start) RunSelection.StartDungeon(SelectedScene(), dungeon, healer, difficulty);
+        else if (start) RunSelection.StartDungeon(Dungeon(dungeon), dungeon, healer, difficulty);
         else if (exit) ExitGame();
     }
 
-    private static bool HasDungeonScene(string sceneName)
+    private DungeonData Dungeon(int number)
     {
-        return !string.IsNullOrWhiteSpace(sceneName) && Application.CanStreamedLevelBeLoaded(sceneName);
+        return dungeons != null && number >= 1 && number <= dungeons.Length ? dungeons[number - 1] : null;
     }
 
-    private string SelectedScene()
+    private bool IsPlayable(int number)
     {
-        if (dungeon == 2) return dungeonTwoScene;
-        if (dungeon == 3) return dungeonThreeScene;
-        return "Game";
+        DungeonData data = Dungeon(number);
+        return data != null && data.IsPlayable;
     }
 
     private static void ExitGame()
