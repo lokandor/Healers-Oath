@@ -1,0 +1,956 @@
+fileFormatVersion: 2
+guid: 20a97f01052a60c45aa33017604b2d44
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4475588928835909012
+    second: MorbusSkullWave_0
+  - first:
+      213: 8031245170595064567
+    second: MorbusSkullWave_1
+  - first:
+      213: 2243938065280060571
+    second: MorbusSkullWave_2
+  - first:
+      213: 2544067879774388238
+    second: MorbusSkullWave_3
+  - first:
+      213: -2146831786400175838
+    second: MorbusSkullWave_4
+  - first:
+      213: -5035316743796746336
+    second: MorbusSkullWave_5
+  - first:
+      213: -4441801594057517092
+    second: MorbusSkullWave_6
+  - first:
+      213: -2613744838965769397
+    second: MorbusSkullWave_7
+  - first:
+      213: -369497141423648363
+    second: MorbusSkullWave_8
+  - first:
+      213: 8685242854156427595
+    second: MorbusSkullWave_9
+  - first:
+      213: 5656644353490064260
+    second: MorbusSkullWave_10
+  - first:
+      213: 8018279001319405806
+    second: MorbusSkullWave_11
+  - first:
+      213: 2779771828989290895
+    second: MorbusSkullWave_12
+  - first:
+      213: -5170150647479188464
+    second: MorbusSkullWave_13
+  - first:
+      213: -6290999329231332361
+    second: MorbusSkullWave_14
+  - first:
+      213: 6450291866495873862
+    second: MorbusSkullWave_15
+  - first:
+      213: -9162762283556280793
+    second: MorbusSkullWave_16
+  - first:
+      213: -2377726392359371979
+    second: MorbusSkullWave_17
+  - first:
+      213: 6022009112826668896
+    second: MorbusSkullWave_18
+  - first:
+      213: 1968725954916613574
+    second: MorbusSkullWave_19
+  - first:
+      213: -408924662588106606
+    second: MorbusSkullWave_20
+  - first:
+      213: -5924011500496751448
+    second: MorbusSkullWave_21
+  - first:
+      213: -6543327438235815354
+    second: MorbusSkullWave_22
+  - first:
+      213: 7046830212255153650
+    second: MorbusSkullWave_23
+  - first:
+      213: -7198779269387015522
+    second: MorbusSkullWave_24
+  - first:
+      213: 1922844456027351576
+    second: MorbusSkullWave_25
+  - first:
+      213: -6931776253749800629
+    second: MorbusSkullWave_26
+  - first:
+      213: -194333107647726061
+    second: MorbusSkullWave_27
+  - first:
+      213: 8358204609971392761
+    second: MorbusSkullWave_28
+  - first:
+      213: 1201988554397984161
+    second: MorbusSkullWave_29
+  - first:
+      213: -1893992904028257494
+    second: MorbusSkullWave_30
+  - first:
+      213: 1485063973305247546
+    second: MorbusSkullWave_31
+  - first:
+      213: -4535071417592506815
+    second: MorbusSkullWave_32
+  - first:
+      213: 6426683277786267098
+    second: MorbusSkullWave_33
+  - first:
+      213: 5957239730103340251
+    second: MorbusSkullWave_34
+  - first:
+      213: 7729249043031321880
+    second: MorbusSkullWave_35
+  - first:
+      213: 4996102328069120944
+    second: MorbusSkullWave_36
+  - first:
+      213: 4480044399790395347
+    second: MorbusSkullWave_37
+  - first:
+      213: -6285112854221497198
+    second: MorbusSkullWave_38
+  - first:
+      213: -1961517236733434263
+    second: MorbusSkullWave_39
+  - first:
+      213: 4144719765748831318
+    second: MorbusSkullWave_40
+  - first:
+      213: -831389790879912034
+    second: MorbusSkullWave_41
+  - first:
+      213: -25383630502794915
+    second: MorbusSkullWave_42
+  - first:
+      213: 7450674615465417213
+    second: MorbusSkullWave_43
+  - first:
+      213: 7201653451474709661
+    second: MorbusSkullWave_44
+  - first:
+      213: 1013865672167558829
+    second: MorbusSkullWave_45
+  - first:
+      213: 8988058914848381466
+    second: MorbusSkullWave_46
+  - first:
+      213: -2229400023809362859
+    second: MorbusSkullWave_47
+  - first:
+      213: -7205713933378724246
+    second: MorbusSkullWave_48
+  - first:
+      213: 1961550112122698202
+    second: MorbusSkullWave_49
+  - first:
+      213: 4515324988217956081
+    second: MorbusSkullWave_50
+  - first:
+      213: -6030638101207321263
+    second: MorbusSkullWave_51
+  - first:
+      213: 48953610831143748
+    second: MorbusSkullWave_52
+  - first:
+      213: 8958467361193005040
+    second: MorbusSkullWave_53
+  - first:
+      213: 272261424747519301
+    second: MorbusSkullWave_54
+  - first:
+      213: -7955781964520112866
+    second: MorbusSkullWave_55
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: MorbusSkullWave_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 516
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c6a8018f49383e1c0800000000000000
+      internalID: -4475588928835909012
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_1
+      rect:
+        serializedVersion: 2
+        x: 237
+        y: 516
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7fae3696ee6b47f60800000000000000
+      internalID: 8031245170595064567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_2
+      rect:
+        serializedVersion: 2
+        x: 474
+        y: 516
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9ccefe08c1142f10800000000000000
+      internalID: 2243938065280060571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_3
+      rect:
+        serializedVersion: 2
+        x: 711
+        y: 516
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e000f62f1485e4320800000000000000
+      internalID: 2544067879774388238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_4
+      rect:
+        serializedVersion: 2
+        x: 948
+        y: 516
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 229a91b5ddbe432e0800000000000000
+      internalID: -2146831786400175838
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_5
+      rect:
+        serializedVersion: 2
+        x: 1185
+        y: 516
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a71b6a8916fe1ab0800000000000000
+      internalID: -5035316743796746336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_6
+      rect:
+        serializedVersion: 2
+        x: 1422
+        y: 516
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cd7107fdbfc8b52c0800000000000000
+      internalID: -4441801594057517092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_7
+      rect:
+        serializedVersion: 2
+        x: 1659
+        y: 516
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4b4febcaec1abbd0800000000000000
+      internalID: -2613744838965769397
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 344
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 591dbebbe484fdaf0800000000000000
+      internalID: -369497141423648363
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_9
+      rect:
+        serializedVersion: 2
+        x: 237
+        y: 344
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b416ef50c5e288870800000000000000
+      internalID: 8685242854156427595
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_10
+      rect:
+        serializedVersion: 2
+        x: 474
+        y: 344
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4839e7eb110708e40800000000000000
+      internalID: 5656644353490064260
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_11
+      rect:
+        serializedVersion: 2
+        x: 711
+        y: 344
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee8fd9fd446a64f60800000000000000
+      internalID: 8018279001319405806
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_12
+      rect:
+        serializedVersion: 2
+        x: 948
+        y: 344
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f896b8720cbb39620800000000000000
+      internalID: 2779771828989290895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_13
+      rect:
+        serializedVersion: 2
+        x: 1185
+        y: 344
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0144fb5f06fef38b0800000000000000
+      internalID: -5170150647479188464
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_14
+      rect:
+        serializedVersion: 2
+        x: 1422
+        y: 344
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7fb12f2f071e1b8a0800000000000000
+      internalID: -6290999329231332361
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_15
+      rect:
+        serializedVersion: 2
+        x: 1659
+        y: 344
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 643f318074a048950800000000000000
+      internalID: 6450291866495873862
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_16
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 172
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 726e74fdf3457d080800000000000000
+      internalID: -9162762283556280793
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_17
+      rect:
+        serializedVersion: 2
+        x: 237
+        y: 172
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53b3952a17e900fd0800000000000000
+      internalID: -2377726392359371979
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_18
+      rect:
+        serializedVersion: 2
+        x: 474
+        y: 172
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 067e234d169729350800000000000000
+      internalID: 6022009112826668896
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_19
+      rect:
+        serializedVersion: 2
+        x: 711
+        y: 172
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6cd75e243d1525b10800000000000000
+      internalID: 1968725954916613574
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_20
+      rect:
+        serializedVersion: 2
+        x: 948
+        y: 172
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2981a8a9f25335af0800000000000000
+      internalID: -408924662588106606
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_21
+      rect:
+        serializedVersion: 2
+        x: 1185
+        y: 172
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a4ff835deea9cda0800000000000000
+      internalID: -5924011500496751448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_22
+      rect:
+        serializedVersion: 2
+        x: 1422
+        y: 172
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64233eaec5e6135a0800000000000000
+      internalID: -6543327438235815354
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_23
+      rect:
+        serializedVersion: 2
+        x: 1659
+        y: 172
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2fd75f90ebe5bc160800000000000000
+      internalID: 7046830212255153650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_24
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e9aadbf256cc81c90800000000000000
+      internalID: -7198779269387015522
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_25
+      rect:
+        serializedVersion: 2
+        x: 237
+        y: 0
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81ae6d758d05faa10800000000000000
+      internalID: 1922844456027351576
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_26
+      rect:
+        serializedVersion: 2
+        x: 474
+        y: 0
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b4151cc29326dcf90800000000000000
+      internalID: -6931776253749800629
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_27
+      rect:
+        serializedVersion: 2
+        x: 711
+        y: 0
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31e3f8671179d4df0800000000000000
+      internalID: -194333107647726061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MorbusSkullWave_28
+      rect:
+        serializedVersion: 2
+        x: 948
+        y: 0
+        width: 237
+        height: 172
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f090612fce4ef370800000000000000
+      internalID: 8358204609971392761
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 46218479d37cca04bbeee6c0f51fedb5
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":8.0,"y":4.0},"gridSpriteSize":{"x":237.0,"y":172.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      MorbusSkullWave_0: -4475588928835909012
+      MorbusSkullWave_1: 8031245170595064567
+      MorbusSkullWave_10: 5656644353490064260
+      MorbusSkullWave_11: 8018279001319405806
+      MorbusSkullWave_12: 2779771828989290895
+      MorbusSkullWave_13: -5170150647479188464
+      MorbusSkullWave_14: -6290999329231332361
+      MorbusSkullWave_15: 6450291866495873862
+      MorbusSkullWave_16: -9162762283556280793
+      MorbusSkullWave_17: -2377726392359371979
+      MorbusSkullWave_18: 6022009112826668896
+      MorbusSkullWave_19: 1968725954916613574
+      MorbusSkullWave_2: 2243938065280060571
+      MorbusSkullWave_20: -408924662588106606
+      MorbusSkullWave_21: -5924011500496751448
+      MorbusSkullWave_22: -6543327438235815354
+      MorbusSkullWave_23: 7046830212255153650
+      MorbusSkullWave_24: -7198779269387015522
+      MorbusSkullWave_25: 1922844456027351576
+      MorbusSkullWave_26: -6931776253749800629
+      MorbusSkullWave_27: -194333107647726061
+      MorbusSkullWave_28: 8358204609971392761
+      MorbusSkullWave_3: 2544067879774388238
+      MorbusSkullWave_4: -2146831786400175838
+      MorbusSkullWave_5: -5035316743796746336
+      MorbusSkullWave_6: -4441801594057517092
+      MorbusSkullWave_7: -2613744838965769397
+      MorbusSkullWave_8: -369497141423648363
+      MorbusSkullWave_9: 8685242854156427595
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -23,9 +23,13 @@ public class BossAbility : ScriptableObject
     [Min(0), Tooltip("Mana removed from the healer on hit.")]
     public int manaDrain;
     public List<StatusEffect> statusEffects = new List<StatusEffect>();
+    [Min(0), Tooltip("The boss heals this % of the damage the ability deals. 100 = all of it.")]
+    public int healsBossPercent;
 
     [Header("Targets")]
     public BossTarget target;
+    [Range(0f, 100f), Tooltip("Only targets members below this HP %. The ability waits until someone qualifies. 0 = no limit.")]
+    public float targetsBelowHealthPercent;
     [Min(0f), Tooltip("For tank-targeted abilities, maximum gap between the boss and target hitboxes. Zero leaves targeting unrestricted.")]
     public float meleeRange;
     internal bool RequiresMeleeTarget => target == BossTarget.Tank && meleeRange > 0f;
@@ -52,12 +56,18 @@ public class BossAbility : ScriptableObject
     public int waves = 1;
     [Min(0f)] public float waveInterval = 1f;
 
-    public void Hit(Health target)
+    // The boss's own Health, if given, gets the lifesteal heal.
+    public void Hit(Health target, Health boss = null)
     {
+        int hpBefore = target.CurrentHP;
         if (damageMode == DamagePattern.DamageMode.PercentOfMaxHealth)
             target.DamagePercent(damage);
         else
             target.Damage(damage);
+
+        int dealt = hpBefore - target.CurrentHP;
+        if (boss != null && healsBossPercent > 0 && dealt > 0)
+            boss.Heal(Mathf.Max(1, Mathf.RoundToInt(dealt * healsBossPercent / 100f)));
 
         if (target.CurrentHP <= 0) return;
 

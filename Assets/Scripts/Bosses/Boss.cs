@@ -42,6 +42,7 @@ public class Boss : MonoBehaviour
 
     private static readonly int AttackTrigger = Animator.StringToHash("Attack");
     private static readonly int DeathTrigger = Animator.StringToHash("Death");
+    private static readonly int CastTrigger = Animator.StringToHash("Cast");
 
     private Health health;
     private Animator animator;
@@ -149,15 +150,42 @@ public class Boss : MonoBehaviour
             meleeTarget = ChooseMeleeTarget(ability.meleeRange);
             if (meleeTarget == null) return false;
         }
+        else if (ability.targetsBelowHealthPercent > 0f && ChooseTargets(ability).Count == 0)
+        {
+            return false; // nobody is low enough yet
+        }
 
         readyAt[ability] = Time.time + ability.cooldown / Speed;
         castName = ability.displayName;
         castDuration = ability.castTime / Speed;
         castEndsAt = Time.time + castDuration;
         nextAbilityAt = castEndsAt + globalCooldown / Speed;
-        PlayAnimation(AttackTrigger);
+        if (castDuration > 0f && HasAnimatorParameter(CastTrigger))
+        {
+            // Bosses with a cast animation hold it while casting and attack when the cast lands.
+            PlayAnimation(CastTrigger);
+            StartCoroutine(AttackAfterCast(castDuration));
+        }
+        else
+        {
+            PlayAnimation(AttackTrigger);
+        }
         StartCoroutine(RunWaves(ability, castDuration, meleeTarget));
         return true;
+    }
+
+    private IEnumerator AttackAfterCast(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        if (IsFighting) PlayAnimation(AttackTrigger);
+    }
+
+    private bool HasAnimatorParameter(int nameHash)
+    {
+        if (animator == null || animator.runtimeAnimatorController == null) return false;
+        foreach (AnimatorControllerParameter parameter in animator.parameters)
+            if (parameter.nameHash == nameHash) return true;
+        return false;
     }
 
     private IEnumerator RunWaves(BossAbility ability, float telegraphTime, Health firstMeleeTarget)
@@ -197,7 +225,7 @@ public class Boss : MonoBehaviour
         {
             if (target == null || target.CurrentHP <= 0) continue;
             if (ability.RequiresMeleeTarget && TargetMeleeDistance(target) > ability.meleeRange) continue;
-            ability.Hit(target);
+            ability.Hit(target, health);
         }
     }
 
@@ -256,11 +284,12 @@ public class Boss : MonoBehaviour
         {
             SpellCaster caster = FindAnyObjectByType<SpellCaster>();
             Health healer = caster != null ? caster.GetComponentInChildren<Health>() : null;
-            return healer != null && healer.CurrentHP > 0
+            return healer != null && healer.CurrentHP > 0 && IsLowEnough(ability, healer)
                 ? new List<Health> { healer } : new List<Health>();
         }
 
         List<Health> alive = PartyMember.AliveMembers();
+        alive.RemoveAll(member => !IsLowEnough(ability, member));
         if (alive.Count == 0) return alive;
 
         switch (ability.target)
@@ -277,6 +306,12 @@ public class Boss : MonoBehaviour
             default:
                 return alive;
         }
+    }
+
+    private static bool IsLowEnough(BossAbility ability, Health member)
+    {
+        return ability.targetsBelowHealthPercent <= 0f
+            || HealthFraction(member) * 100f < ability.targetsBelowHealthPercent;
     }
 
     private Health Closest(List<Health> alive)

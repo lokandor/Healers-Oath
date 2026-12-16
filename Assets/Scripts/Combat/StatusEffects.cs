@@ -42,6 +42,16 @@ public class StatusEffects : MonoBehaviour
             added.remainingAbsorb = Mathf.Max(0, effect.absorbAmount);
             active.Add(added);
         }
+
+        PartyMember member = GetComponent<PartyMember>();
+        SpriteEffect.Play(effect.visualEffect, member != null ? member.BodyCenter : transform.position);
+
+        if (effect.lethalStacks > 0 && GetStacks(effect) >= effect.lethalStacks)
+        {
+            Remove(effect);
+            Health health = GetComponent<Health>();
+            if (health != null) health.Kill();
+        }
     }
 
     public int AbsorbDamage(int damage)
@@ -149,6 +159,15 @@ public class StatusEffects : MonoBehaviour
         return Mathf.Clamp(percent / 100f, 0.1f, 5f);
     }
 
+    public float HealingReceivedMultiplier()
+    {
+        int percent = 100;
+        foreach (ActiveEffect current in active)
+            if (current.effect != null && current.timeLeft > 0f)
+                percent += current.effect.healingReceivedPercentPerStack * current.stacks;
+        return Mathf.Clamp(percent / 100f, 0f, 3f);
+    }
+
     private void Update()
     {
         if (PauseMenu.IsPaused) return;
@@ -174,8 +193,34 @@ public class StatusEffects : MonoBehaviour
             if (current.timeLeft <= 0f)
             {
                 active.RemoveAt(i);
+                if (current.effect.jumpsWhenExpired) JumpToNearestAlly(current.effect);
             }
         }
+    }
+
+    // Prefers allies that don't have the effect yet; with none left it stops spreading.
+    private void JumpToNearestAlly(StatusEffect effect)
+    {
+        if (GetComponent<PartyMember>() == null) return;
+
+        Health nearest = null;
+        float nearestDistance = effect.jumpRange > 0f ? effect.jumpRange : float.PositiveInfinity;
+        foreach (Health ally in PartyMember.AliveMembers())
+        {
+            if (ally.gameObject == gameObject) continue;
+            StatusEffects allyEffects = ally.GetComponent<StatusEffects>();
+            if (allyEffects != null && allyEffects.Has(effect)) continue;
+
+            float distance = Vector2.Distance(GetComponent<PartyMember>().BodyCenter, ally.GetComponent<PartyMember>().BodyCenter);
+            if (distance > nearestDistance) continue;
+            nearest = ally;
+            nearestDistance = distance;
+        }
+        if (nearest == null) return;
+
+        StatusEffects receiver = nearest.GetComponent<StatusEffects>();
+        if (receiver == null) receiver = nearest.gameObject.AddComponent<StatusEffects>();
+        receiver.Apply(effect);
     }
 
     private void ApplyTick(ActiveEffect current)

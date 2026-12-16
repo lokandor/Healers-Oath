@@ -49,6 +49,11 @@ public class Health : MonoBehaviour
         PartyMember member = GetComponent<PartyMember>();
         if (member != null && !member.Alive) return;
 
+        StatusEffects effects = GetComponent<StatusEffects>();
+        if (effects != null && effects.isActiveAndEnabled)
+            amount = Mathf.RoundToInt(amount * effects.HealingReceivedMultiplier());
+        if (amount <= 0) return;
+
         int restored = Mathf.Min(amount, MaxHP - CurrentHP);
         CurrentHP += restored;
         UpdateHealthBar();
@@ -79,6 +84,17 @@ public class Health : MonoBehaviour
             amount = effects.AbsorbDamage(amount);
         if (amount <= 0) return;
 
+        LoseHP(amount);
+    }
+
+    // Instant death that shields can't absorb, e.g. a lethal debuff stack.
+    public void Kill()
+    {
+        if (CurrentHP > 0) LoseHP(CurrentHP);
+    }
+
+    private void LoseHP(int amount)
+    {
         CurrentHP -= Mathf.Min(amount, CurrentHP);
 
         if (CurrentHP == 0)
