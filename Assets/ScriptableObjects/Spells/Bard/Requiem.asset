@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Requiem
   m_EditorClassIdentifier: Assembly-CSharp::Spell
   displayName: Requiem
+  description: Play an accurate phrase to revive a dead companion with 30% HP.
   icon: {fileID: 21300000, guid: 4e9db78ba9bb4788a23c8e81b5b712b4, type: 3}
   cooldown: 60
   manaCost: 0

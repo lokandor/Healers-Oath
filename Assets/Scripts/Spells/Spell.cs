@@ -14,6 +14,7 @@ public enum SpellTargetType
 public class Spell : ScriptableObject
 {
     [SerializeField] private string displayName;
+    [SerializeField, TextArea(2, 4)] private string description;
     [SerializeField] private Sprite icon;
     [SerializeField, Min(0f)] private float cooldown;
     [SerializeField, Min(0)] private int manaCost;
@@ -27,6 +28,7 @@ public class Spell : ScriptableObject
     [SerializeField] private bool dispelsHarmful;
 
     public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? name : displayName;
+    public string Description => description;
     public Sprite Icon => icon;
     public float Cooldown => Mathf.Max(0f, cooldown);
     public int ManaCost => Mathf.Max(0, manaCost);

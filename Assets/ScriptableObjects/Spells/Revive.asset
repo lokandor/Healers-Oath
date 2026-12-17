@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Revive
   m_EditorClassIdentifier: Assembly-CSharp::Spell
   displayName: Revive
+  description: Return a dead companion to the fight with 30% HP.
   icon: {fileID: 21300000, guid: 4f50bc8441d645f79f4f3d4a8379f184, type: 3}
   cooldown: 60
   manaCost: 40

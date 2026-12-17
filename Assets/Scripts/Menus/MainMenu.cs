@@ -1,80 +1,151 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
+// The scene owns the Canvas layout; this component only handles selection and navigation.
 public class MainMenu : MonoBehaviour
 {
     [SerializeField, Tooltip("Dungeons 1, 2 and 3 in order. A dungeon without bosses shows as locked.")]
     private DungeonData[] dungeons = new DungeonData[3];
+    [SerializeField] private GameObject homePage;
+    [SerializeField] private GameObject spellbookPage;
+    [SerializeField] private GameObject creditsPage;
+    [SerializeField] private GameObject priestSpellList;
+    [SerializeField] private GameObject bardSpellList;
+    [SerializeField] private Button[] healerButtons;
+    [SerializeField] private Button[] dungeonButtons;
+    [SerializeField] private Button[] difficultyButtons;
+    [SerializeField] private Button[] spellbookTabs;
+    [SerializeField] private Button enterButton;
+    [SerializeField] private Button spellbookButton;
+    [SerializeField] private Button creditsButton;
+    [SerializeField] private Button exitButton;
+    [SerializeField] private Button spellbookBackButton;
+    [SerializeField] private Button creditsBackButton;
+    [SerializeField] private Text dungeonName;
+    [SerializeField] private Text difficultyDescription;
 
     private HealerChoice healer = HealerChoice.Priest;
     private int dungeon = 1;
     private int difficulty = 1;
-    private bool showCredits;
 
-    private void OnGUI()
+    private void Awake()
     {
-        GameFont.UseInGUI();
-        if (showCredits)
+        for (int i = 0; i < healerButtons.Length; i++)
         {
-            Matrix4x4 canvas = MenuVisuals.BeginCanvas();
-            bool back = CreditsPage.Draw();
-            MenuVisuals.EndCanvas(canvas);
-            if (back) showCredits = false;
-            return;
+            int choice = i;
+            healerButtons[i].onClick.AddListener(() => SelectHealer(choice));
+        }
+        for (int i = 0; i < dungeonButtons.Length; i++)
+        {
+            int number = i + 1;
+            dungeonButtons[i].onClick.AddListener(() => SelectDungeon(number));
+        }
+        for (int i = 0; i < difficultyButtons.Length; i++)
+        {
+            int level = i + 1;
+            difficultyButtons[i].onClick.AddListener(() => SelectDifficulty(level));
         }
 
-        bool dungeonTwoReady = IsPlayable(2);
-        bool dungeonThreeReady = IsPlayable(3);
-        if ((dungeon == 2 && !dungeonTwoReady) || (dungeon == 3 && !dungeonThreeReady))
-            dungeon = 1;
+        spellbookTabs[0].onClick.AddListener(() => ShowSpells(HealerChoice.Priest));
+        spellbookTabs[1].onClick.AddListener(() => ShowSpells(HealerChoice.Bard));
+        enterButton.onClick.AddListener(EnterDungeon);
+        spellbookButton.onClick.AddListener(OpenSpellbook);
+        creditsButton.onClick.AddListener(OpenCredits);
+        exitButton.onClick.AddListener(ExitGame);
+        spellbookBackButton.onClick.AddListener(ShowHome);
+        creditsBackButton.onClick.AddListener(ShowHome);
 
-        Matrix4x4 previous = MenuVisuals.BeginCanvas();
-        MenuVisuals.DrawTitle();
+        RefreshHome();
+        ShowHome();
+    }
 
-        MenuVisuals.Section(new Rect(130f, 190f, 540f, 22f), "HEALER");
-        if (MenuVisuals.Button(new Rect(130f, 219f, 250f, 64f), "PRIEST",
-                MenuVisuals.Heal, selected: healer == HealerChoice.Priest))
-            healer = HealerChoice.Priest;
-        if (MenuVisuals.Button(new Rect(420f, 219f, 250f, 64f), "BARD",
-                MenuVisuals.Gold, selected: healer == HealerChoice.Bard))
-            healer = HealerChoice.Bard;
+    private void Update()
+    {
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame
+            && (spellbookPage.activeSelf || creditsPage.activeSelf))
+            ShowHome();
+    }
 
-        MenuVisuals.Section(new Rect(130f, 303f, 540f, 22f), "DUNGEON");
+    private void SelectHealer(int choice)
+    {
+        healer = (HealerChoice)choice;
+        RefreshHome();
+    }
+
+    private void SelectDungeon(int number)
+    {
+        if (!IsPlayable(number)) return;
+        dungeon = number;
+        RefreshHome();
+    }
+
+    private void SelectDifficulty(int level)
+    {
+        difficulty = level;
+        RefreshHome();
+    }
+
+    private void RefreshHome()
+    {
+        if (!IsPlayable(dungeon)) dungeon = 1;
+        for (int i = 0; i < healerButtons.Length; i++)
+            StyleButton(healerButtons[i], i == (int)healer, true,
+                i == 0 ? MenuVisuals.Heal : MenuVisuals.Gold);
+        for (int i = 0; i < dungeonButtons.Length; i++)
+            StyleButton(dungeonButtons[i], i + 1 == dungeon, IsPlayable(i + 1),
+                i == 0 ? MenuVisuals.Heal : i == 1 ? MenuVisuals.Gold : MenuVisuals.Danger);
+        for (int i = 0; i < difficultyButtons.Length; i++)
+            StyleButton(difficultyButtons[i], i + 1 == difficulty, true,
+                i == 0 ? MenuVisuals.Heal : MenuVisuals.Danger);
+
         DungeonData selected = Dungeon(dungeon);
-        if (selected != null)
-            MenuVisuals.Text(new Rect(300f, 303f, 370f, 22f), selected.displayName.ToUpperInvariant(),
-                13, MenuVisuals.Cream, FontStyle.Bold, TextAnchor.MiddleRight);
-        if (MenuVisuals.Button(new Rect(130f, 333f, 165f, 76f), "1",
-                MenuVisuals.Heal, selected: dungeon == 1))
-            dungeon = 1;
-        if (MenuVisuals.Button(new Rect(318f, 333f, 165f, 76f), "2",
-                MenuVisuals.Gold, selected: dungeon == 2, locked: !dungeonTwoReady))
-            dungeon = 2;
-        if (MenuVisuals.Button(new Rect(506f, 333f, 165f, 76f), "3",
-                MenuVisuals.Danger, selected: dungeon == 3, locked: !dungeonThreeReady))
-            dungeon = 3;
+        dungeonName.text = selected != null ? selected.displayName.ToUpperInvariant() : "";
+        difficultyDescription.text = difficulty == 1 ? "Standard pace" : "Boss abilities 25% faster";
+        enterButton.interactable = IsPlayable(dungeon);
+    }
 
-        MenuVisuals.Section(new Rect(130f, 431f, 540f, 22f), "DIFFICULTY");
-        if (MenuVisuals.Option(new Rect(229f, 461f, 162f, 48f), "INITIATE",
-                MenuVisuals.Heal, difficulty == 1))
-            difficulty = 1;
-        if (MenuVisuals.Option(new Rect(409f, 461f, 162f, 48f), "VETERAN",
-                MenuVisuals.Danger, difficulty == 2))
-            difficulty = 2;
-        MenuVisuals.Text(new Rect(208f, 507f, 384f, 22f),
-            difficulty == 1 ? "Standard pace" : "Boss abilities 25% faster",
-            12, MenuVisuals.Muted);
+    private static void StyleButton(Button button, bool selected, bool available, Color accent)
+    {
+        button.interactable = available;
+        Transform border = button.transform.Find("Border");
+        if (border != null) border.GetComponent<Image>().color = selected ? accent
+            : available ? MenuVisuals.StoneLight : MenuVisuals.Muted;
+        Text label = button.GetComponentInChildren<Text>();
+        if (label != null) label.color = available ? MenuVisuals.Cream : MenuVisuals.Muted;
+        Transform lockIcon = button.transform.Find("Lock");
+        if (lockIcon != null) lockIcon.gameObject.SetActive(!available);
+    }
 
-        bool start = MenuVisuals.Action(new Rect(238f, 535f, 324f, 43f),
-            "ENTER", MenuVisuals.Heal);
-        bool exit = MenuVisuals.Option(new Rect(588f, 541f, 92f, 33f),
-            "EXIT", MenuVisuals.Gold, false);
-        bool credits = MenuVisuals.Option(new Rect(120f, 541f, 92f, 33f),
-            "CREDITS", MenuVisuals.Gold, false);
-        MenuVisuals.EndCanvas(previous);
+    private void OpenSpellbook()
+    {
+        homePage.SetActive(false);
+        creditsPage.SetActive(false);
+        spellbookPage.SetActive(true);
+        ShowSpells(healer);
+    }
 
-        if (credits) showCredits = true;
-        else if (start) RunSelection.StartDungeon(Dungeon(dungeon), dungeon, healer, difficulty);
-        else if (exit) ExitGame();
+    private void ShowSpells(HealerChoice choice)
+    {
+        bool priest = choice == HealerChoice.Priest;
+        priestSpellList.SetActive(priest);
+        bardSpellList.SetActive(!priest);
+        StyleButton(spellbookTabs[0], priest, true, MenuVisuals.Heal);
+        StyleButton(spellbookTabs[1], !priest, true, MenuVisuals.Gold);
+    }
+
+    private void OpenCredits()
+    {
+        homePage.SetActive(false);
+        spellbookPage.SetActive(false);
+        creditsPage.SetActive(true);
+    }
+
+    private void ShowHome()
+    {
+        homePage.SetActive(true);
+        spellbookPage.SetActive(false);
+        creditsPage.SetActive(false);
     }
 
     private DungeonData Dungeon(int number)
@@ -86,6 +157,11 @@ public class MainMenu : MonoBehaviour
     {
         DungeonData data = Dungeon(number);
         return data != null && data.IsPlayable;
+    }
+
+    private void EnterDungeon()
+    {
+        RunSelection.StartDungeon(Dungeon(dungeon), dungeon, healer, difficulty);
     }
 
     private static void ExitGame()
