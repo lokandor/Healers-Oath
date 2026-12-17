@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01c86799ea814e5c90d8a36fff7be86f, type: 3}
+  m_Name: Vashka
+  m_EditorClassIdentifier: Assembly-CSharp::BossData
+  displayName: Countess Vashka, the Blood Countess
+  sprite: {fileID: 0}
+  maxHealth: 900
+  phases:
+  - name: Phase 1
+    startsBelowHealthPercent: 0
+    startsAfterSeconds: 0
+    onEnter: {fileID: 0}
+    abilities:
+    - {fileID: 11400000, guid: 15b74c51a046c684fba2ef7289d79161, type: 2}
+    - {fileID: 11400000, guid: 44388b95111359a458cf2e6d89b6b3e4, type: 2}
+    - {fileID: 11400000, guid: 35870b5e80311e742a1ddc0df382f66d, type: 2}
+    - {fileID: 11400000, guid: 7b8a5f0e66210d64e94b36b8fb67c03c, type: 2}
+    - {fileID: 11400000, guid: d79c2f11f71c1f4459d001d85c69bd53, type: 2}
+    speedMultiplier: 1
+  - name: Thirst
+    startsBelowHealthPercent: 50
+    startsAfterSeconds: 0
+    onEnter: {fileID: 11400000, guid: 770409bf44f87ac4a84dd7e0f356d1dd, type: 2}
+    abilities:
+    - {fileID: 11400000, guid: 770409bf44f87ac4a84dd7e0f356d1dd, type: 2}
+    - {fileID: 11400000, guid: 15b74c51a046c684fba2ef7289d79161, type: 2}
+    - {fileID: 11400000, guid: 44388b95111359a458cf2e6d89b6b3e4, type: 2}
+    - {fileID: 11400000, guid: 35870b5e80311e742a1ddc0df382f66d, type: 2}
+    - {fileID: 11400000, guid: 7b8a5f0e66210d64e94b36b8fb67c03c, type: 2}
+    - {fileID: 11400000, guid: d79c2f11f71c1f4459d001d85c69bd53, type: 2}
+    speedMultiplier: 1.2
