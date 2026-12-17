@@ -20,6 +20,22 @@ public class StatusEffects : MonoBehaviour
     // Everything that is on the unit right now. The UI can read this list to draw icons.
     public List<ActiveEffect> active = new List<ActiveEffect>();
 
+    public long RemainingAbsorb
+    {
+        get
+        {
+            if (!isActiveAndEnabled) return 0;
+
+            long total = 0;
+            foreach (ActiveEffect current in active)
+            {
+                if (current != null && current.effect != null && current.timeLeft > 0f && current.remainingAbsorb > 0)
+                    total += current.remainingAbsorb;
+            }
+            return total;
+        }
+    }
+
     // debuff feedback for party members
     private static readonly Color DebuffPulse = new Color(0.35f, 0.9f, 0.25f);
     private const float LandShakeSeconds = 0.3f;

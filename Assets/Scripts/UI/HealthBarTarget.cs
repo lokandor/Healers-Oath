@@ -7,6 +7,7 @@ public class HealthBarTarget : MonoBehaviour
 {
     [SerializeField] private Health target;
     [SerializeField] private RectTransform hpImage;
+    [SerializeField] private Image shieldStrip;
     [SerializeField, Min(12f)] private float effectIconSize = 22f;
     [SerializeField, Min(0f)] private float effectIconSpacing = 2f;
     [SerializeField] private Vector2 effectIconOffset = new Vector2(3f, -3f);
@@ -91,6 +92,7 @@ public class HealthBarTarget : MonoBehaviour
     {
         if (target != null) target.Changed += Refresh;
         Refresh();
+        RefreshEffects();
     }
 
     private void Start()
@@ -158,13 +160,27 @@ public class HealthBarTarget : MonoBehaviour
         image.raycastTarget = false;
     }
 
+    private void RefreshShieldStrip(float fill)
+    {
+        if (shieldStrip == null) return;
+
+        shieldStrip.enabled = fill > 0f;
+        RectTransform rect = shieldStrip.rectTransform;
+        Vector2 anchorMin = rect.anchorMin;
+        anchorMin.x = 1f - Mathf.Clamp01(fill);
+        rect.anchorMin = anchorMin;
+    }
+
     private void RefreshEffects()
     {
         int visible = 0;
         StatusEffects effects = target != null ? target.GetComponent<StatusEffects>() : null;
+        bool showEffects = effects != null && effects.isActiveAndEnabled
+            && target.isActiveAndEnabled && target.CurrentHP > 0;
+        RefreshShieldStrip(showEffects ? (float)effects.RemainingAbsorb / target.MaxHP : 0f);
+
         RectTransform barRect = transform as RectTransform;
-        if (barRect != null && effects != null && effects.isActiveAndEnabled
-            && target.isActiveAndEnabled && target.CurrentHP > 0)
+        if (barRect != null && showEffects)
         {
             float size = Mathf.Max(12f, effectIconSize);
             float step = size + Mathf.Max(0f, effectIconSpacing);
