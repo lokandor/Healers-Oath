@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 76ccf6b0ac545f1dabc4b576fc167e07, type: 3}
+  m_Name: CrimsonKiss
+  m_EditorClassIdentifier: Assembly-CSharp::StatusEffect
+  displayName: Crimson Kiss
+  icon: {fileID: 0}
+  duration: 8
+  isHarmful: 1
+  isDispellable: 1
+  maxStacks: 1
+  tickInterval: 1
+  damagePerTick: 0
+  healingPerTick: 0
+  absorbAmount: 0
+  blocksMovement: 0
+  blocksCasting: 0
+  castSpeedPercentPerStack: 0
+  manaCostPercentPerStack: 0
+  healingReceivedPercentPerStack: -50
+  lethalStacks: 0
+  jumpsWhenExpired: 0
+  jumpRange: 0
