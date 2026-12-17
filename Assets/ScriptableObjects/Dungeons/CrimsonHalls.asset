@@ -14,9 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DungeonData
   displayName: The Crimson Halls
   bosses:
-  - {fileID: 11400000, guid: 6e58ae2d472941fd9c8fa0502d924bd6, type: 2}
+  - {fileID: 11400000, guid: 6cb373371a011e44593ab9eb53f4295e, type: 2}
   - {fileID: 11400000, guid: 6e58ae2d472941fd9c8fa0502d924bd6, type: 2}
   - {fileID: 11400000, guid: 6e58ae2d472941fd9c8fa0502d924bd6, type: 2}
   backgroundColor: {r: 0.22745098, g: 0.08235294, b: 0.09411765, a: 1}
-  groundTint: {r: 0.78431374, g: 0.5411765, b: 0.5411765, a: 1}
   arenaPrefab: {fileID: 0}
