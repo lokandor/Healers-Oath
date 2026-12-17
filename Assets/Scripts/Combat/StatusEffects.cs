@@ -45,11 +45,27 @@ public class StatusEffects : MonoBehaviour
 
     private PartyMember member;
     private SpriteFeedback feedback;
+    private Health ownerHealth;
 
     private void Awake()
     {
         member = GetComponent<PartyMember>();
         if (member != null) feedback = SpriteFeedback.On(this);
+
+        // The player carries effects on both the movement root and its health child.
+        ownerHealth = GetComponentInChildren<Health>(true);
+        if (ownerHealth != null) ownerHealth.Died += ClearOnDeath;
+    }
+
+    private void OnDestroy()
+    {
+        if (ownerHealth != null) ownerHealth.Died -= ClearOnDeath;
+    }
+
+    private void ClearOnDeath(Health _)
+    {
+        active.Clear();
+        if (feedback != null) feedback.Pulse(false, DebuffPulse);
     }
 
     private bool ShowsFeedback => feedback != null && member.Alive;
@@ -58,7 +74,7 @@ public class StatusEffects : MonoBehaviour
     // and one stack is added (up to the effect's maxStacks).
     public void Apply(StatusEffect effect)
     {
-        if (effect == null) return;
+        if (effect == null || (ownerHealth != null && ownerHealth.CurrentHP <= 0)) return;
         ActiveEffect existing = Find(effect);
 
         if (existing != null)
@@ -220,6 +236,9 @@ public class StatusEffects : MonoBehaviour
                 {
                     current.timeToNextTick += Mathf.Max(0.01f, current.effect.tickInterval);
                     ApplyTick(current);
+                    // A tick can clear every effect on death or consume an earlier shield.
+                    i = active.IndexOf(current);
+                    if (i < 0) return;
                 }
             }
 

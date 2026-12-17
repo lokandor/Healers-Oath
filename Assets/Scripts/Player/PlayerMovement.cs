@@ -9,6 +9,7 @@ public class PlayerMovement : MonoBehaviour
 
     private Rigidbody2D body;
     private CrowdControl crowdControl;
+    private Health health;
     private InputAction moveAction;
     private Vector2 input;
 
@@ -16,28 +17,48 @@ public class PlayerMovement : MonoBehaviour
     private float knockbackEndTime;
 
     // Read the current input so cast interruption does not depend on Update order.
-    public bool IsMoving => isActiveAndEnabled && !PauseMenu.IsPaused
+    public bool IsMoving => isActiveAndEnabled && !IsDead && !PauseMenu.IsPaused
         && Time.time >= knockbackEndTime && crowdControl.CanMove && ReadMoveInput() != Vector2.zero;
+
+    private bool IsDead => health != null && health.CurrentHP <= 0;
 
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
         crowdControl = GetComponent<CrowdControl>();
+        health = GetComponentInChildren<Health>(true);
+        if (health != null) health.Died += StopOnDeath;
 
         // "Move" action from Assets/Settings/InputSystem_Actions (WASD, arrow keys, gamepad stick).
         moveAction = InputSystem.actions.FindAction("Player/Move");
     }
 
+    private void OnDestroy()
+    {
+        if (health != null) health.Died -= StopOnDeath;
+    }
+
+    private void StopOnDeath(Health _)
+    {
+        input = Vector2.zero;
+        knockbackEndTime = 0f;
+        body.linearVelocity = Vector2.zero;
+    }
+
     private void Update()
     {
-        input = PauseMenu.IsPaused ? Vector2.zero : ReadMoveInput();
+        input = IsDead || PauseMenu.IsPaused ? Vector2.zero : ReadMoveInput();
     }
 
     private Vector2 ReadMoveInput() => moveAction.ReadValue<Vector2>();
 
     private void FixedUpdate()
     {
-        if (Time.time < knockbackEndTime)
+        if (IsDead)
+        {
+            body.linearVelocity = Vector2.zero;
+        }
+        else if (Time.time < knockbackEndTime)
         {
             // Being knocked back: ignore the keys.
             body.linearVelocity = knockbackVelocity;
@@ -56,6 +77,7 @@ public class PlayerMovement : MonoBehaviour
     // Pushes the player `distance` units in `direction` over `seconds`. Walls stop the push.
     public void Knockback(Vector2 direction, float distance, float seconds)
     {
+        if (IsDead) return;
         knockbackVelocity = direction.normalized * (distance / seconds);
         knockbackEndTime = Time.time + seconds;
     }
