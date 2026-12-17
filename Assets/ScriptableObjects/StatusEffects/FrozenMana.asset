@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: FrozenMana
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffect
   displayName: Frozen Mana
+  description: Increases the mana cost of spells.
   icon: {fileID: 0}
   duration: 10
   isHarmful: 1

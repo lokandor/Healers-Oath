@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ProtectiveWard
   m_EditorClassIdentifier: Assembly-CSharp::Spell
   displayName: Protective Ward
-  description: Shield one ally from the next 40 damage for up to 8 seconds.
+  description: Shields one target against incoming damage.
   icon: {fileID: 21300000, guid: 1575362016ca455c9360df3cec87bcdf, type: 3}
   cooldown: 6
   manaCost: 18

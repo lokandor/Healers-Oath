@@ -13,6 +13,8 @@ public class StatusEffects : MonoBehaviour
         public int stacks;
         public float timeToNextTick;
         public int remainingAbsorb;
+
+        public int DamagePerTick => effect.damagePerTick * stacks;
     }
 
     // Everything that is on the unit right now. The UI can read this list to draw icons.
@@ -255,7 +257,7 @@ public class StatusEffects : MonoBehaviour
         if (health == null || !health.isActiveAndEnabled || health.CurrentHP <= 0) return;
         if (member != null && !member.Alive) return;
 
-        health.Damage(current.effect.damagePerTick * current.stacks);
+        health.Damage(current.DamagePerTick);
         if (current.effect.damagePerTick > 0 && ShowsFeedback) feedback.Shake(TickShakeSeconds, TickShake);
         if (health.CurrentHP > 0)
             health.Heal(current.effect.healingPerTick * current.stacks);

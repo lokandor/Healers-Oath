@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Miasma
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffect
   displayName: Miasma
+  description: Deals more damage over time with each stack. Reaching three stacks kills the affected party member.
   icon: {fileID: 0}
   duration: 15
   isHarmful: 1

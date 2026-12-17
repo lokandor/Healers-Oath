@@ -13,11 +13,12 @@ MonoBehaviour:
   m_Name: PartyRegeneration
   m_EditorClassIdentifier: Assembly-CSharp::Spell
   displayName: Party Regeneration
+  description: Heals you and living party members within range over time.
   icon: {fileID: 21300000, guid: 703ac779413a4cdda6cc62cea00f369c, type: 3}
   cooldown: 10
   manaCost: 24
   castTime: 0
-  range: 0
+  range: 12
   targetType: 2
   healAmount: 0
   damageAmount: 0

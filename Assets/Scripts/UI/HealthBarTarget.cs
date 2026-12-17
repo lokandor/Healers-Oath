@@ -17,6 +17,7 @@ public class HealthBarTarget : MonoBehaviour
         public Image image;
         public Text countdown;
         public Text stacks;
+        public TooltipHover tooltip;
         public int seconds = -1;
         public int stackCount = -1;
     }
@@ -26,12 +27,19 @@ public class HealthBarTarget : MonoBehaviour
     private Vector3 fullScale;
     private bool initialized;
     private SpellCaster caster;
+    private Boss boss;
+    private CanvasGroup frameOpacity;
+    private float fullOpacity;
     private Outline selectionOutline;
+    private GameObject bossTargetBorder;
     private Image background;
     private Color backgroundColor;
     private Text nameLabel;
 
     private static readonly Color DeadBackground = new Color(0.35f, 0.35f, 0.35f);
+    private static readonly Color BossTargetColor = new Color(1f, 0.15f, 0.15f);
+    private const float BossTargetBorderWidth = 4f;
+    private const float OutOfRangeOpacity = 0.30f;
 
     public Health Target => target;
 
@@ -55,6 +63,9 @@ public class HealthBarTarget : MonoBehaviour
 
     private void Awake()
     {
+        frameOpacity = GetComponent<CanvasGroup>();
+        if (frameOpacity == null) frameOpacity = gameObject.AddComponent<CanvasGroup>();
+        fullOpacity = frameOpacity.alpha;
         nameLabel = CreateNameLabel();
         background = transform.Find("Background")?.GetComponent<Image>();
         if (background != null)
@@ -65,6 +76,7 @@ public class HealthBarTarget : MonoBehaviour
             selectionOutline.effectColor = Color.yellow;
             selectionOutline.effectDistance = new Vector2(2f, -2f);
             selectionOutline.enabled = false;
+            bossTargetBorder = CreateBossTargetBorder();
         }
         if (hpImage == null) return;
 
@@ -83,6 +95,7 @@ public class HealthBarTarget : MonoBehaviour
 
     private void Start()
     {
+        boss = FindAnyObjectByType<Boss>();
         // Scene-assigned targets have all initialized their maximum HP by now.
         Refresh();
     }
@@ -90,6 +103,8 @@ public class HealthBarTarget : MonoBehaviour
     private void OnDisable()
     {
         if (target != null) target.Changed -= Refresh;
+        if (frameOpacity != null) frameOpacity.alpha = fullOpacity;
+        if (bossTargetBorder != null) bossTargetBorder.SetActive(false);
         foreach (EffectIcon icon in effectIcons) icon.rect.gameObject.SetActive(false);
     }
 
@@ -98,7 +113,49 @@ public class HealthBarTarget : MonoBehaviour
         if (caster == null) caster = FindAnyObjectByType<SpellCaster>();
         if (selectionOutline != null)
             selectionOutline.enabled = caster != null && target != null && caster.CurrentTarget == target;
+        if (bossTargetBorder != null)
+            bossTargetBorder.SetActive(boss != null && boss.IsHighlightingTarget(target));
+        bool outOfRange = caster != null && caster.isActiveAndEnabled && target != null
+            && !caster.IsInPreviewRange(target);
+        frameOpacity.alpha = outOfRange ? fullOpacity * OutOfRangeOpacity : fullOpacity;
         RefreshEffects();
+    }
+
+    private GameObject CreateBossTargetBorder()
+    {
+        var border = new GameObject("Boss Target Border", typeof(RectTransform));
+        border.layer = gameObject.layer;
+        RectTransform rect = (RectTransform)border.transform;
+        rect.SetParent(transform, false);
+        rect.SetAsFirstSibling();
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = rect.offsetMax = Vector2.zero;
+
+        float width = BossTargetBorderWidth;
+        CreateBorderEdge(rect, "Top", Vector2.up, Vector2.one, new Vector2(-width, 0f), new Vector2(width, width));
+        CreateBorderEdge(rect, "Bottom", Vector2.zero, Vector2.right, new Vector2(-width, -width), new Vector2(width, 0f));
+        CreateBorderEdge(rect, "Left", Vector2.zero, Vector2.up, new Vector2(-width, 0f), Vector2.zero);
+        CreateBorderEdge(rect, "Right", Vector2.right, Vector2.one, Vector2.zero, new Vector2(width, 0f));
+        border.SetActive(false);
+        return border;
+    }
+
+    private void CreateBorderEdge(RectTransform parent, string edgeName, Vector2 anchorMin, Vector2 anchorMax,
+        Vector2 offsetMin, Vector2 offsetMax)
+    {
+        var edge = new GameObject(edgeName, typeof(RectTransform), typeof(Image));
+        edge.layer = gameObject.layer;
+        RectTransform rect = (RectTransform)edge.transform;
+        rect.SetParent(parent, false);
+        rect.anchorMin = anchorMin;
+        rect.anchorMax = anchorMax;
+        rect.offsetMin = offsetMin;
+        rect.offsetMax = offsetMax;
+
+        Image image = edge.GetComponent<Image>();
+        image.color = BossTargetColor;
+        image.raycastTarget = false;
     }
 
     private void RefreshEffects()
@@ -126,6 +183,8 @@ public class HealthBarTarget : MonoBehaviour
                 icon.image.color = active.effect.icon != null ? Color.white
                     : active.effect.isHarmful ? new Color(0.6f, 0.12f, 0.12f)
                     : new Color(0.12f, 0.45f, 0.25f);
+                if (icon.tooltip != null)
+                    icon.tooltip.SetEffect(active);
                 int seconds = Mathf.CeilToInt(active.timeLeft);
                 if (icon.seconds != seconds)
                 {
@@ -158,6 +217,7 @@ public class HealthBarTarget : MonoBehaviour
         icon.rect.anchorMin = icon.rect.anchorMax = new Vector2(0f, 1f);
         icon.rect.pivot = new Vector2(0f, 1f);
         icon.image.raycastTarget = false;
+        icon.tooltip = TooltipHover.AttachTo(icon.image);
         icon.image.preserveAspect = true;
         icon.countdown = CreateEffectLabel("Seconds Remaining", root.transform, TextAnchor.MiddleCenter, 14);
         icon.stacks = CreateEffectLabel("Stacks", root.transform, TextAnchor.UpperRight, 10);

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: SelfHeal
   m_EditorClassIdentifier: Assembly-CSharp::Spell
   displayName: Self Heal
+  description: Instantly restores some of your health.
   icon: {fileID: 21300000, guid: 736c5bfe60e3481a944019de8ebd6a4b, type: 3}
   cooldown: 5
   manaCost: 10

@@ -42,6 +42,7 @@ public class SpellCaster : MonoBehaviour
     private SongCast songCast;
     private float globalCooldownEndsAt;
     private Health currentTarget;
+    private SpellSlotUI rangePreviewSlot;
     private SpriteRenderer selectedSprite;
     private Color selectedSpriteColor;
 
@@ -54,7 +55,7 @@ public class SpellCaster : MonoBehaviour
     public float CastSpeed => ownEffects != null ? ownEffects.CastSpeedMultiplier() : 1f;
     public bool CanKeepCasting => (selfHealth == null || IsLiving(selfHealth))
         && (crowdControl == null || crowdControl.CanCast);
-    private bool UsesMana => mana != null && mana.enabled;
+    internal bool UsesMana => mana != null && mana.enabled;
 
     private void Awake()
     {
@@ -127,6 +128,24 @@ public class SpellCaster : MonoBehaviour
             if (healthEffects != null) multiplier += healthEffects.ManaCostMultiplier() - 1f;
         }
         return Mathf.CeilToInt(spell.ManaCost * multiplier);
+    }
+
+    internal bool CanAffordMana(Spell spell) => !UsesMana || mana.CanAfford(GetManaCost(spell));
+
+    internal void BeginRangePreview(SpellSlotUI slot) => rangePreviewSlot = slot;
+
+    internal void EndRangePreview(SpellSlotUI slot)
+    {
+        if (rangePreviewSlot == slot) rangePreviewSlot = null;
+    }
+
+    internal bool IsInPreviewRange(Health target)
+    {
+        Spell preview = rangePreviewSlot != null ? rangePreviewSlot.Spell : null;
+        if (preview == null) preview = timedCast.Spell ?? songCast?.Spell;
+        if (preview != null && preview.TargetType == SpellTargetType.Self) return target == selfHealth;
+
+        return IsWithinRange(target, preview != null ? preview.Range : Spell.DefaultRange);
     }
 
     public bool TryCast(Spell spell)
@@ -289,7 +308,7 @@ public class SpellCaster : MonoBehaviour
         }
 
         if (!ResolveTargets(spell, primaryTarget, out failure)) return false;
-        if (UsesMana && !mana.CanAfford(GetManaCost(spell)))
+        if (!CanAffordMana(spell))
         {
             failure = SpellCastFailure.OutOfMana;
             return false;
@@ -307,7 +326,7 @@ public class SpellCaster : MonoBehaviour
                     failure = SpellCastFailure.InvalidTarget;
                     return false;
                 }
-                if (!IsWithinRange(primaryTarget.transform, spell.Range))
+                if (!IsWithinRange(primaryTarget, spell.Range))
                 {
                     failure = SpellCastFailure.OutOfRange;
                     return false;
@@ -326,7 +345,7 @@ public class SpellCaster : MonoBehaviour
                     failure = SpellCastFailure.InvalidTarget;
                     return false;
                 }
-                if (!IsWithinRange(primaryTarget.transform, spell.Range))
+                if (!IsWithinRange(primaryTarget, spell.Range))
                 {
                     failure = SpellCastFailure.OutOfRange;
                     return false;
@@ -344,11 +363,8 @@ public class SpellCaster : MonoBehaviour
                 break;
 
             case SpellTargetType.Party:
-                CollectPartyTargets(false, spell.Range);
-                break;
-
             case SpellTargetType.Area:
-                CollectPartyTargets(true, spell.Range);
+                CollectPartyTargets(spell.Range);
                 break;
         }
 
@@ -362,7 +378,7 @@ public class SpellCaster : MonoBehaviour
         return true;
     }
 
-    private void CollectPartyTargets(bool requireRange, float range)
+    private void CollectPartyTargets(float range)
     {
         partyCandidates.Clear();
         if (partyRoot != null)
@@ -379,21 +395,22 @@ public class SpellCaster : MonoBehaviour
             }
         }
 
-        AddPartyTarget(selfHealth, requireRange, range);
+        AddPartyTarget(selfHealth, range);
         foreach (Health candidate in partyCandidates)
-            AddPartyTarget(candidate, requireRange, range);
+            AddPartyTarget(candidate, range);
     }
 
-    private void AddPartyTarget(Health target, bool requireRange, float range)
+    private void AddPartyTarget(Health target, float range)
     {
         if (!IsLiving(target) || resolvedTargets.Contains(target)) return;
-        if (requireRange && !IsWithinRange(target.transform, range)) return;
+        if (!IsWithinRange(target, range)) return;
         resolvedTargets.Add(target);
     }
 
-    private bool IsWithinRange(Transform target, float range)
+    private bool IsWithinRange(Health target, float range)
     {
-        return Vector2.Distance(transform.position, target.position) <= range;
+        return target != null && (target == selfHealth
+            || ((Vector2)(target.transform.position - transform.position)).sqrMagnitude <= range * range);
     }
 
     private static bool IsLiving(Health health)

@@ -206,6 +206,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DamagePattern
   attackInterval: 1
   initialDelay: 1
+  rangedReach: 8
   attacks:
   - name: Basic Attack
     damageMode: 0

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: HymnOfWarding
   m_EditorClassIdentifier: Assembly-CSharp::Spell
   displayName: Hymn of Warding
-  description: Each successful note adds an absorb shield to one ally.
+  description: Each successful note adds a stack to the target's damage shield.
   icon: {fileID: 21300000, guid: e42e53224d644c839970d30633a36d3f, type: 3}
   cooldown: 8
   manaCost: 0

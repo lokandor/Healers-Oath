@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: QuickChord
   m_EditorClassIdentifier: Assembly-CSharp::Spell
   displayName: Quick Chord
-  description: A short song that heals one ally. Better timing makes the heal stronger.
+  description: Plays a short phrase to heal one target. Better timing restores more health.
   icon: {fileID: 21300000, guid: 0a018872d5024e95ac5ede28ec2354fb, type: 3}
   cooldown: 3
   manaCost: 0
   castTime: 0
-  range: 30
+  range: 12
   targetType: 0
   healAmount: 22
   damageAmount: 0

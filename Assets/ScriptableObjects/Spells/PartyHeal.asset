@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: PartyHeal
   m_EditorClassIdentifier: Assembly-CSharp::Spell
   displayName: Party Heal
-  description: Instantly restore 15 HP to every living party member.
+  description: Instantly heals you and living party members within range.
   icon: {fileID: 21300000, guid: 19281c22424243f5a4892ca3be3aacfd, type: 3}
   cooldown: 8
   manaCost: 28
   castTime: 0
-  range: 0
+  range: 12
   targetType: 2
   healAmount: 15
   damageAmount: 0

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Contagion
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffect
   displayName: Contagion
+  description: Deals damage over time. On expiry, it spreads to the nearest party member who does not already have it.
   icon: {fileID: 0}
   duration: 5
   isHarmful: 1

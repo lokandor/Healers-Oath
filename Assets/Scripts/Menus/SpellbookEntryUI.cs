@@ -12,7 +12,7 @@ public class SpellbookEntryUI : MonoBehaviour
     [SerializeField] private Text detailsText;
     [SerializeField] private Image iconImage;
 
-    private void Awake() => Refresh();
+    private void OnEnable() => Refresh();
 
     public void Configure(Spell entrySpell, string key)
     {
@@ -29,9 +29,17 @@ public class SpellbookEntryUI : MonoBehaviour
         descriptionText.text = spell.Description;
         iconImage.sprite = spell.Icon;
         iconImage.enabled = spell.Icon != null;
-        detailsText.text = spell is SongSpell
-            ? "SONG  |  " + spell.Cooldown.ToString("0.#") + "s COOLDOWN"
-            : spell.ManaCost + " MANA  |  " + spell.Cooldown.ToString("0.#") + "s COOLDOWN" +
-                (spell.CastTime > 0f ? "  |  " + spell.CastTime.ToString("0.#") + "s CAST" : "");
+        const string separator = " | ";
+        string casting = spell is SongSpell ? "Song" : $"{spell.ManaCost} mana";
+        string details = $"{casting}{separator}{spell.Cooldown:0.#}s cooldown";
+        if (!(spell is SongSpell) && spell.CastTime > 0f)
+            details += $"{separator}{spell.CastTime:0.#}s cast";
+        string effects = SpellEffectText.Format(spell, separator);
+        if (!string.IsNullOrEmpty(effects)) details += separator + effects;
+
+        detailsText.resizeTextForBestFit = true;
+        detailsText.resizeTextMinSize = Mathf.Min(9, detailsText.fontSize);
+        detailsText.resizeTextMaxSize = detailsText.fontSize;
+        detailsText.text = details;
     }
 }

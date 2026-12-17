@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: GraveRot
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffect
   displayName: Grave Rot
+  description: Deals damage over time.
   icon: {fileID: 0}
   duration: 8
   isHarmful: 1

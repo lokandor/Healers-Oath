@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Silence
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffect
   displayName: Silence
+  description: Prevents spellcasting and cannot be dispelled.
   icon: {fileID: 0}
   duration: 2
   isHarmful: 1

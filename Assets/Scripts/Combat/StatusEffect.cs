@@ -6,7 +6,11 @@ using UnityEngine;
 public class StatusEffect : ScriptableObject
 {
     public string displayName;
+    [SerializeField, TextArea(2, 4)] private string description;
     public Sprite icon;
+
+    public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? name : displayName;
+    public string Description => description;
 
     // How long the effect stays on the unit, in seconds.
     public float duration = 6f;
