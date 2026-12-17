@@ -1,17 +1,24 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 [RequireComponent(typeof(Encounter))]
 public class PauseMenu : MonoBehaviour
 {
     public static bool IsPaused { get; private set; }
 
+    [SerializeField] private GameObject pausePage;
+    [SerializeField] private Button resumeButton;
+    [SerializeField] private Button mainMenuButton;
+
     private Encounter encounter;
 
     private void Awake()
     {
         encounter = GetComponent<Encounter>();
+        resumeButton.onClick.AddListener(Resume);
+        mainMenuButton.onClick.AddListener(ExitToMainMenu);
         SetPaused(false);
     }
 
@@ -27,36 +34,18 @@ public class PauseMenu : MonoBehaviour
         if (IsPaused) SetPaused(false);
     }
 
-    private void OnGUI()
+    private void Resume() => SetPaused(false);
+
+    private void ExitToMainMenu()
     {
-        GameFont.UseInGUI();
-        if (!IsPaused) return;
-
-        // Draw above the mana bar and boss labels. Unity reads the depth when
-        // OnGUI returns, so it must not be reset at the end.
-        GUI.depth = -100;
-        Matrix4x4 previous = MenuVisuals.BeginCanvas();
-        MenuVisuals.DrawTitle();
-        MenuVisuals.Text(new Rect(160f, 226f, 480f, 70f),
-            "PAUSED", 46, MenuVisuals.Cream, FontStyle.Bold);
-
-        bool resume = MenuVisuals.Action(new Rect(266f, 360f, 268f, 52f),
-            "RESUME", MenuVisuals.Heal);
-        bool exit = MenuVisuals.Action(new Rect(266f, 435f, 268f, 52f),
-            "MAIN MENU", MenuVisuals.Gold);
-        MenuVisuals.EndCanvas(previous);
-
-        if (resume) SetPaused(false);
-        else if (exit)
-        {
-            SetPaused(false);
-            SceneManager.LoadScene("MainMenu");
-        }
+        SetPaused(false);
+        SceneManager.LoadScene("MainMenu");
     }
 
-    private static void SetPaused(bool paused)
+    private void SetPaused(bool paused)
     {
         IsPaused = paused;
+        if (pausePage != null) pausePage.SetActive(paused);
         Time.timeScale = paused ? 0f : 1f;
         AudioListener.pause = paused;
     }

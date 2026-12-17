@@ -403,6 +403,7 @@ public class Boss : MonoBehaviour
 
     private void OnGUI()
     {
+        if (PauseMenu.IsPaused) return;
         GameFont.UseInGUI();
         if (!IsFighting || Camera.main == null) return;
 

@@ -65,6 +65,7 @@ public class Mana : MonoBehaviour
 
     private void OnGUI()
     {
+        if (PauseMenu.IsPaused) return;
         GameFont.UseInGUI();
         Rect bar = new Rect(Screen.width / 2f - 120f, Screen.height - 100f, 240f, 20f);
         DrawBox(bar, new Color(0f, 0f, 0f, 0.75f));
