@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Vashka
   m_EditorClassIdentifier: Assembly-CSharp::BossData
   displayName: Countess Vashka, the Blood Countess
-  sprite: {fileID: 0}
+  sprite: {fileID: 21300000, guid: f737b0e2e6f5e3b4995206e2371eeb1a, type: 3}
   maxHealth: 900
   phases:
   - name: Phase 1
