@@ -51,11 +51,11 @@ Main menu (dungeon & healer select) · Dungeon / boss fight (party frames at the
 Open the project folder in Unity Hub with Unity **6000.6.6f1**.
 The repo uses **Git LFS** for images, audio, models and other binaries — run `git lfs install` once before cloning.
 
-After cloning, open `Assets/Scenes/MainMenu.unity` and press Play. Choose a healer, dungeon, and difficulty, then select Enter. Dungeons 2–3 are locked until their scenes exist. Veteran difficulty makes boss abilities 25% faster. Esc pauses the encounter; Victory and Defeat screens show combat statistics and allow a boss retry or return to the menu.
+After cloning, open `Assets/Scenes/MainMenu.unity` and press Play. Choose a healer, dungeon, and difficulty, then select Enter. The menu's Spellbook / Tutorial page explains the controls and lists the Priest and Bard spells. Dungeons 2–3 are locked until their encounters are configured. Veteran difficulty makes boss abilities 25% faster. Esc opens the Canvas pause menu; the Canvas Victory and Defeat screens show combat statistics and allow a boss retry or return to the menu.
 
 The result screen's mana-spent figure totals the base costs of successfully cast spells, not the mana actually taken by the Mana component.
 
-To unlock a later dungeon, add its scene to Build Settings and enter its scene name on the `MainMenu` component in `MainMenu.unity`; its button then becomes available. Add an `Encounter` component to that scene for the Victory/Defeat flow. `RunSelection` carries the selected dungeon, healer, and difficulty to the result screens.
+To unlock a later dungeon, configure its `DungeonData` asset with bosses and assign that asset on the `MainMenu` component in `MainMenu.unity`. The button then becomes available. `RunSelection` carries the selected dungeon, healer, and difficulty to the result screens. Menu layouts are editable under each scene's Canvas, using the shared `MenuFrame`, `MenuButton`, and `MenuStat` prefabs. Spell descriptions are edited on the corresponding `Spell` assets.
 
 ### Project structure
 

@@ -1,58 +1,90 @@
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
-// victory shows the whole run, defeat only the last fight
+// Victory shows the whole run; defeat shows the last fight.
 public class ResultScreen : MonoBehaviour
 {
     [SerializeField] private bool victory;
-
-    private Vector2 listScroll;
+    [SerializeField] private Text resultTitle;
+    [SerializeField] private Text subtitle;
+    [SerializeField] private Text statsHeading;
+    [SerializeField] private StatDisplay hps;
+    [SerializeField] private StatDisplay healingDone;
+    [SerializeField] private StatDisplay overheal;
+    [SerializeField] private StatDisplay manaSpent;
+    [SerializeField] private StatDisplay fightTime;
+    [SerializeField] private Text fightTimeLabel;
+    [SerializeField] private StatDisplay deaths;
+    [SerializeField] private Text logHeading;
+    [SerializeField] private Text logText;
+    [SerializeField] private ScrollRect logScroll;
+    [SerializeField] private Button retryButton;
+    [SerializeField] private Text retryLabel;
+    [SerializeField] private Button mainMenuButton;
 
     private bool ShowsDungeon => victory && DungeonRun.Cleared.Count > 0;
 
-    private void OnGUI()
+    private void Start()
     {
-        GameFont.UseInGUI();
-        CombatSnapshot stats = ShowsDungeon ? DungeonRun.TotalStats() : CombatStats.LastRun;
-        Matrix4x4 previous = MenuVisuals.BeginCanvas();
-        MenuVisuals.DrawTitle();
+        retryButton.onClick.AddListener(Retry);
+        mainMenuButton.onClick.AddListener(ExitToMainMenu);
+        Refresh();
+    }
 
-        Color accent = victory ? MenuVisuals.Heal : MenuVisuals.Danger;
-        MenuVisuals.Text(new Rect(150f, 178f, 500f, 52f),
-            victory ? "VICTORY" : "DEFEAT", 45, accent, FontStyle.Bold);
-        MenuVisuals.Text(new Rect(150f, 226f, 500f, 20f), Subtitle(), 13, MenuVisuals.Muted);
+    private void Refresh()
+    {
+        bool showsDungeon = ShowsDungeon;
+        CombatSnapshot stats = showsDungeon ? DungeonRun.TotalStats() : CombatStats.LastRun;
+        resultTitle.text = victory ? "VICTORY" : "DEFEAT";
+        resultTitle.color = victory ? MenuVisuals.Heal : MenuVisuals.Danger;
+        subtitle.text = Subtitle();
+        statsHeading.text = showsDungeon ? "DUNGEON STATS" : "FIGHT STATS";
+        hps.Set(stats.Hps.ToString("0.0"));
+        healingDone.Set(stats.HealingDone.ToString());
+        overheal.Set(stats.Overheal.ToString());
+        manaSpent.Set(stats.ManaSpent.ToString());
+        fightTimeLabel.text = showsDungeon ? "TOTAL TIME" : "FIGHT TIME";
+        fightTime.Set(MenuVisuals.FormatTime(stats.FightSeconds));
+        deaths.Set(stats.Deaths.ToString());
 
-        MenuVisuals.Panel(new Rect(120f, 250f, 560f, 273f), MenuVisuals.Gold);
-        MenuVisuals.Text(new Rect(150f, 258f, 500f, 25f),
-            ShowsDungeon ? "DUNGEON STATS" : "FIGHT STATS", 16, MenuVisuals.Gold, FontStyle.Bold);
-
-        MenuVisuals.Stat(145f, 292f, "HPS", stats.Hps.ToString("0.0"));
-        MenuVisuals.Stat(315f, 292f, "HEALING DONE", stats.HealingDone.ToString());
-        MenuVisuals.Stat(485f, 292f, "OVERHEAL", stats.Overheal.ToString());
-        MenuVisuals.Stat(145f, 356f, "MANA SPENT", stats.ManaSpent.ToString());
-        MenuVisuals.Stat(315f, 356f, ShowsDungeon ? "TOTAL TIME" : "FIGHT TIME",
-            MenuVisuals.FormatTime(stats.FightSeconds));
-        MenuVisuals.Stat(485f, 356f, "DEATHS", stats.Deaths.ToString());
-
-        if (ShowsDungeon) DrawList("BOSSES", BossRows(), "No bosses");
-        else DrawList("DEATH LOG", stats.DeathLog, "No deaths");
-
-        bool again = MenuVisuals.Action(new Rect(192f, 540f, 194f, 42f),
-            ShowsDungeon ? "PLAY AGAIN" : "RETRY BOSS", accent);
-        bool menu = MenuVisuals.Action(new Rect(414f, 540f, 194f, 42f), "MAIN MENU", MenuVisuals.Gold);
-        MenuVisuals.EndCanvas(previous);
-
-        if (again)
+        logHeading.text = showsDungeon ? "BOSSES" : "DEATH LOG";
+        IReadOnlyList<string> rows = showsDungeon ? BossRows() : stats.DeathLog;
+        if (rows.Count == 0) logText.text = showsDungeon ? "No bosses" : "No deaths";
+        else
         {
-            if (ShowsDungeon) RunSelection.RestartDungeon();
-            else RunSelection.RetryBoss();
+            var text = new StringBuilder();
+            for (int i = 0; i < rows.Count; i++)
+            {
+                if (i > 0) text.Append('\n');
+                text.Append(rows[i]);
+            }
+            logText.text = text.ToString();
         }
-        else if (menu)
-        {
-            Time.timeScale = 1f;
-            SceneManager.LoadScene("MainMenu");
-        }
+        Canvas.ForceUpdateCanvases();
+        RectTransform content = logScroll.content;
+        content.sizeDelta = new Vector2(content.sizeDelta.x,
+            Mathf.Max(logScroll.viewport.rect.height, logText.preferredHeight));
+        logScroll.verticalNormalizedPosition = 1f;
+        retryLabel.text = showsDungeon ? "PLAY AGAIN" : "RETRY BOSS";
+        Transform border = retryButton.transform.Find("Border");
+        if (border != null)
+            border.GetComponent<Image>().color = victory ? MenuVisuals.Heal : MenuVisuals.Danger;
+    }
+
+    private void Retry()
+    {
+        if (ShowsDungeon) RunSelection.RestartDungeon();
+        else RunSelection.RetryBoss();
+    }
+
+    private static void ExitToMainMenu()
+    {
+        Time.timeScale = 1f;
+        AudioListener.pause = false;
+        SceneManager.LoadScene("MainMenu");
     }
 
     private static string Subtitle()
@@ -77,22 +109,5 @@ public class ResultScreen : MonoBehaviour
                 boss.Stats.Deaths == 1 ? "death" : "deaths"));
         }
         return rows;
-    }
-
-    private void DrawList(string title, IReadOnlyList<string> rows, string emptyText)
-    {
-        MenuVisuals.Text(new Rect(154f, 424f, 490f, 19f),
-            title, 12, MenuVisuals.Gold, FontStyle.Bold, TextAnchor.MiddleLeft);
-        float listHeight = Mathf.Max(60f, rows.Count * 22f);
-        listScroll = GUI.BeginScrollView(new Rect(154f, 447f, 492f, 62f), listScroll,
-            new Rect(0f, 0f, 470f, listHeight));
-        if (rows.Count == 0)
-            MenuVisuals.Text(new Rect(0f, 0f, 460f, 22f), emptyText, 13,
-                MenuVisuals.Muted, alignment: TextAnchor.MiddleLeft);
-        else
-            for (int i = 0; i < rows.Count; i++)
-                MenuVisuals.Text(new Rect(0f, i * 22f, 460f, 22f), rows[i], 13,
-                    MenuVisuals.Muted, alignment: TextAnchor.MiddleLeft);
-        GUI.EndScrollView();
     }
 }

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: CleansingNote
   m_EditorClassIdentifier: Assembly-CSharp::Spell
   displayName: Cleansing Note
+  description: Play the phrase accurately to remove one harmful effect from a target.
   icon: {fileID: 21300000, guid: 14a1626aa43e4d6e852eac9b376985ec, type: 3}
   cooldown: 10
   manaCost: 0

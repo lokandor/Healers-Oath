@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Encore
   m_EditorClassIdentifier: Assembly-CSharp::Spell
   displayName: Encore
+  description: Keep the song going to heal the whole party; the tempo rises as you play.
   icon: {fileID: 21300000, guid: 25ea89d6c7194d8ab2a2384c3d1be99d, type: 3}
   cooldown: 20
   manaCost: 0

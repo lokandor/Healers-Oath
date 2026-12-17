@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: GreaterHeal
   m_EditorClassIdentifier: Assembly-CSharp::Spell
   displayName: Greater Heal
+  description: Restore 60 HP after a 2-second cast. Moving or crowd control cancels the cast.
   icon: {fileID: 21300000, guid: 673723b175d04235b3fadcd752940dfb, type: 3}
   cooldown: 5
   manaCost: 18
