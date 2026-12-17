@@ -93,3 +93,4 @@ MonoBehaviour:
   inputAction: {fileID: 0}
   spellImage: {fileID: 7322355498074976257}
   cooldownText: {fileID: 0}
+  insufficientManaMaterial: {fileID: 2100000, guid: 92625f37563243dda0d55ecc8dcffa7f, type: 2}

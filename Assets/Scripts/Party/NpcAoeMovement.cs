@@ -29,7 +29,7 @@ public class NpcAoeMovement : MonoBehaviour
     private readonly List<Collider2D> areaHits = new List<Collider2D>();
     private readonly List<Collider2D> obstacles = new List<Collider2D>();
     private readonly List<Hazard> hazards = new List<Hazard>();
-    private readonly List<Vector2> meleeDestinations = new List<Vector2>();
+    private readonly List<Vector2> attackDestinations = new List<Vector2>();
     private readonly ContactFilter2D solidFilter = new ContactFilter2D { useTriggers = false };
     private readonly ContactFilter2D areaFilter = new ContactFilter2D { useTriggers = true };
 
@@ -144,7 +144,7 @@ public class NpcAoeMovement : MonoBehaviour
         }
         if (!hasRoute && isThreatened && Time.time < reactAt) return;
 
-        Boss target = attacks != null && attacks.isActiveAndEnabled && attacks.UsesMeleeRange ? attacks.TargetBoss : null;
+        Boss target = attacks != null && attacks.isActiveAndEnabled && attacks.HasAttackRange ? attacks.TargetBoss : null;
         if (target != null && (!target.isActiveAndEnabled || !target.IsFighting)) target = null;
         if (!hasRoute && !isThreatened && target == null) return;
 
@@ -156,7 +156,7 @@ public class NpcAoeMovement : MonoBehaviour
             approaching = false;
             hasRoute = false;
         }
-        bool needsApproach = target != null && !attacks.IsInMeleeRange(target, center, radius);
+        bool needsApproach = target != null && !attacks.IsInAttackRange(target, center, radius);
         if (!hasRoute && !isThreatened && !needsApproach) return;
 
         // Let the NPC commit to its mistaken stop until the attack resolves or is canceled.
@@ -176,7 +176,7 @@ public class NpcAoeMovement : MonoBehaviour
             needsPlan = false;
             nextPlanAt = Time.time + BlockedRetryInterval;
             if (isThreatened || (hasRoute && !approaching)) PlanEscape(center, radius, target);
-            else if (needsApproach) PlanMeleeApproach(target, center, radius);
+            else if (needsApproach) PlanApproach(target, center, radius);
             else hasRoute = false;
         }
 
@@ -246,7 +246,7 @@ public class NpcAoeMovement : MonoBehaviour
         float maxDistance = CollectHazards(start, radius);
         obstacles.Clear();
         EscapePriorities priorities = target != null
-            ? new EscapePriorities(target, attacks.MeleeReach, member.Role == PartyRole.Tank, health.CurrentHP, start, radius)
+            ? new EscapePriorities(target, attacks.AttackReach, member.Role == PartyRole.Tank, health.CurrentHP, start, radius)
             : default;
 
         Route best = new Route(start, start, start);
@@ -275,14 +275,14 @@ public class NpcAoeMovement : MonoBehaviour
         goingToCorner = route.FirstLeg > 0f;
     }
 
-    private void PlanMeleeApproach(Boss target, Vector2 start, float radius)
+    private void PlanApproach(Boss target, Vector2 start, float radius)
     {
         CollectHazards(start, radius);
         obstacles.Clear();
-        meleeDestinations.Clear();
+        attackDestinations.Clear();
         Bounds bounds = target.MeleeBounds;
         approachGoalCenter = bounds.center;
-        float reach = attacks.MeleeReach;
+        float reach = attacks.AttackReach;
         float desiredGap = reach - Mathf.Min(0.1f, reach / 2f);
         float bestLength = float.PositiveInfinity;
         Route best = default;
@@ -291,10 +291,10 @@ public class NpcAoeMovement : MonoBehaviour
         {
             float angle = i * (2f * Mathf.PI / DirectionCount);
             Vector2 direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-            // Find a point just inside melee reach along this ray from the boss's center.
+            // Find a point just inside attack range along this ray from the boss's center.
             float inner = 0f;
             float outer = ((Vector2)bounds.extents).magnitude + radius + reach;
-            for (int step = 0; step < 8; step++)
+            for (int step = 0; step < 10; step++)
             {
                 float distance = (inner + outer) / 2f;
                 if (target.MeleeDistance(approachGoalCenter + direction * distance, radius) < desiredGap)
@@ -304,8 +304,8 @@ public class NpcAoeMovement : MonoBehaviour
             }
 
             Vector2 end = approachGoalCenter + direction * outer;
-            if (!attacks.IsInMeleeRange(target, end, radius)) continue;
-            meleeDestinations.Add(end);
+            if (!attacks.IsInAttackRange(target, end, radius)) continue;
+            attackDestinations.Add(end);
             Collider2D blocker = ObstacleBetween(start, end, radius);
             if (blocker == null)
                 ConsiderApproach(new Route(start, start, end), radius, ref best, ref bestLength);
@@ -321,7 +321,7 @@ public class NpcAoeMovement : MonoBehaviour
                 if (Vector2.Distance(start, corner) >= bestLength || ObstacleBetween(start, corner, radius) != null)
                     continue;
 
-                foreach (Vector2 end in meleeDestinations)
+                foreach (Vector2 end in attackDestinations)
                 {
                     Route candidate = new Route(start, corner, end);
                     if (candidate.Length < bestLength && ObstacleBetween(corner, end, radius) == null)
@@ -629,35 +629,35 @@ public class NpcAoeMovement : MonoBehaviour
     private readonly struct EscapePriorities
     {
         private readonly Boss boss;
-        private readonly float meleeReach;
+        private readonly float attackReach;
         private readonly bool isTank;
         private readonly int currentHp;
-        private readonly bool startsInMelee;
+        private readonly bool startsInRange;
 
-        public EscapePriorities(Boss boss, float meleeReach, bool isTank, int currentHp, Vector2 start, float radius)
+        public EscapePriorities(Boss boss, float attackReach, bool isTank, int currentHp, Vector2 start, float radius)
         {
             this.boss = boss;
-            this.meleeReach = meleeReach;
+            this.attackReach = attackReach;
             this.isTank = isTank;
             this.currentHp = currentHp;
-            startsInMelee = boss.MeleeDistance(start, radius) <= meleeReach;
+            startsInRange = boss.MeleeDistance(start, radius) <= attackReach;
         }
 
         public int Rank(Route route, RouteRisk risk, float radius)
         {
             if (boss == null) return 0;
 
-            bool keepsMelee = boss.MeleeDistance(route.End, radius) <= meleeReach &&
-                (!startsInMelee || boss.MeleeDistance(route.Corner, radius) <= meleeReach);
+            bool keepsRange = boss.MeleeDistance(route.End, radius) <= attackReach &&
+                (!startsInRange || boss.MeleeDistance(route.Corner, radius) <= attackReach);
             if (!isTank)
             {
                 if (risk.Hits > 0) return 2;
-                return keepsMelee ? 0 : 1;
+                return keepsRange ? 0 : 1;
             }
 
-            // Compare all predicted hits against current HP before favoring melee uptime.
+            // Compare all predicted hits against current HP before favoring attack uptime.
             if (risk.Damage >= currentHp) return 4;
-            if (keepsMelee) return risk.Hits == 0 ? 0 : 1;
+            if (keepsRange) return risk.Hits == 0 ? 0 : 1;
             return risk.Hits == 0 ? 2 : 3;
         }
     }

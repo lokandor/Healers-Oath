@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: HymnOfWarding
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffect
   displayName: Hymn of Warding
+  description: Absorbs incoming damage. More stacks increase the shield's capacity.
   icon: {fileID: 21300000, guid: 036f6b36f2256594e913d9ed5eb2c340, type: 3}
   duration: 10
   isHarmful: 0

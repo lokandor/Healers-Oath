@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Stun
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffect
   displayName: Stun
+  description: Prevents movement and spellcasting. This effect cannot be dispelled.
   icon: {fileID: 0}
   duration: 2
   isHarmful: 1

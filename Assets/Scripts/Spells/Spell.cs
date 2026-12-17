@@ -13,13 +13,16 @@ public enum SpellTargetType
 [CreateAssetMenu(menuName = "Healer's Oath/Spell")]
 public class Spell : ScriptableObject
 {
+    public const float DefaultRange = 12f;
+
     [SerializeField] private string displayName;
     [SerializeField, TextArea(2, 4)] private string description;
     [SerializeField] private Sprite icon;
     [SerializeField, Min(0f)] private float cooldown;
     [SerializeField, Min(0)] private int manaCost;
     [SerializeField, Min(0f)] private float castTime;
-    [SerializeField, Min(0f)] private float range = 30f;
+    [SerializeField, Min(0f), Tooltip("Maximum distance in world units. Party spells with zero range use the default.")]
+    private float range = DefaultRange;
     [SerializeField] private SpellTargetType targetType = SpellTargetType.Single;
     [SerializeField, Min(0)] private int healAmount;
     [SerializeField, Min(0)] private int damageAmount;
@@ -33,7 +36,7 @@ public class Spell : ScriptableObject
     public float Cooldown => Mathf.Max(0f, cooldown);
     public int ManaCost => Mathf.Max(0, manaCost);
     public float CastTime => Mathf.Max(0f, castTime);
-    public float Range => Mathf.Max(0f, range);
+    public float Range => targetType == SpellTargetType.Party && range <= 0f ? DefaultRange : Mathf.Max(0f, range);
     public SpellTargetType TargetType => targetType;
     public int HealAmount => Mathf.Max(0, healAmount);
     public int DamageAmount => Mathf.Max(0, damageAmount);

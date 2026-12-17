@@ -2266,7 +2266,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: A short song that heals one ally. Better timing makes the heal stronger.
+  m_Text: ''
 --- !u!222 &259292776
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -2989,7 +2989,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Each successful note adds healing over time to one ally.
+  m_Text: ''
 --- !u!222 &321076889
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -4415,7 +4415,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 18 MANA  |  6s COOLDOWN
+  m_Text: ''
 --- !u!222 &504868441
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -4745,7 +4745,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Each successful note adds an absorb shield to one ally.
+  m_Text: ''
 --- !u!222 &536054335
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -4974,7 +4974,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Play an accurate phrase to revive a dead companion with 30% HP.
+  m_Text: ''
 --- !u!222 &554148133
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -5278,7 +5278,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Play the phrase accurately to remove one harmful effect from a target.
+  m_Text: ''
 --- !u!222 &613799902
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -6264,7 +6264,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 28 MANA  |  8s COOLDOWN
+  m_Text: ''
 --- !u!222 &698195393
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -6418,7 +6418,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 40 MANA  |  60s COOLDOWN
+  m_Text: ''
 --- !u!222 &710756436
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -6651,7 +6651,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 12 MANA  |  6s COOLDOWN
+  m_Text: ''
 --- !u!222 &724935269
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -6910,7 +6910,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Remove one dispellable harmful effect from an ally or yourself.
+  m_Text: ''
 --- !u!222 &805040665
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -8837,7 +8837,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 10 MANA  |  3s COOLDOWN
+  m_Text: ''
 --- !u!222 &961281074
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -8991,7 +8991,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: SONG  |  10s COOLDOWN
+  m_Text: ''
 --- !u!222 &973542216
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -9220,7 +9220,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: SONG  |  60s COOLDOWN
+  m_Text: ''
 --- !u!222 &996508001
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -9692,7 +9692,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Heal one ally for 10 HP each second over 6 seconds.
+  m_Text: ''
 --- !u!222 &1011147389
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -9872,7 +9872,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Return a dead companion to the fight with 30% HP.
+  m_Text: ''
 --- !u!222 &1032569364
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -10539,7 +10539,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Instant heal for 20 HP. Use it to answer sudden damage.
+  m_Text: ''
 --- !u!222 &1060983588
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -11532,7 +11532,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Restore 60 HP after a 2-second cast. Moving or crowd control cancels the cast.
+  m_Text: ''
 --- !u!222 &1147125572
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -14311,7 +14311,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 15 MANA  |  12s COOLDOWN
+  m_Text: ''
 --- !u!222 &1413058836
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -15552,7 +15552,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: SONG  |  3s COOLDOWN
+  m_Text: ''
 --- !u!222 &1557134351
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -15813,7 +15813,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 18 MANA  |  5s COOLDOWN  |  2s CAST
+  m_Text: ''
 --- !u!222 &1572477657
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -16350,7 +16350,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Keep the song going to heal the whole party; the tempo rises as you play.
+  m_Text: ''
 --- !u!222 &1623606102
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -16429,7 +16429,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: SONG  |  6s COOLDOWN
+  m_Text: ''
 --- !u!222 &1629944323
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -17362,7 +17362,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: A longer song for a large single-target heal. Accuracy increases its power.
+  m_Text: ''
 --- !u!222 &1736763370
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -17820,7 +17820,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Instantly restore 15 HP to every living party member.
+  m_Text: ''
 --- !u!222 &1804545150
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -18285,7 +18285,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: SONG  |  8s COOLDOWN
+  m_Text: ''
 --- !u!222 &1837096656
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -19269,7 +19269,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: SONG  |  8s COOLDOWN
+  m_Text: ''
 --- !u!222 &1972186318
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -19498,7 +19498,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: Shield one ally from the next 40 damage for up to 8 seconds.
+  m_Text: ''
 --- !u!222 &1981791989
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -20514,7 +20514,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: SONG  |  20s COOLDOWN
+  m_Text: ''
 --- !u!222 &2100996132
 CanvasRenderer:
   m_ObjectHideFlags: 0

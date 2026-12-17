@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: InfectedWound
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffect
   displayName: Infected Wound
+  description: Deals damage over time. Each stack increases the damage.
   icon: {fileID: 21300000, guid: 6c6aec7a466170a4bad88a7afba35922, type: 3}
   duration: 6
   isHarmful: 1

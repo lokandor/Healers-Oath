@@ -1,19 +1,24 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
-public class SpellSlotUI : MonoBehaviour
+public class SpellSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     [SerializeField] private SpellCaster caster;
     [SerializeField] private Spell spell;
     [SerializeField] private InputActionReference inputAction;
     [SerializeField] private Image spellImage;
     [SerializeField] private Text cooldownText;
+    [SerializeField] private Material insufficientManaMaterial;
 
     private Color readyColor;
     private Color cooldownColor;
+    private Material readyMaterial;
     private Spell displayedSpell;
     private int displayedSeconds = -1;
+    private TooltipHover tooltip;
 
     public Spell Spell => spell;
     public InputActionReference InputAction => inputAction;
@@ -30,7 +35,9 @@ public class SpellSlotUI : MonoBehaviour
         if (spellImage == null) spellImage = GetComponent<Image>();
         if (spellImage != null)
         {
+            tooltip = TooltipHover.AttachTo(spellImage);
             readyColor = spellImage.color;
+            readyMaterial = spellImage.material;
             float gray = readyColor.grayscale;
             cooldownColor = new Color(gray, gray, gray, readyColor.a);
         }
@@ -42,13 +49,20 @@ public class SpellSlotUI : MonoBehaviour
 
     private void OnEnable()
     {
+        UpdateTooltip();
         if (inputAction != null && inputAction.action != null) inputAction.action.Enable();
-        UpdateCooldownVisual();
+        UpdateCastVisuals();
     }
 
     private void OnDisable()
     {
-        if (spellImage != null) spellImage.color = readyColor;
+        if (caster != null) caster.EndRangePreview(this);
+        if (tooltip != null) tooltip.SetSpell(null, null);
+        if (spellImage != null)
+        {
+            spellImage.color = readyColor;
+            spellImage.material = readyMaterial;
+        }
         if (cooldownText != null) cooldownText.enabled = false;
     }
 
@@ -59,7 +73,20 @@ public class SpellSlotUI : MonoBehaviour
             caster.TryCast(spell);
 
         RefreshSpell();
-        UpdateCooldownVisual();
+    }
+
+    private void LateUpdate() => UpdateCastVisuals();
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (eventData is ExtendedPointerEventData inputEvent && !(inputEvent.device is Mouse)) return;
+        if (caster != null) caster.BeginRangePreview(this);
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        if (eventData is ExtendedPointerEventData inputEvent && !(inputEvent.device is Mouse)) return;
+        if (caster != null) caster.EndRangePreview(this);
     }
 
 #if UNITY_EDITOR
@@ -84,16 +111,33 @@ public class SpellSlotUI : MonoBehaviour
 
         displayedSpell = spell;
         if (spellImage != null) spellImage.sprite = displayedSpell != null ? displayedSpell.Icon : null;
+        UpdateTooltip();
     }
 
-    private void UpdateCooldownVisual()
+    private void UpdateTooltip()
+    {
+        if (tooltip == null || !isActiveAndEnabled) return;
+
+        tooltip.SetSpell(displayedSpell, caster);
+    }
+
+    private void UpdateCastVisuals()
     {
         float remaining = 0f;
+        bool insufficientMana = false;
         if (caster != null && displayedSpell != null)
+        {
             remaining = Mathf.Max(caster.GetCooldownRemaining(displayedSpell), caster.GlobalCooldownRemaining);
+            insufficientMana = !caster.CanAffordMana(displayedSpell);
+        }
 
         bool coolingDown = remaining > 0f;
-        if (spellImage != null) spellImage.color = coolingDown ? cooldownColor : readyColor;
+        if (spellImage != null)
+        {
+            spellImage.material = insufficientMana && insufficientManaMaterial != null
+                ? insufficientManaMaterial : readyMaterial;
+            spellImage.color = coolingDown ? cooldownColor : readyColor;
+        }
         if (cooldownText == null) return;
 
         cooldownText.enabled = coolingDown;

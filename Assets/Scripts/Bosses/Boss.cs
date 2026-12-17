@@ -5,6 +5,8 @@ using UnityEngine;
 [RequireComponent(typeof(Health))]
 public class Boss : MonoBehaviour
 {
+    private const float InstantTargetHighlightDuration = 0.45f;
+
     [SerializeField] private BossData data;
     [SerializeField, Tooltip("Preferred target for tank-targeted abilities.")]
     private Health tank;
@@ -50,6 +52,7 @@ public class Boss : MonoBehaviour
     private float fightStartedAt;
     private float nextAbilityAt;
     private readonly Dictionary<BossAbility, float> readyAt = new Dictionary<BossAbility, float>();
+    private readonly Dictionary<Health, float> targetHighlightEndsAt = new Dictionary<Health, float>();
 
     private string castName;
     private float castEndsAt;
@@ -107,6 +110,7 @@ public class Boss : MonoBehaviour
 
     private void OnDisable()
     {
+        targetHighlightEndsAt.Clear();
         if (feedback != null) feedback.HoldShake(0f);
     }
 
@@ -177,6 +181,7 @@ public class Boss : MonoBehaviour
             {
                 targets = ChooseTargets(ability);
             }
+            HighlightTargets(ability, targets, telegraphTime);
             // casts already show on the cast bar
             if (wave == 0 && telegraphTime <= 0f && ability.announce) Announce(ability, targets);
             // instant attacks lunge at the first target
@@ -223,6 +228,35 @@ public class Boss : MonoBehaviour
     }
 
     // Targets
+
+    internal bool IsHighlightingTarget(Health target)
+    {
+        return isActiveAndEnabled && IsFighting && target != null && target.isActiveAndEnabled
+            && target.CurrentHP > 0 && targetHighlightEndsAt.TryGetValue(target, out float endTime)
+            && Time.time < endTime;
+    }
+
+    private void HighlightTargets(BossAbility ability, List<Health> targets, float castTime)
+    {
+        float endTime = Time.time + (castTime > 0f ? castTime : InstantTargetHighlightDuration);
+        if (ability.shape == AoeShape.None || ability.placement == AoePlacement.OnTargets)
+        {
+            foreach (Health target in targets) HighlightTarget(target, endTime);
+        }
+        else if (ability.placement == AoePlacement.AtBoss && targets.Count > 0
+            && (ability.shape == AoeShape.Cone || ability.shape == AoeShape.Line))
+        {
+            HighlightTarget(targets[0], endTime);
+        }
+    }
+
+    private void HighlightTarget(Health target, float endTime)
+    {
+        if (target == null) return;
+
+        if (!targetHighlightEndsAt.TryGetValue(target, out float currentEnd) || endTime > currentEnd)
+            targetHighlightEndsAt[target] = endTime;
+    }
 
     private Health ChooseMeleeTarget(float range)
     {

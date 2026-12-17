@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: Ballad
   m_EditorClassIdentifier: Assembly-CSharp::Spell
   displayName: Ballad
-  description: A longer song for a large single-target heal. Accuracy increases its power.
+  description: A longer song for a large single-target heal. Better timing restores more health.
   icon: {fileID: 21300000, guid: 84c893a2d55f44b389da64502538725c, type: 3}
   cooldown: 6
   manaCost: 0
   castTime: 0
-  range: 30
+  range: 12
   targetType: 0
   healAmount: 70
   damageAmount: 0

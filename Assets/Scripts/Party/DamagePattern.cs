@@ -24,6 +24,8 @@ public class DamagePattern : MonoBehaviour
     [SerializeField, Min(0f)] private float initialDelay = 1f;
     [SerializeField, Min(0.1f), Tooltip("Distance from this unit's hitbox to the boss's footprint for melee attacks.")]
     private float meleeReach = 0.75f;
+    [SerializeField, Min(0.1f), Tooltip("Maximum distance from a ranged unit's hitbox to the boss's footprint.")]
+    private float rangedReach = 8f;
     [SerializeField] private List<Attack> attacks = new List<Attack>
     {
         new Attack { name = "Basic Attack", damage = 10, weight = 9f },
@@ -37,8 +39,8 @@ public class DamagePattern : MonoBehaviour
     private Health bossHealth;
     private float nextAttackAt;
 
-    internal bool UsesMeleeRange => ownMember != null && (ownMember.Role == PartyRole.Tank || ownMember.Role == PartyRole.MeleeDps);
-    internal float MeleeReach => meleeReach;
+    internal bool HasAttackRange => ownMember != null && ownMember.Role != PartyRole.Healer;
+    internal float AttackReach => ownMember.Role == PartyRole.RangedDps ? rangedReach : meleeReach;
     internal Boss TargetBoss
     {
         get
@@ -52,8 +54,8 @@ public class DamagePattern : MonoBehaviour
         }
     }
 
-    internal bool IsInMeleeRange(Boss target, Vector2 center, float radius)
-        => target.MeleeDistance(center, radius) <= meleeReach;
+    internal bool IsInAttackRange(Boss target, Vector2 center, float radius)
+        => target.MeleeDistance(center, radius) <= AttackReach;
 
     private void Awake()
     {
@@ -76,7 +78,7 @@ public class DamagePattern : MonoBehaviour
         if (Time.time < nextAttackAt || !CanAct()) return;
         Boss target = TargetBoss;
         if (target == null || bossHealth == null || bossHealth.CurrentHP <= 0) return;
-        if (UsesMeleeRange && target.MeleeDistance(ownMember.CombatHitbox) > meleeReach) return;
+        if (HasAttackRange && target.MeleeDistance(ownMember.CombatHitbox) > AttackReach) return;
 
         Attack attack = ChooseAttack();
         if (attack == null) return;

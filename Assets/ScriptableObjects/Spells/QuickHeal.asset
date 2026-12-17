@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: QuickHeal
   m_EditorClassIdentifier: Assembly-CSharp::Spell
   displayName: Quick Heal
-  description: Instant heal for 20 HP. Use it to answer sudden damage.
+  description: Instantly heals one target.
   icon: {fileID: 21300000, guid: e20dc36b7e8f44d18fd7d2492548166f, type: 3}
   cooldown: 3
   manaCost: 10
   castTime: 0
-  range: 30
+  range: 12
   targetType: 0
   healAmount: 20
   damageAmount: 0

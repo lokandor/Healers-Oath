@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Chill
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffect
   displayName: Chill
+  description: Reduces casting speed. Each stack makes casting slower.
   icon: {fileID: 0}
   duration: 8
   isHarmful: 1

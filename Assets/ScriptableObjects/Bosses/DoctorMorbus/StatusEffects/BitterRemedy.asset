@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: BitterRemedy
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffect
   displayName: Bitter Remedy
+  description: Reduces healing received by half.
   icon: {fileID: 0}
   duration: 10
   isHarmful: 1

@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: Lullaby
   m_EditorClassIdentifier: Assembly-CSharp::Spell
   displayName: Lullaby
-  description: Each successful note adds healing over time to one ally.
+  description: Each successful note adds a stack of healing over time to the target.
   icon: {fileID: 21300000, guid: 181e15475a264cf2b9a78f651773da36, type: 3}
   cooldown: 8
   manaCost: 0
   castTime: 0
-  range: 30
+  range: 12
   targetType: 0
   healAmount: 0
   damageAmount: 0
