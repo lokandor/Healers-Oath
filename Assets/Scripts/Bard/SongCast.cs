@@ -48,6 +48,7 @@ public class SongCast : MonoBehaviour
     private float score;
     private float power = 1f;
     private bool paused;
+    private int stoppedFrame = -1;
 
     public SongSpell Spell { get; private set; }
     public bool Active => Spell != null;
@@ -69,6 +70,11 @@ public class SongCast : MonoBehaviour
     public float SummaryAt { get; private set; } = -10f;
 
     private double BeatsPerSecond => Tempo * caster.CastSpeed / 60.0;
+    internal bool IsMoving => movement != null && movement.IsMoving;
+
+    // A note press belongs to the song even if the song ends on that frame.
+    internal bool AllowsSpellShortcut(Spell spell) =>
+        stoppedFrame != Time.frameCount && (!Active || (Endless && Spell == spell));
 
     private void Awake()
     {
@@ -101,7 +107,6 @@ public class SongCast : MonoBehaviour
         lastClock = Clock();
         paused = false;
         lanes.ClearPresses();
-        if (movement != null) movement.HeldInPlace = true;
     }
 
     public void Cancel()
@@ -133,12 +138,12 @@ public class SongCast : MonoBehaviour
 
     private void Stop()
     {
+        stoppedFrame = Time.frameCount;
         Spell = null;
         target = null;
         notes.Clear();
         power = 1f;
         songAudio.StopScheduledBeats();
-        if (movement != null) movement.HeldInPlace = false;
     }
 
     private void OnDisable() => Cancel();
@@ -162,6 +167,14 @@ public class SongCast : MonoBehaviour
         {
             paused = false;
             nextTick = (int)Math.Ceiling(Beat);
+        }
+        if (IsMoving)
+        {
+            // Encore and per-note spells can already have applied their effects.
+            if (Endless || (Spell.Scaling == SongScaling.PerNote && Hits > 0))
+                caster.StartCooldown(Spell);
+            Cancel();
+            return;
         }
         if (!caster.CanKeepCasting)
         {

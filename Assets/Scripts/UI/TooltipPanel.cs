@@ -134,8 +134,11 @@ public class TooltipPanel : MonoBehaviour
 
     private static string GetSpellDetails(Spell spell)
     {
-        string range = spell.TargetType == SpellTargetType.Self ? "Range: Self" : $"Range: {spell.Range:g} units";
+        string range = spell.RequiresGroundTarget ? $"Cast range to center: {spell.Range:g} units"
+            : spell.TargetType == SpellTargetType.Self ? "Range: Self" : $"Range: {spell.Range:g} units";
         var lines = new List<string>(4) { range };
+        if (spell.RequiresGroundTarget)
+            lines.Add($"Area radius: {spell.GroundRadius:g} units");
         if (!(spell is SongSpell) && spell.CastTime > 0f)
             lines.Add($"Base cast time: {spell.CastTime:g}s");
         string effects = SpellEffectText.Format(spell, "\n");

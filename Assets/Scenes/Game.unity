@@ -1452,6 +1452,7 @@ MonoBehaviour:
   globalCooldownDuration: 1.5
   partyRoot: {fileID: 1476265608}
   selfHealth: {fileID: 1027680638}
+  groundTargetMaterial: {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
 --- !u!114 &1025434157
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3006,7 +3007,9 @@ MonoBehaviour:
 
     4 Protective Ward | 5 Party Heal | Q Dispel | E Revive
 
-    Aim: hover a frame, else your clicked target, else yourself.
+    Single-target spells aim at the hovered frame, selected ally, or you.
+
+    Party Heal: press 5 to aim, left-click to cast, right-click to cancel.
 
     E Revive: hover a dead frame (30% HP, 60s cooldown).
 
@@ -4387,7 +4390,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 15, y: -15}
-  m_SizeDelta: {x: 510, y: 140}
+  m_SizeDelta: {x: 510, y: 210}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &2117943431
 MonoBehaviour:

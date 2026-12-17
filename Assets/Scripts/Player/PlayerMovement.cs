@@ -9,63 +9,56 @@ public class PlayerMovement : MonoBehaviour
 
     private Rigidbody2D body;
     private CrowdControl crowdControl;
+    private Health health;
     private InputAction moveAction;
     private Vector2 input;
 
     private Vector2 knockbackVelocity;
     private float knockbackEndTime;
 
-    // True while the player walks on their own (not while rooted, stunned or knocked back).
-    // Spells with a cast time check this and cancel the cast when it becomes true.
-    public bool IsMoving { get; private set; }
+    // Read the current input so cast interruption does not depend on Update order.
+    public bool IsMoving => isActiveAndEnabled && !IsDead && !PauseMenu.IsPaused
+        && Time.time >= knockbackEndTime && crowdControl.CanMove && ReadMoveInput() != Vector2.zero;
 
-    // Set while the Bard plays a song: the move keys play notes instead.
-    // When released, keys still held from the song are ignored until let go.
-    public bool HeldInPlace
-    {
-        get => heldInPlace;
-        set
-        {
-            if (heldInPlace && !value) waitForKeyRelease = true;
-            heldInPlace = value;
-        }
-    }
-
-    private bool heldInPlace;
-    private bool waitForKeyRelease;
+    private bool IsDead => health != null && health.CurrentHP <= 0;
 
     private void Awake()
     {
         body = GetComponent<Rigidbody2D>();
         crowdControl = GetComponent<CrowdControl>();
+        health = GetComponentInChildren<Health>(true);
+        if (health != null) health.Died += StopOnDeath;
 
         // "Move" action from Assets/Settings/InputSystem_Actions (WASD, arrow keys, gamepad stick).
         moveAction = InputSystem.actions.FindAction("Player/Move");
     }
 
+    private void OnDestroy()
+    {
+        if (health != null) health.Died -= StopOnDeath;
+    }
+
+    private void StopOnDeath(Health _)
+    {
+        input = Vector2.zero;
+        knockbackEndTime = 0f;
+        body.linearVelocity = Vector2.zero;
+    }
+
     private void Update()
     {
-        if (PauseMenu.IsPaused || HeldInPlace)
-        {
-            input = Vector2.zero;
-            IsMoving = false;
-            return;
-        }
-
-        input = moveAction.ReadValue<Vector2>();
-        if (waitForKeyRelease)
-        {
-            if (input != Vector2.zero) input = Vector2.zero;
-            else waitForKeyRelease = false;
-        }
-
-        bool knockedBack = Time.time < knockbackEndTime;
-        IsMoving = input != Vector2.zero && crowdControl.CanMove && !knockedBack;
+        input = IsDead || PauseMenu.IsPaused ? Vector2.zero : ReadMoveInput();
     }
+
+    private Vector2 ReadMoveInput() => moveAction.ReadValue<Vector2>();
 
     private void FixedUpdate()
     {
-        if (Time.time < knockbackEndTime)
+        if (IsDead)
+        {
+            body.linearVelocity = Vector2.zero;
+        }
+        else if (Time.time < knockbackEndTime)
         {
             // Being knocked back: ignore the keys.
             body.linearVelocity = knockbackVelocity;
@@ -84,6 +77,7 @@ public class PlayerMovement : MonoBehaviour
     // Pushes the player `distance` units in `direction` over `seconds`. Walls stop the push.
     public void Knockback(Vector2 direction, float distance, float seconds)
     {
+        if (IsDead) return;
         knockbackVelocity = direction.normalized * (distance / seconds);
         knockbackEndTime = Time.time + seconds;
     }

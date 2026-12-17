@@ -26,10 +26,15 @@ public enum SpellCastFailure
 public class SpellCaster : MonoBehaviour
 {
     public const int SlotCount = 7;
+    private const float GroundIndicatorWidth = 0.1f;
+    private const int GroundIndicatorSegments = 64;
+    private static readonly Color GroundInRangeColor = new Color(0.35f, 1f, 0.65f);
+    private static readonly Color GroundOutOfRangeColor = new Color(1f, 0.35f, 0.25f);
 
     [SerializeField, Min(0f)] private float globalCooldownDuration = 1.5f;
     [SerializeField] private Transform partyRoot;
     [SerializeField] private Health selfHealth;
+    [SerializeField] private Material groundTargetMaterial;
 
     private readonly Dictionary<Spell, float> cooldownEndsAt = new Dictionary<Spell, float>();
     private readonly List<Health> resolvedTargets = new List<Health>();
@@ -45,6 +50,10 @@ public class SpellCaster : MonoBehaviour
     private SpellSlotUI rangePreviewSlot;
     private SpriteRenderer selectedSprite;
     private Color selectedSpriteColor;
+    private Spell pendingGroundSpell;
+    private int groundAimStartedFrame;
+    private LineRenderer groundTargetIndicator;
+    private float groundIndicatorRadius = -1f;
 
     public event Action<Spell> SpellCast;
 
@@ -68,10 +77,77 @@ public class SpellCaster : MonoBehaviour
         if (selfHealth == null) selfHealth = GetComponentInChildren<Health>();
     }
 
-    private void Update()
+    private void LateUpdate()
     {
-        if (PauseMenu.IsPaused) return;
-        UpdateTargetSelection();
+        if (pendingGroundSpell == null)
+        {
+            if (!PauseMenu.IsPaused) UpdateTargetSelection();
+            return;
+        }
+
+        Mouse mouse = Mouse.current;
+        if (PauseMenu.IsPaused || !CanKeepCasting || mouse == null || mouse.rightButton.wasPressedThisFrame)
+        {
+            CancelGroundTargeting();
+            return;
+        }
+
+        Camera camera = Camera.main;
+        var ground = new Plane(Vector3.forward, transform.position);
+        Ray ray = camera != null ? camera.ScreenPointToRay(mouse.position.ReadValue()) : default;
+        if (camera == null || !ground.Raycast(ray, out float distance))
+        {
+            if (groundTargetIndicator != null) groundTargetIndicator.enabled = false;
+            return;
+        }
+
+        Vector3 position = ray.GetPoint(distance);
+        ShowGroundTargetIndicator(position, pendingGroundSpell.GroundRadius,
+            IsWithinRange((Vector2)position, pendingGroundSpell.Range));
+
+        if (groundAimStartedFrame == Time.frameCount || !mouse.leftButton.wasPressedThisFrame) return;
+        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(mouse.deviceId)) return;
+
+        TryCast(pendingGroundSpell, null, (Vector2)position, out _);
+    }
+
+    private void ShowGroundTargetIndicator(Vector3 position, float radius, bool inRange)
+    {
+        if (groundTargetIndicator == null)
+        {
+            var marker = new GameObject("Ground Target Indicator");
+            marker.transform.SetParent(transform, true);
+            groundTargetIndicator = marker.AddComponent<LineRenderer>();
+            groundTargetIndicator.sharedMaterial = groundTargetMaterial;
+            groundTargetIndicator.useWorldSpace = false;
+            groundTargetIndicator.alignment = LineAlignment.TransformZ;
+            groundTargetIndicator.loop = true;
+            groundTargetIndicator.widthMultiplier = GroundIndicatorWidth;
+            groundTargetIndicator.sortingOrder = -40;
+            groundTargetIndicator.positionCount = GroundIndicatorSegments;
+            groundIndicatorRadius = -1f;
+        }
+
+        if (groundIndicatorRadius != radius)
+        {
+            for (int i = 0; i < GroundIndicatorSegments; i++)
+            {
+                float angle = 2f * Mathf.PI * i / GroundIndicatorSegments;
+                groundTargetIndicator.SetPosition(i, new Vector3(Mathf.Cos(angle), Mathf.Sin(angle), 0f) * radius);
+            }
+            groundIndicatorRadius = radius;
+        }
+
+        groundTargetIndicator.startColor = groundTargetIndicator.endColor =
+            inRange ? GroundInRangeColor : GroundOutOfRangeColor;
+        groundTargetIndicator.transform.position = position;
+        groundTargetIndicator.enabled = true;
+    }
+
+    private void CancelGroundTargeting()
+    {
+        pendingGroundSpell = null;
+        if (groundTargetIndicator != null) groundTargetIndicator.enabled = false;
     }
 
     private void OnDisable()
@@ -150,6 +226,8 @@ public class SpellCaster : MonoBehaviour
 
     public bool TryCast(Spell spell)
     {
+        if (songCast != null && !songCast.AllowsSpellShortcut(spell)) return false;
+
         Health primaryTarget = null;
         if (spell != null && spell.TargetType == SpellTargetType.Single)
             primaryTarget = ResolvePreferredTarget(GetHoveredTarget());
@@ -165,9 +243,13 @@ public class SpellCaster : MonoBehaviour
         return IsLiving(selfHealth) ? selfHealth : null;
     }
 
-    public bool TryCast(Spell spell, Health primaryTarget, out SpellCastFailure failure)
+    public bool TryCast(Spell spell, Health primaryTarget, out SpellCastFailure failure) =>
+        TryCast(spell, primaryTarget, null, out failure);
+
+    private bool TryCast(Spell spell, Health primaryTarget, Vector2? groundTarget, out SpellCastFailure failure)
     {
-        if (spell != null && songCast != null && songCast.Spell == spell
+        if (!PauseMenu.IsPaused && spell != null && songCast != null && songCast.Spell == spell
+            && !songCast.IsMoving
             && songCast.Spell.Scaling == SongScaling.Endless)
         {
             songCast.Finish();
@@ -175,12 +257,20 @@ public class SpellCaster : MonoBehaviour
             return true;
         }
 
-        if (!PrepareCast(spell, primaryTarget, out failure))
+        if (!PrepareCast(spell, primaryTarget, groundTarget, out failure))
         {
             if (failure == SpellCastFailure.OutOfMana && mana != null) mana.ShowOutOfMana();
             return false;
         }
 
+        if (spell.RequiresGroundTarget && !groundTarget.HasValue)
+        {
+            pendingGroundSpell = spell;
+            groundAimStartedFrame = Time.frameCount;
+            return true;
+        }
+
+        CancelGroundTargeting();
         if (spell is SongSpell song && songCast != null)
         {
             songCast.Begin(song, primaryTarget);
@@ -188,7 +278,7 @@ public class SpellCaster : MonoBehaviour
         }
         if (spell.CastTime > 0f)
         {
-            timedCast.Begin(spell, primaryTarget);
+            timedCast.Begin(spell, primaryTarget, groundTarget);
             return true;
         }
 
@@ -196,10 +286,10 @@ public class SpellCaster : MonoBehaviour
     }
 
     // Ends a cast that took time. Songs start their cooldown even when nothing is left to affect.
-    public bool FinishCast(Spell spell, Health primaryTarget, float scale)
+    public bool FinishCast(Spell spell, Health primaryTarget, float scale, Vector2? groundTarget = null)
     {
         resolvedTargets.Clear();
-        if (ResolveTargets(spell, primaryTarget, out _)) return CompleteCast(spell, scale, out _);
+        if (ResolveTargets(spell, primaryTarget, out _, groundTarget)) return CompleteCast(spell, scale, out _);
         if (spell is SongSpell) StartCooldown(spell);
         return false;
     }
@@ -248,7 +338,7 @@ public class SpellCaster : MonoBehaviour
         return true;
     }
 
-    private void StartCooldown(Spell spell)
+    internal void StartCooldown(Spell spell)
     {
         float now = Time.time;
         cooldownEndsAt[spell] = now + spell.Cooldown;
@@ -257,16 +347,17 @@ public class SpellCaster : MonoBehaviour
 
     public void CancelCast()
     {
+        CancelGroundTargeting();
         if (timedCast != null) timedCast.Cancel();
         if (songCast != null) songCast.Cancel();
     }
 
     public bool CanCast(Spell spell, Health primaryTarget, out SpellCastFailure failure)
     {
-        return PrepareCast(spell, primaryTarget, out failure);
+        return PrepareCast(spell, primaryTarget, null, out failure);
     }
 
-    private bool PrepareCast(Spell spell, Health primaryTarget, out SpellCastFailure failure)
+    private bool PrepareCast(Spell spell, Health primaryTarget, Vector2? groundTarget, out SpellCastFailure failure)
     {
         resolvedTargets.Clear();
 
@@ -291,7 +382,8 @@ public class SpellCaster : MonoBehaviour
             failure = SpellCastFailure.CasterDead;
             return false;
         }
-        if (crowdControl != null && !crowdControl.CanCast)
+        if ((crowdControl != null && !crowdControl.CanCast)
+            || (spell is SongSpell && songCast != null && songCast.IsMoving))
         {
             failure = SpellCastFailure.CastingBlocked;
             return false;
@@ -307,17 +399,39 @@ public class SpellCaster : MonoBehaviour
             return false;
         }
 
-        if (!ResolveTargets(spell, primaryTarget, out failure)) return false;
+        if ((!spell.RequiresGroundTarget || groundTarget.HasValue)
+            && !ResolveTargets(spell, primaryTarget, out failure, groundTarget)) return false;
         if (!CanAffordMana(spell))
         {
             failure = SpellCastFailure.OutOfMana;
             return false;
         }
+        failure = SpellCastFailure.None;
         return true;
     }
 
-    private bool ResolveTargets(Spell spell, Health primaryTarget, out SpellCastFailure failure)
+    private bool ResolveTargets(Spell spell, Health primaryTarget, out SpellCastFailure failure,
+        Vector2? groundTarget = null)
     {
+        if (spell.RequiresGroundTarget)
+        {
+            if (!groundTarget.HasValue)
+            {
+                failure = SpellCastFailure.InvalidTarget;
+                return false;
+            }
+            if (!IsWithinRange(groundTarget.Value, spell.Range))
+            {
+                failure = SpellCastFailure.OutOfRange;
+                return false;
+            }
+
+            CollectPartyTargets(spell.GroundRadius, groundTarget.Value);
+            // A valid ground placement commits the cast even if the circle is empty.
+            failure = SpellCastFailure.None;
+            return true;
+        }
+
         switch (spell.TargetType)
         {
             case SpellTargetType.Single:
@@ -378,7 +492,7 @@ public class SpellCaster : MonoBehaviour
         return true;
     }
 
-    private void CollectPartyTargets(float range)
+    private void CollectPartyTargets(float radius, Vector2? groundCenter = null)
     {
         partyCandidates.Clear();
         if (partyRoot != null)
@@ -395,23 +509,31 @@ public class SpellCaster : MonoBehaviour
             }
         }
 
-        AddPartyTarget(selfHealth, range);
+        Vector2 center = groundCenter ?? (Vector2)transform.position;
+        float radiusSquared = radius * radius;
+        if (groundCenter.HasValue)
+            AddPartyTarget(selfHealth, center, radiusSquared);
+        else if (IsLiving(selfHealth))
+            resolvedTargets.Add(selfHealth);
+
         foreach (Health candidate in partyCandidates)
-            AddPartyTarget(candidate, range);
+            AddPartyTarget(candidate, center, radiusSquared);
     }
 
-    private void AddPartyTarget(Health target, float range)
+    private void AddPartyTarget(Health target, Vector2 center, float radiusSquared)
     {
         if (!IsLiving(target) || resolvedTargets.Contains(target)) return;
-        if (!IsWithinRange(target, range)) return;
+        if (((Vector2)target.transform.position - center).sqrMagnitude > radiusSquared) return;
         resolvedTargets.Add(target);
     }
 
     private bool IsWithinRange(Health target, float range)
     {
-        return target != null && (target == selfHealth
-            || ((Vector2)(target.transform.position - transform.position)).sqrMagnitude <= range * range);
+        return target != null && (target == selfHealth || IsWithinRange((Vector2)target.transform.position, range));
     }
+
+    private bool IsWithinRange(Vector2 position, float range) =>
+        (position - (Vector2)transform.position).sqrMagnitude <= range * range;
 
     private static bool IsLiving(Health health)
     {

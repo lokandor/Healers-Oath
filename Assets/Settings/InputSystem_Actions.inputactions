@@ -190,18 +190,7 @@
                 {
                     "name": "",
                     "id": "a2a9f8a9-1a9c-4e33-9283-c051779552bc",
-                    "path": "<Keyboard>/a",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Keyboard&Mouse",
-                    "action": "LaneLeft",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "13b6c006-ba5e-42da-8f7e-ff192d861dfa",
-                    "path": "<Keyboard>/leftArrow",
+                    "path": "<Keyboard>/1",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
@@ -223,18 +212,7 @@
                 {
                     "name": "",
                     "id": "1e6f9da1-929d-4850-9cbf-6462cd516d9d",
-                    "path": "<Keyboard>/s",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Keyboard&Mouse",
-                    "action": "LaneDown",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "3ed6942b-60f2-4862-9269-82d57894bbc2",
-                    "path": "<Keyboard>/downArrow",
+                    "path": "<Keyboard>/2",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
@@ -256,18 +234,7 @@
                 {
                     "name": "",
                     "id": "9e9e0284-ea8f-41a7-bebd-ed7bd15c9569",
-                    "path": "<Keyboard>/w",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Keyboard&Mouse",
-                    "action": "LaneUp",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "f93b568a-3d8a-453f-82d4-3dfc6ba1cf23",
-                    "path": "<Keyboard>/upArrow",
+                    "path": "<Keyboard>/3",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
@@ -289,18 +256,7 @@
                 {
                     "name": "",
                     "id": "c6d08dff-2158-4c15-bd51-11f682bada4d",
-                    "path": "<Keyboard>/d",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": ";Keyboard&Mouse",
-                    "action": "LaneRight",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "ef31bedf-518e-4d50-b537-55ef0dc1757c",
-                    "path": "<Keyboard>/rightArrow",
+                    "path": "<Keyboard>/4",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",

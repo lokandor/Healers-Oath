@@ -7,6 +7,7 @@ public class TimedCast : MonoBehaviour
     private PlayerMovement movement;
     private Spell spell;
     private Health target;
+    private Vector2? groundTarget;
     private float progress;
     private Vector3 startPosition;
 
@@ -21,10 +22,11 @@ public class TimedCast : MonoBehaviour
         movement = GetComponent<PlayerMovement>();
     }
 
-    public void Begin(Spell newSpell, Health newTarget)
+    public void Begin(Spell newSpell, Health newTarget, Vector2? newGroundTarget = null)
     {
         spell = newSpell;
         target = newTarget;
+        groundTarget = newGroundTarget;
         progress = 0f;
         startPosition = transform.position;
     }
@@ -33,6 +35,7 @@ public class TimedCast : MonoBehaviour
     {
         spell = null;
         target = null;
+        groundTarget = null;
         progress = 0f;
     }
 
@@ -51,7 +54,8 @@ public class TimedCast : MonoBehaviour
 
         Spell completed = spell;
         Health completedTarget = target;
+        Vector2? completedGroundTarget = groundTarget;
         Cancel();
-        caster.FinishCast(completed, completedTarget, 1f);
+        caster.FinishCast(completed, completedTarget, 1f, completedGroundTarget);
     }
 }
