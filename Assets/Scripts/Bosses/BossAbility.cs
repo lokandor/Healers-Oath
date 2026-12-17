@@ -9,6 +9,8 @@ public enum AoePlacement { AtBoss, OnTargets, RandomInArena }
 public class BossAbility : ScriptableObject
 {
     public string displayName = "Attack";
+    [Tooltip("Instant abilities: briefly show the name and target under the boss. Turn off for the auto attack.")]
+    public bool announce = true;
     [Min(0f), Tooltip("0 = instant. Telegraphs stay on the ground for the whole cast.")]
     public float castTime;
     [Min(0f)] public float cooldown = 5f;
@@ -21,9 +23,13 @@ public class BossAbility : ScriptableObject
     [Min(0), Tooltip("Mana removed from the healer on hit.")]
     public int manaDrain;
     public List<StatusEffect> statusEffects = new List<StatusEffect>();
+    [Min(0), Tooltip("The boss heals this % of the damage the ability deals. 100 = all of it.")]
+    public int healsBossPercent;
 
     [Header("Targets")]
     public BossTarget target;
+    [Range(0f, 100f), Tooltip("Only targets members below this HP %. The ability waits until someone qualifies. 0 = no limit.")]
+    public float targetsBelowHealthPercent;
     [Min(0f), Tooltip("For tank-targeted abilities, maximum gap between the boss and target hitboxes. Zero leaves targeting unrestricted.")]
     public float meleeRange;
     internal bool RequiresMeleeTarget => target == BossTarget.Tank && meleeRange > 0f;
@@ -50,12 +56,27 @@ public class BossAbility : ScriptableObject
     public int waves = 1;
     [Min(0f)] public float waveInterval = 1f;
 
-    public void Hit(Health target)
+    private static readonly Color HitColor = new Color(1f, 0.15f, 0.15f);
+
+    // boss is only needed for lifesteal
+    public void Hit(Health target, Health boss = null)
     {
+        int hpBefore = target.CurrentHP;
         if (damageMode == DamagePattern.DamageMode.PercentOfMaxHealth)
             target.DamagePercent(damage);
         else
             target.Damage(damage);
+
+        int dealt = hpBefore - target.CurrentHP;
+        // party blinks red and shakes when hit
+        if (dealt > 0 && target.TryGetComponent(out PartyMember _))
+        {
+            SpriteFeedback feedback = SpriteFeedback.On(target);
+            feedback.Flash(HitColor, 0.25f);
+            feedback.Shake(0.2f, 0.1f);
+        }
+        if (boss != null && healsBossPercent > 0 && dealt > 0)
+            boss.Heal(Mathf.Max(1, Mathf.RoundToInt(dealt * healsBossPercent / 100f)));
 
         if (target.CurrentHP <= 0) return;
 

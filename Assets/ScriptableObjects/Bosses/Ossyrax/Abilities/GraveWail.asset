@@ -10,20 +10,24 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8ee78514b1304d289aaf1f815a1e762b, type: 3}
-  m_Name: Gnaw
+  m_Name: GraveWail
   m_EditorClassIdentifier: Assembly-CSharp::BossAbility
-  displayName: Gnaw
-  castTime: 0
-  cooldown: 2
-  firstUseAfter: 0
+  displayName: Grave Wail
+  announce: 1
+  castTime: 2.5
+  cooldown: 18
+  firstUseAfter: 8
   damageMode: 0
-  damage: 8
+  damage: 15
+  manaDrain: 0
   statusEffects: []
-  target: 0
-  meleeRange: 0.9
+  healsBossPercent: 0
+  target: 4
+  targetsBelowHealthPercent: 0
+  meleeRange: 0
   shape: 0
-  placement: 0
-  radius: 2
+  placement: 1
+  radius: 1.5
   innerRadius: 1
   coneAngle: 90
   lineLength: 10

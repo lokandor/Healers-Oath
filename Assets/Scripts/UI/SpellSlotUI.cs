@@ -119,7 +119,7 @@ public class SpellSlotUI : MonoBehaviour
         rect.offsetMax = Vector2.zero;
 
         cooldownText = label.AddComponent<Text>();
-        cooldownText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        cooldownText.font = GameFont.Font;
         cooldownText.fontSize = 28;
         cooldownText.fontStyle = FontStyle.Bold;
         cooldownText.alignment = TextAnchor.MiddleCenter;

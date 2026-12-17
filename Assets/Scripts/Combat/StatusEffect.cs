@@ -36,4 +36,15 @@ public class StatusEffect : ScriptableObject
 
     [Range(-90, 200), Tooltip("Spell mana cost change per stack, in percent.")]
     public int manaCostPercentPerStack;
+
+    [Range(-100, 100), Tooltip("Healing received change per stack, in percent. -50 = heals do half.")]
+    public int healingReceivedPercentPerStack;
+
+    [Min(0), Tooltip("The unit dies when the effect reaches this many stacks. 0 = never.")]
+    public int lethalStacks;
+
+    [Tooltip("When the effect runs out without being dispelled, it jumps to the nearest other party member.")]
+    public bool jumpsWhenExpired;
+    [Min(0f), Tooltip("How far it can jump, in world units. 0 = any distance.")]
+    public float jumpRange;
 }

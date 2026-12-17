@@ -495,6 +495,8 @@ public class NpcAoeMovement : MonoBehaviour
             if (hit.distance == 0f && (hit.collider is CircleCollider2D || hit.collider is BoxCollider2D))
             {
                 Vector2 away = origin - hit.collider.ClosestPoint(origin);
+                // started inside the boss, so walk out from its center
+                if (away == Vector2.zero) away = origin - (Vector2)hit.collider.bounds.center;
                 if (Vector2.Dot(away, direction) > 0f) continue;
             }
             return hit;

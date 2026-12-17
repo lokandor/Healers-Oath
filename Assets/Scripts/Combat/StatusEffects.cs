@@ -18,6 +18,24 @@ public class StatusEffects : MonoBehaviour
     // Everything that is on the unit right now. The UI can read this list to draw icons.
     public List<ActiveEffect> active = new List<ActiveEffect>();
 
+    // debuff feedback for party members
+    private static readonly Color DebuffPulse = new Color(0.35f, 0.9f, 0.25f);
+    private const float LandShakeSeconds = 0.3f;
+    private const float LandShake = 0.08f;
+    private const float TickShakeSeconds = 0.15f;
+    private const float TickShake = 0.05f;
+
+    private PartyMember member;
+    private SpriteFeedback feedback;
+
+    private void Awake()
+    {
+        member = GetComponent<PartyMember>();
+        if (member != null) feedback = SpriteFeedback.On(this);
+    }
+
+    private bool ShowsFeedback => feedback != null && member.Alive;
+
     // Puts the effect on the unit. If it is already there, the duration starts again
     // and one stack is added (up to the effect's maxStacks).
     public void Apply(StatusEffect effect)
@@ -41,6 +59,15 @@ public class StatusEffects : MonoBehaviour
             added.timeToNextTick = effect.tickInterval;
             added.remainingAbsorb = Mathf.Max(0, effect.absorbAmount);
             active.Add(added);
+        }
+
+        if (effect.isHarmful && ShowsFeedback) feedback.Shake(LandShakeSeconds, LandShake);
+
+        if (effect.lethalStacks > 0 && GetStacks(effect) >= effect.lethalStacks)
+        {
+            Remove(effect);
+            Health health = GetComponent<Health>();
+            if (health != null) health.Kill();
         }
     }
 
@@ -149,6 +176,15 @@ public class StatusEffects : MonoBehaviour
         return Mathf.Clamp(percent / 100f, 0.1f, 5f);
     }
 
+    public float HealingReceivedMultiplier()
+    {
+        int percent = 100;
+        foreach (ActiveEffect current in active)
+            if (current.effect != null && current.timeLeft > 0f)
+                percent += current.effect.healingReceivedPercentPerStack * current.stacks;
+        return Mathf.Clamp(percent / 100f, 0f, 3f);
+    }
+
     private void Update()
     {
         if (PauseMenu.IsPaused) return;
@@ -174,18 +210,53 @@ public class StatusEffects : MonoBehaviour
             if (current.timeLeft <= 0f)
             {
                 active.RemoveAt(i);
+                if (current.effect.jumpsWhenExpired) JumpToNearestAlly(current.effect);
             }
         }
+
+        if (feedback != null) feedback.Pulse(ShowsFeedback && HasHarmful(), DebuffPulse);
+    }
+
+    private bool HasHarmful()
+    {
+        foreach (ActiveEffect current in active)
+            if (current.effect != null && current.effect.isHarmful && current.timeLeft > 0f) return true;
+        return false;
+    }
+
+    // jumps to the closest ally that doesn't have it yet
+    private void JumpToNearestAlly(StatusEffect effect)
+    {
+        if (GetComponent<PartyMember>() == null) return;
+
+        Health nearest = null;
+        float nearestDistance = effect.jumpRange > 0f ? effect.jumpRange : float.PositiveInfinity;
+        foreach (Health ally in PartyMember.AliveMembers())
+        {
+            if (ally.gameObject == gameObject) continue;
+            StatusEffects allyEffects = ally.GetComponent<StatusEffects>();
+            if (allyEffects != null && allyEffects.Has(effect)) continue;
+
+            float distance = Vector2.Distance(GetComponent<PartyMember>().BodyCenter, ally.GetComponent<PartyMember>().BodyCenter);
+            if (distance > nearestDistance) continue;
+            nearest = ally;
+            nearestDistance = distance;
+        }
+        if (nearest == null) return;
+
+        StatusEffects receiver = nearest.GetComponent<StatusEffects>();
+        if (receiver == null) receiver = nearest.gameObject.AddComponent<StatusEffects>();
+        receiver.Apply(effect);
     }
 
     private void ApplyTick(ActiveEffect current)
     {
         Health health = GetComponent<Health>();
         if (health == null || !health.isActiveAndEnabled || health.CurrentHP <= 0) return;
-        PartyMember member = GetComponent<PartyMember>();
         if (member != null && !member.Alive) return;
 
         health.Damage(current.effect.damagePerTick * current.stacks);
+        if (current.effect.damagePerTick > 0 && ShowsFeedback) feedback.Shake(TickShakeSeconds, TickShake);
         if (health.CurrentHP > 0)
             health.Heal(current.effect.healingPerTick * current.stacks);
     }

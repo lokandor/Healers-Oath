@@ -174,7 +174,7 @@ public class HealthBarTarget : MonoBehaviour
         rect.anchorMax = Vector2.one;
         rect.offsetMin = rect.offsetMax = Vector2.zero;
         Text text = label.GetComponent<Text>();
-        text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+        text.font = GameFont.Font;
         text.fontStyle = FontStyle.Bold;
         text.fontSize = size;
         text.alignment = alignment;

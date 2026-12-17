@@ -22,6 +22,9 @@ public class PartyMember : MonoBehaviour
     internal static float HitboxRadius(CircleCollider2D hitbox)
         => Mathf.Max(hitbox.bounds.extents.x, hitbox.bounds.extents.y);
 
+    // center of the sprite
+    public Vector3 BodyCenter => body != null ? body.bounds.center : transform.position;
+
     // Shown on the party frame. The player's own member is the healer.
     public string DisplayName => BelongsToPlayer(transform) ? "Healer" : name;
 

@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3babcd4be205b07429e8dab5c7969897, type: 3}
+  m_Name: ForgottenGraveyard
+  m_EditorClassIdentifier: Assembly-CSharp::DungeonData
+  displayName: The Forgotten Graveyard
+  bosses:
+  - {fileID: 11400000, guid: 545c2ce3a3cabb54b9c251c4ca09b82c, type: 2}
+  - {fileID: 11400000, guid: cd8533f3b51345b4db30ac55c4d2a126, type: 2}
+  - {fileID: 11400000, guid: cda66166033bdc34b87f64279510864e, type: 2}
+  backgroundColor: {r: 0.12156863, g: 0.16470589, b: 0.14117648, a: 1}
+  groundTint: {r: 0.6039216, g: 0.65882355, b: 0.61960787, a: 1}
+  arenaPrefab: {fileID: 0}

@@ -32,12 +32,27 @@ public class Health : MonoBehaviour
         UpdateHealthBar();
     }
 
+    // bosses use this to set HP from BossData
+    public void SetMaxHP(int value)
+    {
+        maxHP = Mathf.Max(1, value);
+        CurrentHP = MaxHP;
+        // bar isn't set up before Awake
+        if (fullBarScale != Vector3.zero) UpdateHealthBar();
+        Changed?.Invoke();
+    }
+
     public void Heal(int amount)
     {
         if (amount <= 0) return;
 
         PartyMember member = GetComponent<PartyMember>();
         if (member != null && !member.Alive) return;
+
+        StatusEffects effects = GetComponent<StatusEffects>();
+        if (effects != null && effects.isActiveAndEnabled)
+            amount = Mathf.RoundToInt(amount * effects.HealingReceivedMultiplier());
+        if (amount <= 0) return;
 
         int restored = Mathf.Min(amount, MaxHP - CurrentHP);
         CurrentHP += restored;
@@ -69,6 +84,17 @@ public class Health : MonoBehaviour
             amount = effects.AbsorbDamage(amount);
         if (amount <= 0) return;
 
+        LoseHP(amount);
+    }
+
+    // kills even through shields
+    public void Kill()
+    {
+        if (CurrentHP > 0) LoseHP(CurrentHP);
+    }
+
+    private void LoseHP(int amount)
+    {
         CurrentHP -= Mathf.Min(amount, CurrentHP);
 
         if (CurrentHP == 0)

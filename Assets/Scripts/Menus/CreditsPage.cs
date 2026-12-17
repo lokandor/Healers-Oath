@@ -9,6 +9,7 @@ public static class CreditsPage
         ("BARD INSTRUMENTS", new[] { "\"The Musical\" by bitsmall  ·  CC BY 4.0" }),
         ("STATUS ICONS", new[] { "\"Free RPG Icons Pack\"" }),
         ("BARD SOUNDS", new[] { "Versilian Community Sample Library  ·  CC0" }),
+        ("FONT", new[] { "\"Bitcount Grid Double\" by Petr van Blokland  ·  OFL" }),
     };
 
     // Returns true when Back is pressed.
@@ -20,16 +21,16 @@ public static class CreditsPage
         float y = 214f;
         foreach (var (section, lines) in Entries)
         {
-            MenuVisuals.Text(new Rect(130f, y, 540f, 20f), section, 12, MenuVisuals.Gold,
+            MenuVisuals.Text(new Rect(130f, y, 540f, 18f), section, 12, MenuVisuals.Gold,
                 FontStyle.Bold, TextAnchor.MiddleLeft);
-            y += 22f;
+            y += 18f;
             foreach (string line in lines)
             {
-                MenuVisuals.Text(new Rect(146f, y, 524f, 22f), line, 15, MenuVisuals.Cream,
+                MenuVisuals.Text(new Rect(146f, y, 524f, 20f), line, 15, MenuVisuals.Cream,
                     alignment: TextAnchor.MiddleLeft);
-                y += 24f;
+                y += 20f;
             }
-            y += 14f;
+            y += 3f;
         }
 
         return MenuVisuals.Action(new Rect(238f, 535f, 324f, 43f), "BACK", MenuVisuals.Gold);

@@ -24,6 +24,23 @@ public sealed class CombatSnapshot
         Deaths = deaths;
         DeathLog = new List<string>(deathLog);
     }
+
+    public static CombatSnapshot Sum(IEnumerable<CombatSnapshot> fights)
+    {
+        int healing = 0, overheal = 0, mana = 0, deaths = 0;
+        float seconds = 0f;
+        var log = new List<string>();
+        foreach (CombatSnapshot fight in fights)
+        {
+            healing += fight.HealingDone;
+            overheal += fight.Overheal;
+            mana += fight.ManaSpent;
+            seconds += fight.FightSeconds;
+            deaths += fight.Deaths;
+            log.AddRange(fight.DeathLog);
+        }
+        return new CombatSnapshot(healing, overheal, mana, seconds, deaths, log);
+    }
 }
 
 public class CombatStats : MonoBehaviour
