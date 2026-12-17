@@ -15,24 +15,9 @@ public class PlayerMovement : MonoBehaviour
     private Vector2 knockbackVelocity;
     private float knockbackEndTime;
 
-    // True while the player walks on their own (not while rooted, stunned or knocked back).
-    // Spells with a cast time check this and cancel the cast when it becomes true.
-    public bool IsMoving { get; private set; }
-
-    // Set while the Bard plays a song: the move keys play notes instead.
-    // When released, keys still held from the song are ignored until let go.
-    public bool HeldInPlace
-    {
-        get => heldInPlace;
-        set
-        {
-            if (heldInPlace && !value) waitForKeyRelease = true;
-            heldInPlace = value;
-        }
-    }
-
-    private bool heldInPlace;
-    private bool waitForKeyRelease;
+    // Read the current input so cast interruption does not depend on Update order.
+    public bool IsMoving => isActiveAndEnabled && !PauseMenu.IsPaused
+        && Time.time >= knockbackEndTime && crowdControl.CanMove && ReadMoveInput() != Vector2.zero;
 
     private void Awake()
     {
@@ -45,23 +30,10 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
-        if (PauseMenu.IsPaused || HeldInPlace)
-        {
-            input = Vector2.zero;
-            IsMoving = false;
-            return;
-        }
-
-        input = moveAction.ReadValue<Vector2>();
-        if (waitForKeyRelease)
-        {
-            if (input != Vector2.zero) input = Vector2.zero;
-            else waitForKeyRelease = false;
-        }
-
-        bool knockedBack = Time.time < knockbackEndTime;
-        IsMoving = input != Vector2.zero && crowdControl.CanMove && !knockedBack;
+        input = PauseMenu.IsPaused ? Vector2.zero : ReadMoveInput();
     }
+
+    private Vector2 ReadMoveInput() => moveAction.ReadValue<Vector2>();
 
     private void FixedUpdate()
     {

@@ -29,7 +29,9 @@ MonoBehaviour:
 
     4 Protective Ward | 5 Party Heal | Q Dispel | E Revive
 
-    Aim: hover a frame, else your clicked target, else yourself.
+    Single-target spells aim at the hovered frame, selected ally, or you.
+
+    Party Heal: press 5 to aim, left-click to cast, right-click to cancel.
 
     E Revive: hover a dead frame (30% HP, 60s cooldown).
 

@@ -13,13 +13,15 @@ MonoBehaviour:
   m_Name: PartyHeal
   m_EditorClassIdentifier: Assembly-CSharp::Spell
   displayName: Party Heal
-  description: Instantly heals you and living party members within range.
+  description: Left-click the ground to heal living party members inside the circle. Right-click to cancel.
   icon: {fileID: 21300000, guid: 19281c22424243f5a4892ca3be3aacfd, type: 3}
   cooldown: 8
   manaCost: 28
   castTime: 0
   range: 12
   targetType: 2
+  requiresGroundTarget: 1
+  groundRadius: 4
   healAmount: 15
   damageAmount: 0
   statusEffect: {fileID: 0}

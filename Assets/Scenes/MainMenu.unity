@@ -11690,7 +11690,7 @@ MonoBehaviour:
 
     Hover a party frame to cast on that ally. Priest spells use mana; moving cancels casts.
 
-    Bard: hit song notes with WASD or arrows. Better timing helps. Esc: pause.'
+    Bard: play notes with 1-4. Moving interrupts songs. Esc: pause.'
 --- !u!222 &1149648578
 CanvasRenderer:
   m_ObjectHideFlags: 0

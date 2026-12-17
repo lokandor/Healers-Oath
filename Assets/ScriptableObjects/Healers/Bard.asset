@@ -29,9 +29,9 @@ MonoBehaviour:
 
     5 Encore | Q Cleansing Note | E Requiem
 
-    A spell plays a song: hit the notes with W A S D or the arrow keys.
+    During a song, use 1-4 to play notes.
 
-    Better timing makes the spell stronger. You stand still while playing.
+    Better timing makes the spell stronger. Moving interrupts the song.
 
     Aim: hover a frame, else your clicked target, else yourself.
 

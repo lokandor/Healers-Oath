@@ -21,9 +21,13 @@ public class Spell : ScriptableObject
     [SerializeField, Min(0f)] private float cooldown;
     [SerializeField, Min(0)] private int manaCost;
     [SerializeField, Min(0f)] private float castTime;
-    [SerializeField, Min(0f), Tooltip("Maximum distance in world units. Party spells with zero range use the default.")]
+    [SerializeField, Min(0f), Tooltip("Maximum distance to the target or ground circle center. Party spells with zero range use the default.")]
     private float range = DefaultRange;
     [SerializeField] private SpellTargetType targetType = SpellTargetType.Single;
+    [SerializeField, Tooltip("Requires a click on the ground to confirm the cast.")]
+    private bool requiresGroundTarget;
+    [SerializeField, Min(0f), Tooltip("Radius of the ground-targeting circle in world units.")]
+    private float groundRadius = 4f;
     [SerializeField, Min(0)] private int healAmount;
     [SerializeField, Min(0)] private int damageAmount;
     [SerializeField] private StatusEffect statusEffect;
@@ -38,6 +42,8 @@ public class Spell : ScriptableObject
     public float CastTime => Mathf.Max(0f, castTime);
     public float Range => targetType == SpellTargetType.Party && range <= 0f ? DefaultRange : Mathf.Max(0f, range);
     public SpellTargetType TargetType => targetType;
+    public bool RequiresGroundTarget => requiresGroundTarget;
+    public float GroundRadius => Mathf.Max(0f, groundRadius);
     public int HealAmount => Mathf.Max(0, healAmount);
     public int DamageAmount => Mathf.Max(0, damageAmount);
     public StatusEffect StatusEffect => statusEffect;
@@ -81,6 +87,7 @@ public class Spell : ScriptableObject
         manaCost = Mathf.Max(0, manaCost);
         castTime = Mathf.Max(0f, castTime);
         range = Mathf.Max(0f, range);
+        groundRadius = Mathf.Max(0f, groundRadius);
         healAmount = Mathf.Max(0, healAmount);
         damageAmount = Mathf.Max(0, damageAmount);
     }
