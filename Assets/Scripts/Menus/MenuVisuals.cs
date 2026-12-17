@@ -58,7 +58,7 @@ public static class MenuVisuals
         GUI.Label(rect, value, style);
     }
 
-    // A small label with a big value under it, as on the result screens.
+    // small label with a big number under it
     public static void Stat(float x, float y, string label, string value)
     {
         Text(new Rect(x, y, 170f, 20f), label, 12, Muted, FontStyle.Bold);

@@ -14,7 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossData
   displayName: Gnawbelly, the Crypt Rat
   sprite: {fileID: 21300000, guid: 7b83001ffd6d991458af610322c0878d, type: 3}
-  animations: {fileID: 0}
   maxHealth: 500
   phases:
   - name: Phase 1

@@ -47,7 +47,4 @@ public class StatusEffect : ScriptableObject
     public bool jumpsWhenExpired;
     [Min(0f), Tooltip("How far it can jump, in world units. 0 = any distance.")]
     public float jumpRange;
-
-    [Tooltip("Optional sprite animation played once on the unit each time the effect lands (new stacks and jumps too).")]
-    public AnimationClip visualEffect;
 }

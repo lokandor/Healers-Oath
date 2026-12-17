@@ -14,6 +14,8 @@ public class Boss : MonoBehaviour
     private Material telegraphMaterial;
     [SerializeField, Min(0f), Tooltip("Pause after each ability, in seconds.")]
     private float globalCooldown = 1f;
+    [SerializeField, Min(0f)] private float castShake = 0.08f;
+    [SerializeField, Min(0f)] private float attackLunge = 0.3f;
 
     [Header("Cast bar (OnGUI placeholder until the HUD card)")]
     [SerializeField] private Vector2 castBarSize = new Vector2(120f, 14f);
@@ -40,13 +42,9 @@ public class Boss : MonoBehaviour
             ? MeleeDistance(hitbox.transform.TransformPoint(hitbox.offset), PartyMember.HitboxRadius(hitbox))
             : float.PositiveInfinity;
 
-    private static readonly int AttackTrigger = Animator.StringToHash("Attack");
-    private static readonly int DeathTrigger = Animator.StringToHash("Death");
-    private static readonly int CastTrigger = Animator.StringToHash("Cast");
-
     private Health health;
-    private Animator animator;
-    // The first sprite's outline, so the name and cast bar don't jump with each animation frame.
+    private SpriteFeedback feedback;
+    // used to place the name and cast bar
     private Bounds body = new Bounds(Vector3.zero, Vector3.one);
     private int phaseIndex;
     private float fightStartedAt;
@@ -63,11 +61,12 @@ public class Boss : MonoBehaviour
     private float Speed => CurrentPhase.speedMultiplier * RunSelection.BossSpeedMultiplier;
     private float HealthPercent => 100f * health.CurrentHP / health.MaxHP;
     private bool IsCasting => Time.time < castEndsAt;
+    private float CastProgress => castDuration > 0f ? Mathf.Clamp01(1f - (castEndsAt - Time.time) / castDuration) : 1f;
 
     private void Awake()
     {
         health = GetComponent<Health>();
-        health.Died += _ => PlayAnimation(DeathTrigger);
+        feedback = SpriteFeedback.On(this);
         UseRunBoss();
         if (!TryGetComponent(out SpriteRenderer renderer) || renderer.sprite == null) return;
 
@@ -80,29 +79,17 @@ public class Boss : MonoBehaviour
         meleeFootprint = footprint;
     }
 
-    // In a dungeon run the boss comes from the run; the Inspector's data is the fallback.
+    // in a dungeon run, use that run's boss
     private void UseRunBoss()
     {
         if (DungeonRun.CurrentBoss != null) data = DungeonRun.CurrentBoss;
         if (data == null) return;
         if (data.maxHealth > 0) health.SetMaxHP(data.maxHealth);
-        if (!TryGetComponent(out SpriteRenderer renderer)) return;
-
-        if (data.sprite != null)
+        if (data.sprite != null && TryGetComponent(out SpriteRenderer renderer))
         {
             renderer.sprite = data.sprite;
-            renderer.color = Color.white; // the Boss object's own tint is for the placeholder square
+            renderer.color = Color.white; // remove the placeholder's red tint
         }
-        if (data.animations != null)
-        {
-            if (!TryGetComponent(out animator)) animator = gameObject.AddComponent<Animator>();
-            animator.runtimeAnimatorController = data.animations;
-        }
-    }
-
-    private void PlayAnimation(int trigger)
-    {
-        if (animator != null) animator.SetTrigger(trigger);
     }
 
     private void Start()
@@ -118,8 +105,16 @@ public class Boss : MonoBehaviour
         EnterPhase(0);
     }
 
+    private void OnDisable()
+    {
+        if (feedback != null) feedback.HoldShake(0f);
+    }
+
     private void Update()
     {
+        // shake while casting
+        bool shaking = !PauseMenu.IsPaused && IsFighting && IsCasting;
+        feedback.HoldShake(shaking ? castShake * (0.4f + 0.6f * CastProgress) : 0f);
         if (PauseMenu.IsPaused || !IsFighting) return;
 
         bool hasNextPhase = phaseIndex + 1 < data.phases.Count;
@@ -152,7 +147,7 @@ public class Boss : MonoBehaviour
         }
         else if (ability.targetsBelowHealthPercent > 0f && ChooseTargets(ability).Count == 0)
         {
-            return false; // nobody is low enough yet
+            return false;
         }
 
         readyAt[ability] = Time.time + ability.cooldown / Speed;
@@ -160,32 +155,8 @@ public class Boss : MonoBehaviour
         castDuration = ability.castTime / Speed;
         castEndsAt = Time.time + castDuration;
         nextAbilityAt = castEndsAt + globalCooldown / Speed;
-        if (castDuration > 0f && HasAnimatorParameter(CastTrigger))
-        {
-            // Bosses with a cast animation hold it while casting and attack when the cast lands.
-            PlayAnimation(CastTrigger);
-            StartCoroutine(AttackAfterCast(castDuration));
-        }
-        else
-        {
-            PlayAnimation(AttackTrigger);
-        }
         StartCoroutine(RunWaves(ability, castDuration, meleeTarget));
         return true;
-    }
-
-    private IEnumerator AttackAfterCast(float delay)
-    {
-        yield return new WaitForSeconds(delay);
-        if (IsFighting) PlayAnimation(AttackTrigger);
-    }
-
-    private bool HasAnimatorParameter(int nameHash)
-    {
-        if (animator == null || animator.runtimeAnimatorController == null) return false;
-        foreach (AnimatorControllerParameter parameter in animator.parameters)
-            if (parameter.nameHash == nameHash) return true;
-        return false;
     }
 
     private IEnumerator RunWaves(BossAbility ability, float telegraphTime, Health firstMeleeTarget)
@@ -206,8 +177,15 @@ public class Boss : MonoBehaviour
             {
                 targets = ChooseTargets(ability);
             }
-            // Cast abilities already show their name on the cast bar.
+            // casts already show on the cast bar
             if (wave == 0 && telegraphTime <= 0f && ability.announce) Announce(ability, targets);
+            // instant attacks lunge at the first target
+            if (wave == 0 && telegraphTime <= 0f && targets.Count > 0 && targets[0] != null)
+            {
+                PartyMember member = targets[0].GetComponent<PartyMember>();
+                Vector3 at = member != null ? member.BodyCenter : targets[0].transform.position;
+                feedback.Lunge(at, attackLunge, 0.18f);
+            }
             if (ability.shape == AoeShape.None)
                 StartCoroutine(HitAfter(telegraphTime, ability, targets));
             else
@@ -448,13 +426,13 @@ public class Boss : MonoBehaviour
             return;
         }
 
-        float progress = 1f - (castEndsAt - Time.time) / castDuration;
+        float progress = CastProgress;
         DrawBox(bar, new Color(0f, 0f, 0f, 0.7f));
         DrawBox(new Rect(bar.x, bar.y, bar.width * progress, bar.height), castBarColor);
         GUI.Label(bar, castName, centered);
     }
 
-    // Fades out over its last 0.4 seconds, with a dark shadow so it reads on any ground.
+    // fades out at the end
     private void DrawCallout(Rect rect, GUIStyle style)
     {
         float timeLeft = calloutEndsAt - Time.time;

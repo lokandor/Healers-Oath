@@ -1,8 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The dungeon being played: which boss is next and how the beaten ones went.
-// Each boss is its own load of the Game scene, so everything else resets between bosses.
+// Keeps track of the current dungeon run
 public static class DungeonRun
 {
     public readonly struct ClearedBoss
@@ -28,7 +27,7 @@ public static class DungeonRun
     public static BossData CurrentBoss => IsActive && BossIndex < Dungeon.bosses.Count ? Dungeon.bosses[BossIndex] : null;
     public static IReadOnlyList<ClearedBoss> Cleared => cleared;
 
-    // Domain reload is off in this project, so statics survive between play sessions.
+    // domain reload is off, so reset this on play
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetOnPlay() => Begin(null);
 

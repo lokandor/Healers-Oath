@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Victory: the whole dungeon run, boss by boss. Defeat: the fight that was lost.
+// victory shows the whole run, defeat only the last fight
 public class ResultScreen : MonoBehaviour
 {
     [SerializeField] private bool victory;

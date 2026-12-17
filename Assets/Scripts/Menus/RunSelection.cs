@@ -3,10 +3,9 @@ using UnityEngine.SceneManagement;
 
 public enum HealerChoice { Priest, Bard }
 
-// What the player picked in the main menu, and the scene loads that move a dungeon run along.
+// What the player picked in the menu
 public static class RunSelection
 {
-    // Every boss of every dungeon is fought here; DungeonArena dresses it for the dungeon.
     public const string GameScene = "Game";
 
     public static int Difficulty { get; private set; } = 1;
@@ -30,7 +29,7 @@ public static class RunSelection
         LoadGame();
     }
 
-    // After a wipe: the same boss again, bosses already beaten stay beaten.
+    // retry the same boss after a wipe
     public static void RetryBoss() => LoadGame();
 
     public static void ContinueToNextBoss()

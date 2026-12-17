@@ -2,8 +2,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Shown between bosses: how the fight went, then on to the next boss.
-// Lives on the BossClearedPanel prefab; Encounter shows it when a boss dies and more remain.
+// Panel shown between bosses
 public class BossClearedPanel : MonoBehaviour
 {
     [SerializeField] private Text heading;
@@ -33,7 +32,7 @@ public class BossClearedPanel : MonoBehaviour
         gameObject.SetActive(true);
     }
 
-    // Button targets, wired in the prefab.
+    // called by the buttons
     public void NextBoss() => RunSelection.ContinueToNextBoss();
 
     public void MainMenu() => SceneManager.LoadScene("MainMenu");

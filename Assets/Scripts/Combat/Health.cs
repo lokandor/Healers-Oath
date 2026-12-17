@@ -32,12 +32,12 @@ public class Health : MonoBehaviour
         UpdateHealthBar();
     }
 
-    // Changes the maximum and fills up to it. Bosses use it to take their HP from BossData.
+    // bosses use this to set HP from BossData
     public void SetMaxHP(int value)
     {
         maxHP = Mathf.Max(1, value);
         CurrentHP = MaxHP;
-        // Before Awake the bar's full size isn't known yet; Awake draws it then.
+        // bar isn't set up before Awake
         if (fullBarScale != Vector3.zero) UpdateHealthBar();
         Changed?.Invoke();
     }
@@ -87,7 +87,7 @@ public class Health : MonoBehaviour
         LoseHP(amount);
     }
 
-    // Instant death that shields can't absorb, e.g. a lethal debuff stack.
+    // kills even through shields
     public void Kill()
     {
         if (CurrentHP > 0) LoseHP(CurrentHP);

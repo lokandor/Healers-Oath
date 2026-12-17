@@ -56,7 +56,9 @@ public class BossAbility : ScriptableObject
     public int waves = 1;
     [Min(0f)] public float waveInterval = 1f;
 
-    // The boss's own Health, if given, gets the lifesteal heal.
+    private static readonly Color HitColor = new Color(1f, 0.15f, 0.15f);
+
+    // boss is only needed for lifesteal
     public void Hit(Health target, Health boss = null)
     {
         int hpBefore = target.CurrentHP;
@@ -66,6 +68,13 @@ public class BossAbility : ScriptableObject
             target.Damage(damage);
 
         int dealt = hpBefore - target.CurrentHP;
+        // party blinks red and shakes when hit
+        if (dealt > 0 && target.TryGetComponent(out PartyMember _))
+        {
+            SpriteFeedback feedback = SpriteFeedback.On(target);
+            feedback.Flash(HitColor, 0.25f);
+            feedback.Shake(0.2f, 0.1f);
+        }
         if (boss != null && healsBossPercent > 0 && dealt > 0)
             boss.Heal(Mathf.Max(1, Mathf.RoundToInt(dealt * healsBossPercent / 100f)));
 

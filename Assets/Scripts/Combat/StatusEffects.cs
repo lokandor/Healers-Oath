@@ -18,6 +18,24 @@ public class StatusEffects : MonoBehaviour
     // Everything that is on the unit right now. The UI can read this list to draw icons.
     public List<ActiveEffect> active = new List<ActiveEffect>();
 
+    // debuff feedback for party members
+    private static readonly Color DebuffPulse = new Color(0.35f, 0.9f, 0.25f);
+    private const float LandShakeSeconds = 0.3f;
+    private const float LandShake = 0.08f;
+    private const float TickShakeSeconds = 0.15f;
+    private const float TickShake = 0.05f;
+
+    private PartyMember member;
+    private SpriteFeedback feedback;
+
+    private void Awake()
+    {
+        member = GetComponent<PartyMember>();
+        if (member != null) feedback = SpriteFeedback.On(this);
+    }
+
+    private bool ShowsFeedback => feedback != null && member.Alive;
+
     // Puts the effect on the unit. If it is already there, the duration starts again
     // and one stack is added (up to the effect's maxStacks).
     public void Apply(StatusEffect effect)
@@ -43,8 +61,7 @@ public class StatusEffects : MonoBehaviour
             active.Add(added);
         }
 
-        PartyMember member = GetComponent<PartyMember>();
-        SpriteEffect.Play(effect.visualEffect, member != null ? member.BodyCenter : transform.position);
+        if (effect.isHarmful && ShowsFeedback) feedback.Shake(LandShakeSeconds, LandShake);
 
         if (effect.lethalStacks > 0 && GetStacks(effect) >= effect.lethalStacks)
         {
@@ -196,9 +213,18 @@ public class StatusEffects : MonoBehaviour
                 if (current.effect.jumpsWhenExpired) JumpToNearestAlly(current.effect);
             }
         }
+
+        if (feedback != null) feedback.Pulse(ShowsFeedback && HasHarmful(), DebuffPulse);
     }
 
-    // Prefers allies that don't have the effect yet; with none left it stops spreading.
+    private bool HasHarmful()
+    {
+        foreach (ActiveEffect current in active)
+            if (current.effect != null && current.effect.isHarmful && current.timeLeft > 0f) return true;
+        return false;
+    }
+
+    // jumps to the closest ally that doesn't have it yet
     private void JumpToNearestAlly(StatusEffect effect)
     {
         if (GetComponent<PartyMember>() == null) return;
@@ -227,10 +253,10 @@ public class StatusEffects : MonoBehaviour
     {
         Health health = GetComponent<Health>();
         if (health == null || !health.isActiveAndEnabled || health.CurrentHP <= 0) return;
-        PartyMember member = GetComponent<PartyMember>();
         if (member != null && !member.Alive) return;
 
         health.Damage(current.effect.damagePerTick * current.stacks);
+        if (current.effect.damagePerTick > 0 && ShowsFeedback) feedback.Shake(TickShakeSeconds, TickShake);
         if (health.CurrentHP > 0)
             health.Heal(current.effect.healingPerTick * current.stacks);
     }

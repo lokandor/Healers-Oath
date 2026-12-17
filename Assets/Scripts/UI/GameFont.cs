@@ -1,7 +1,6 @@
 using UnityEngine;
 
-// The game's one UI font. It lives in Resources so OnGUI code and code-built
-// uGUI text can reach it without an Inspector reference in every scene.
+// Loads the game font from Resources
 public static class GameFont
 {
     private const string ResourcePath = "Fonts/BitcountGridDouble/BitcountGridDouble";
@@ -17,6 +16,6 @@ public static class GameFont
         }
     }
 
-    // Call at the top of OnGUI. Every label style copies GUI.skin, so this one line covers them.
+    // call this at the start of OnGUI
     public static void UseInGUI() => GUI.skin.font = Font;
 }

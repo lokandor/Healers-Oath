@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Ends the fight: on to the next boss of the dungeon, or to the result screen.
+// Handles the end of a fight
 [RequireComponent(typeof(CombatStats))]
 public class Encounter : MonoBehaviour
 {
@@ -14,7 +14,6 @@ public class Encounter : MonoBehaviour
     private float victoryDelay = 1.2f;
 
     public Result Outcome { get; private set; }
-    // A boss died and more remain; BossClearedPanel offers the next one.
     public bool BetweenBosses { get; private set; }
     public string BossName => boss != null ? boss.DisplayName : "Boss";
 
@@ -48,7 +47,7 @@ public class Encounter : MonoBehaviour
         boss.enabled = false;
         foreach (DamagePattern attacker in FindObjectsByType<DamagePattern>())
             attacker.enabled = false;
-        // Mana draws its bar with OnGUI, which would sit on top of the uGUI cleared panel.
+        // mana bar would draw over the panel
         foreach (Mana mana in FindObjectsByType<Mana>())
             mana.enabled = false;
         GetComponent<CombatStats>().Finish();
