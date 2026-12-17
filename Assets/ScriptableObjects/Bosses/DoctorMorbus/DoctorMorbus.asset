@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: DoctorMorbus
   m_EditorClassIdentifier: Assembly-CSharp::BossData
   displayName: Doctor Morbus, the Plague Physician
-  sprite: {fileID: 4733036582488563657, guid: c89f86a7d75b022498175b92f2ac2348, type: 3}
-  animations: {fileID: 9100000, guid: a741d6acf0d6ddd48af209558fcf3cb5, type: 2}
+  sprite: {fileID: 21300000, guid: 0ae1a5ce79b37ec4ea0a11938d332347, type: 3}
+  animations: {fileID: 0}
   maxHealth: 600
   phases:
   - name: Phase 1

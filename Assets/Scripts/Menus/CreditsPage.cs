@@ -9,11 +9,6 @@ public static class CreditsPage
         ("BARD INSTRUMENTS", new[] { "\"The Musical\" by bitsmall  ·  CC BY 4.0" }),
         ("STATUS ICONS", new[] { "\"Free RPG Icons Pack\"" }),
         ("BARD SOUNDS", new[] { "Versilian Community Sample Library  ·  CC0" }),
-        ("BOSS SPRITES", new[]
-        {
-            "\"Dungeon Rat\" by Originum  ·  originum.itch.io",
-            "\"Plague Doctor\" + VFX by elie automata",
-        }),
         ("FONT", new[] { "\"Bitcount Grid Double\" by Petr van Blokland  ·  OFL" }),
     };
 

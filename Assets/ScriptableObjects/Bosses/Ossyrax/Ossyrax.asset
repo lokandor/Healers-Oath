@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01c86799ea814e5c90d8a36fff7be86f, type: 3}
+  m_Name: Ossyrax
+  m_EditorClassIdentifier: Assembly-CSharp::BossData
+  displayName: Ossyrax, the Bone Reaper
+  sprite: {fileID: 21300000, guid: 22c7f37626ec23a40837951d9df0f068, type: 3}
+  animations: {fileID: 0}
+  maxHealth: 700
+  phases:
+  - name: Phase 1
+    startsBelowHealthPercent: 0
+    startsAfterSeconds: 0
+    onEnter: {fileID: 0}
+    abilities:
+    - {fileID: 11400000, guid: b27b95f013f577446a67ed5fe72fcc6a, type: 2}
+    - {fileID: 11400000, guid: a4b4ac0bdb8d8024e907031df4c744ec, type: 2}
+    - {fileID: 11400000, guid: 18797edb4ac6e9e43b8f44e66aa62d68, type: 2}
+    - {fileID: 11400000, guid: 9ab3facea0c437d49aed0bd74e11a32a, type: 2}
+    - {fileID: 11400000, guid: c9966520f3cb5f043a351cd536649e91, type: 2}
+    speedMultiplier: 1
+  - name: Death Roar
+    startsBelowHealthPercent: 50
+    startsAfterSeconds: 0
+    onEnter: {fileID: 11400000, guid: b9e3a5dd89b8f824d91c390b6cb3e005, type: 2}
+    abilities:
+    - {fileID: 11400000, guid: b27b95f013f577446a67ed5fe72fcc6a, type: 2}
+    - {fileID: 11400000, guid: a4b4ac0bdb8d8024e907031df4c744ec, type: 2}
+    - {fileID: 11400000, guid: b9e3a5dd89b8f824d91c390b6cb3e005, type: 2}
+    - {fileID: 11400000, guid: 9ab3facea0c437d49aed0bd74e11a32a, type: 2}
+    - {fileID: 11400000, guid: c9966520f3cb5f043a351cd536649e91, type: 2}
+    speedMultiplier: 1

@@ -91,7 +91,7 @@ public class Boss : MonoBehaviour
         if (data.sprite != null)
         {
             renderer.sprite = data.sprite;
-            renderer.color = Color.white; // the Boss object's tint is for the placeholder square
+            renderer.color = Color.white; // the Boss object's own tint is for the placeholder square
         }
         if (data.animations != null)
         {

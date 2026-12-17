@@ -30,4 +30,4 @@ MonoBehaviour:
   lethalStacks: 0
   jumpsWhenExpired: 1
   jumpRange: 0
-  visualEffect: {fileID: 7400000, guid: deebcd32db1f17b40a0634544afe6692, type: 2}
+  visualEffect: {fileID: 0}
