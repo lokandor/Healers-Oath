@@ -38,6 +38,9 @@ public class DamagePattern : MonoBehaviour
     private Boss boss;
     private Health bossHealth;
     private float nextAttackAt;
+    private SpriteFeedback feedback;
+    private float attackLunge = 0.3f;
+    private float attackLungeDuration = 0.18f;
 
     internal bool HasAttackRange => ownMember != null && ownMember.Role != PartyRole.Healer;
     internal float AttackReach => ownMember.Role == PartyRole.RangedDps ? rangedReach : meleeReach;
@@ -61,6 +64,7 @@ public class DamagePattern : MonoBehaviour
     {
         ownMember = GetComponent<PartyMember>();
         ownStatusEffects = GetComponent<StatusEffects>();
+        feedback = GetComponent<SpriteFeedback>();
     }
 
     private void Start()
@@ -82,7 +86,12 @@ public class DamagePattern : MonoBehaviour
 
         Attack attack = ChooseAttack();
         if (attack == null) return;
-
+        
+        feedback.Lunge(
+            boss.transform.position,
+            attackLunge,
+            attackLungeDuration
+        );
         Hit(bossHealth, attack);
         attack.readyAt = Time.time + attack.cooldown;
         nextAttackAt = Time.time + attackInterval;

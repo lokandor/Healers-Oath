@@ -142,6 +142,7 @@ GameObject:
   - component: {fileID: 7716024914352273689}
   - component: {fileID: 389835969234546283}
   - component: {fileID: 1572207210715274491}
+  - component: {fileID: -2488055256555487375}
   m_Layer: 0
   m_Name: PartyMember
   m_TagString: Ally
@@ -192,6 +193,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PartyMember
   alive: 1
+  role: 0
+  frameColor: {r: 1, g: 1, b: 1, a: 1}
 --- !u!114 &389835969234546283
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -206,6 +209,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DamagePattern
   attackInterval: 1
   initialDelay: 1
+  meleeReach: 0.75
   rangedReach: 8
   attacks:
   - name: Basic Attack
@@ -239,3 +243,15 @@ MonoBehaviour:
   longerRouteChance: 0.2
   mistakeChance: 0.1
   hitbox: {fileID: 7794626189097623910}
+--- !u!114 &-2488055256555487375
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9100442041223115654}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18f0f5b59f0a5e54c860e21461a0b1a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteFeedback

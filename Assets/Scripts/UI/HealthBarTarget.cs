@@ -53,7 +53,10 @@ public class HealthBarTarget : MonoBehaviour
         {
             SpriteRenderer sprite = target.GetComponentInChildren<SpriteRenderer>(true);
             Image foreground = hpImage.GetComponent<Image>();
-            if (sprite != null && foreground != null)
+
+            if (foreground != null && target.TryGetComponent(out PartyMember member))
+                foreground.color = member.FrameColor;
+            else if (sprite != null && foreground != null)
                 foreground.color = sprite.color;
         }
 

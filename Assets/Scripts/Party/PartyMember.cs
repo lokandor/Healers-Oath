@@ -9,12 +9,15 @@ public class PartyMember : MonoBehaviour
 {
     [SerializeField] private bool alive = true;
     [SerializeField] private PartyRole role = PartyRole.RangedDps;
+    // colour of this member's party frame
+    [SerializeField] private Color frameColor = Color.white;
     private static readonly Color DeadColor = new Color(0.3f, 0.3f, 0.3f, 0.6f);
     private readonly HashSet<AoeTelegraph> threateningAoes = new HashSet<AoeTelegraph>();
     private CircleCollider2D combatHitbox;
 
     public IReadOnlyCollection<AoeTelegraph> ThreateningAoes => threateningAoes;
     public event Action<AoeTelegraph, bool> AoeThreatChanged;
+    public Color FrameColor => frameColor;
     public PartyRole Role => BelongsToPlayer(transform) ? PartyRole.Healer : role;
     internal CircleCollider2D CombatHitbox
         => combatHitbox != null ? combatHitbox : combatHitbox = GetComponentInChildren<CircleCollider2D>();
