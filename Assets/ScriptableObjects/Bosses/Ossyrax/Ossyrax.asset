@@ -14,7 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossData
   displayName: Ossyrax, the Bone Reaper
   sprite: {fileID: 21300000, guid: 22c7f37626ec23a40837951d9df0f068, type: 3}
-  animations: {fileID: 0}
   maxHealth: 700
   phases:
   - name: Phase 1
@@ -26,6 +25,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: a4b4ac0bdb8d8024e907031df4c744ec, type: 2}
     - {fileID: 11400000, guid: 18797edb4ac6e9e43b8f44e66aa62d68, type: 2}
     - {fileID: 11400000, guid: 9ab3facea0c437d49aed0bd74e11a32a, type: 2}
+    - {fileID: 11400000, guid: d96aae137623d7148bb66e0657a6da4c, type: 2}
     - {fileID: 11400000, guid: c9966520f3cb5f043a351cd536649e91, type: 2}
     speedMultiplier: 1
   - name: Death Roar
@@ -37,5 +37,6 @@ MonoBehaviour:
     - {fileID: 11400000, guid: a4b4ac0bdb8d8024e907031df4c744ec, type: 2}
     - {fileID: 11400000, guid: b9e3a5dd89b8f824d91c390b6cb3e005, type: 2}
     - {fileID: 11400000, guid: 9ab3facea0c437d49aed0bd74e11a32a, type: 2}
+    - {fileID: 11400000, guid: d96aae137623d7148bb66e0657a6da4c, type: 2}
     - {fileID: 11400000, guid: c9966520f3cb5f043a351cd536649e91, type: 2}
     speedMultiplier: 1
