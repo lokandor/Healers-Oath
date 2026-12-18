@@ -24,6 +24,7 @@ MonoBehaviour:
     - {fileID: 11400000, guid: f02666bbaa4d9874ebf050db3f1ca107, type: 2}
     - {fileID: 11400000, guid: aedf46bbb6c417341ad1b337542a558b, type: 2}
     - {fileID: 11400000, guid: 387687b242a2ba349be6e533ae86407b, type: 2}
+    - {fileID: 11400000, guid: a0a84d69de2f64a40b72ded1ef005aa9, type: 2}
     - {fileID: 11400000, guid: ae1700044e99cac45afb8a1ffd129d8b, type: 2}
     speedMultiplier: 1
   - name: Avalanche
@@ -36,5 +37,6 @@ MonoBehaviour:
     - {fileID: 11400000, guid: f02666bbaa4d9874ebf050db3f1ca107, type: 2}
     - {fileID: 11400000, guid: aedf46bbb6c417341ad1b337542a558b, type: 2}
     - {fileID: 11400000, guid: 387687b242a2ba349be6e533ae86407b, type: 2}
+    - {fileID: 11400000, guid: a0a84d69de2f64a40b72ded1ef005aa9, type: 2}
     - {fileID: 11400000, guid: ae1700044e99cac45afb8a1ffd129d8b, type: 2}
     speedMultiplier: 1.3
