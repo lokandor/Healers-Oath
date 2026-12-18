@@ -30,6 +30,7 @@ public class NpcAoeMovement : MonoBehaviour
     private readonly List<Collider2D> obstacles = new List<Collider2D>();
     private readonly List<Hazard> hazards = new List<Hazard>();
     private readonly List<Vector2> attackDestinations = new List<Vector2>();
+    private readonly List<ApproachNode> approachNodes = new List<ApproachNode>();
     private readonly ContactFilter2D solidFilter = new ContactFilter2D { useTriggers = false };
     private readonly ContactFilter2D areaFilter = new ContactFilter2D { useTriggers = true };
 
@@ -156,7 +157,9 @@ public class NpcAoeMovement : MonoBehaviour
             approaching = false;
             hasRoute = false;
         }
-        bool needsApproach = target != null && !attacks.IsInAttackRange(target, center, radius);
+        bool overlapsBoss = bossFootprint != null &&
+            Vector2.Distance(center, bossFootprint.ClosestPoint(center)) < radius - ObstacleGap;
+        bool needsApproach = target != null && (overlapsBoss || !attacks.IsInAttackRange(target, center, radius));
         if (!hasRoute && !isThreatened && !needsApproach) return;
 
         // Let the NPC commit to its mistaken stop until the attack resolves or is canceled.
@@ -330,10 +333,97 @@ public class NpcAoeMovement : MonoBehaviour
             }
         }
 
+        if (bestLength == float.PositiveInfinity)
+            best = FindApproachDetour(target, start, radius);
+
         route = best;
         hasRoute = best.Length > 0f;
         approaching = hasRoute;
         goingToCorner = best.FirstLeg > 0f;
+    }
+
+    // The usual route is direct or has one corner. A group of party members can
+    // block both, so search additional obstacle corners when approaching fails.
+    private Route FindApproachDetour(Boss target, Vector2 start, float radius)
+    {
+        approachNodes.Clear();
+        approachNodes.Add(new ApproachNode(start) { Cost = 0f, FirstStep = start });
+
+        Bounds bounds = target.MeleeBounds;
+        Vector2 padding = Vector2.one * (attacks.AttackReach + 2f * radius + 1f);
+        Vector2 min = Vector2.Min(start, bounds.min) - padding;
+        Vector2 max = Vector2.Max(start, bounds.max) + padding;
+        Physics2D.OverlapArea(min, max, solidFilter, areaHits);
+        foreach (Collider2D obstacle in areaHits)
+        {
+            if (obstacle.attachedRigidbody == body) continue;
+            for (int i = 0; i < 4; i++)
+                approachNodes.Add(new ApproachNode(ObstacleCorner(obstacle.bounds, radius, i)));
+        }
+        if (bossFootprint != null && bossFootprint.isTrigger)
+        {
+            for (int i = 0; i < 4; i++)
+                approachNodes.Add(new ApproachNode(ObstacleCorner(bossFootprint.bounds, radius, i)));
+        }
+
+        int firstDestination = approachNodes.Count;
+        foreach (Vector2 end in attackDestinations) approachNodes.Add(new ApproachNode(end));
+
+        // Find a route around multiple blockers. Follow its first leg and replan
+        // at the waypoint, since party members and the boss can move meanwhile.
+        for (int expansion = 0; expansion < approachNodes.Count; expansion++)
+        {
+            int currentIndex = -1;
+            float bestEstimate = float.PositiveInfinity;
+            for (int i = 0; i < approachNodes.Count; i++)
+            {
+                ApproachNode candidate = approachNodes[i];
+                if (candidate.Visited || candidate.Cost == float.PositiveInfinity) continue;
+                float remaining = Mathf.Max(0f, target.MeleeDistance(candidate.Position, radius) - attacks.AttackReach);
+                float estimate = candidate.Cost + remaining;
+                if (estimate >= bestEstimate) continue;
+                currentIndex = i;
+                bestEstimate = estimate;
+            }
+            if (currentIndex < 0) break;
+
+            ApproachNode current = approachNodes[currentIndex];
+            if (currentIndex >= firstDestination)
+                return new Route(start, start, current.FirstStep);
+
+            current.Visited = true;
+            approachNodes[currentIndex] = current;
+            for (int i = 1; i < approachNodes.Count; i++)
+            {
+                ApproachNode next = approachNodes[i];
+                if (next.Visited) continue;
+                float cost = current.Cost + Vector2.Distance(current.Position, next.Position);
+                if (cost >= next.Cost || ObstacleBetween(current.Position, next.Position, radius) != null) continue;
+                if (currentIndex == 0 && !Assess(new Route(start, start, next.Position), radius).IsClear) continue;
+
+                next.Cost = cost;
+                next.FirstStep = currentIndex == 0 ? next.Position : current.FirstStep;
+                approachNodes[i] = next;
+            }
+        }
+
+        return default;
+    }
+
+    private struct ApproachNode
+    {
+        public readonly Vector2 Position;
+        public Vector2 FirstStep;
+        public float Cost;
+        public bool Visited;
+
+        public ApproachNode(Vector2 position)
+        {
+            Position = position;
+            FirstStep = position;
+            Cost = float.PositiveInfinity;
+            Visited = false;
+        }
     }
 
     private void ConsiderApproach(Route candidate, float radius, ref Route best, ref float bestLength)
@@ -497,7 +587,7 @@ public class NpcAoeMovement : MonoBehaviour
                 Vector2 away = origin - hit.collider.ClosestPoint(origin);
                 // started inside the boss, so walk out from its center
                 if (away == Vector2.zero) away = origin - (Vector2)hit.collider.bounds.center;
-                if (Vector2.Dot(away, direction) > 0f) continue;
+                if (away == Vector2.zero || Vector2.Dot(away, direction) > 0f) continue;
             }
             return hit;
         }

@@ -19,6 +19,29 @@ public class PartyMember : MonoBehaviour
     internal CircleCollider2D CombatHitbox
         => combatHitbox != null ? combatHitbox : combatHitbox = GetComponentInChildren<CircleCollider2D>();
 
+    internal Collider2D TargetingHitbox
+    {
+        get
+        {
+            CircleCollider2D circle = CombatHitbox;
+            if (circle != null && circle.isActiveAndEnabled) return circle;
+
+            // The healer's health component is on a child, but its collider is on the player root.
+            PlayerMovement player = GetComponentInParent<PlayerMovement>();
+            Collider2D playerHitbox = player != null ? player.GetComponent<Collider2D>() : null;
+            return playerHitbox != null && playerHitbox.isActiveAndEnabled ? playerHitbox : null;
+        }
+    }
+
+    internal Vector2 CombatCenter
+    {
+        get
+        {
+            Collider2D hitbox = TargetingHitbox;
+            return hitbox != null ? (Vector2)hitbox.transform.TransformPoint(hitbox.offset) : (Vector2)BodyCenter;
+        }
+    }
+
     internal static float HitboxRadius(CircleCollider2D hitbox)
         => Mathf.Max(hitbox.bounds.extents.x, hitbox.bounds.extents.y);
 

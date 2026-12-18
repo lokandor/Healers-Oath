@@ -46,6 +46,9 @@ public class Boss : MonoBehaviour
 
     private Health health;
     private SpriteFeedback feedback;
+    private BossMovement movement;
+    private bool movementAbilityActive;
+    private AoeTelegraph landingTelegraph;
     // used to place the name and cast bar
     private Bounds body = new Bounds(Vector3.zero, Vector3.one);
     private int phaseIndex;
@@ -70,6 +73,7 @@ public class Boss : MonoBehaviour
     {
         health = GetComponent<Health>();
         feedback = SpriteFeedback.On(this);
+        if (!TryGetComponent(out movement)) movement = gameObject.AddComponent<BossMovement>();
         UseRunBoss();
         if (!TryGetComponent(out SpriteRenderer renderer) || renderer.sprite == null) return;
 
@@ -110,8 +114,12 @@ public class Boss : MonoBehaviour
 
     private void OnDisable()
     {
+        StopAllCoroutines();
+        movementAbilityActive = false;
+        CompleteLandingTelegraph(false);
         targetHighlightEndsAt.Clear();
         if (feedback != null) feedback.HoldShake(0f);
+        if (movement != null) movement.Cancel();
     }
 
     private void Update()
@@ -119,13 +127,13 @@ public class Boss : MonoBehaviour
         // shake while casting
         bool shaking = !PauseMenu.IsPaused && IsFighting && IsCasting;
         feedback.HoldShake(shaking ? castShake * (0.4f + 0.6f * CastProgress) : 0f);
-        if (PauseMenu.IsPaused || !IsFighting) return;
+        if (PauseMenu.IsPaused || !IsFighting || movement.IsMoving || movementAbilityActive) return;
 
         bool hasNextPhase = phaseIndex + 1 < data.phases.Count;
         if (hasNextPhase && data.phases[phaseIndex + 1].ShouldStart(HealthPercent, Time.time - fightStartedAt))
             EnterPhase(phaseIndex + 1);
 
-        if (Time.time < nextAbilityAt) return;
+        if (movementAbilityActive || Time.time < nextAbilityAt) return;
 
         foreach (BossAbility ability in CurrentPhase.abilities)
             if (ability != null && Time.time >= readyAt[ability] && TryUse(ability)) break;
@@ -143,6 +151,8 @@ public class Boss : MonoBehaviour
 
     private bool TryUse(BossAbility ability)
     {
+        if (ability.movementType != BossMovementType.None) return TryUseMovement(ability);
+
         Health meleeTarget = null;
         if (ability.RequiresMeleeTarget)
         {
@@ -161,6 +171,108 @@ public class Boss : MonoBehaviour
         nextAbilityAt = castEndsAt + globalCooldown / Speed;
         StartCoroutine(RunWaves(ability, castDuration, meleeTarget));
         return true;
+    }
+
+    private bool TryUseMovement(BossAbility ability)
+    {
+        if (ability.waves < 1 || !movement.isActiveAndEnabled ||
+            !TryPlanMovement(ability, out List<Health> targets, out Vector2 destination)) return false;
+
+        float speed = Speed;
+        readyAt[ability] = Time.time + ability.cooldown / speed;
+        movementAbilityActive = true;
+        StartCoroutine(RunMovementWaves(ability, speed, targets, destination));
+        return true;
+    }
+
+    private bool TryPlanMovement(BossAbility ability, out List<Health> targets, out Vector2 destination)
+    {
+        targets = ChooseTargets(ability);
+        destination = transform.position;
+        if (ability.movementDestination == BossMovementDestination.RandomInArena)
+        {
+            if (ability.targetsBelowHealthPercent > 0f && targets.Count == 0) return false;
+            bool hasHitEffect = ability.damage > 0 || ability.manaDrain > 0 || ability.statusEffects.Count > 0;
+            if (!hasHitEffect) targets.Clear();
+            return movement.TryChooseRandomDestination(ability.minimumMovementDistance,
+                ability.maximumMovementDistance, out destination);
+        }
+
+        foreach (Health target in targets)
+        {
+            if (!TryChooseLanding(ability, target, out destination)) continue;
+            targets = new List<Health> { target };
+            return true;
+        }
+        return false;
+    }
+
+    private bool TryChooseLanding(BossAbility ability, Health target, out Vector2 destination)
+        => movement.TryChooseTargetDestination(target, ability.minimumMovementDistance,
+            ability.maximumMovementDistance, ability.landingOffset, out destination);
+
+    private IEnumerator RunMovementWaves(BossAbility ability, float speed, List<Health> targets, Vector2 destination)
+    {
+        float travelTime = ability.movementType == BossMovementType.Teleport ? 0f : ability.movementDuration / speed;
+        bool hasLandingArea = ability.shape != AoeShape.None;
+        for (int wave = 0; wave < ability.waves; wave++)
+        {
+            if (wave > 0)
+            {
+                yield return new WaitForSeconds(ability.waveInterval / speed);
+                if (!IsFighting) break;
+                if (!TryPlanMovement(ability, out targets, out destination)) continue;
+            }
+
+            castName = ability.displayName;
+            castDuration = ability.castTime / speed;
+            castEndsAt = Time.time + castDuration;
+            if (hasLandingArea)
+                landingTelegraph = AoeTelegraph.Spawn(this, ability, destination, AngleFromBoss(destination),
+                    castDuration + travelTime, telegraphMaterial, resolveOnArrival: true);
+            else
+                HighlightTargets(ability, targets, castDuration + travelTime);
+            if (castDuration <= 0f && ability.announce) Announce(ability, targets);
+            if (castDuration > 0f) yield return new WaitForSeconds(castDuration);
+            if (!IsFighting) break;
+
+            // Direct hits aim at the selected member's current position. Landing areas
+            // stay at the original marked spot so the party can dodge them.
+            if (!hasLandingArea && ability.movementDestination == BossMovementDestination.OnTarget &&
+                !TryChooseLanding(ability, targets[0], out destination)) continue;
+
+            if (!movement.TryMoveTo(destination, ability.movementType, travelTime, ability.leapHeight,
+                requireExactDestination: true))
+            {
+                CompleteLandingTelegraph(false);
+                continue;
+            }
+            while (movement.IsMoving && IsFighting) yield return null;
+            if (!IsFighting) break;
+            if (hasLandingArea)
+            {
+                CompleteLandingTelegraph(movement.ReachedDestination);
+                continue;
+            }
+            if (!movement.ReachedDestination) continue;
+
+            foreach (Health target in targets)
+            {
+                if (target == null || !target.isActiveAndEnabled || target.CurrentHP <= 0) continue;
+                if (ability.RequiresMeleeTarget && TargetMeleeDistance(target) > ability.meleeRange) continue;
+                ability.Hit(target, health);
+            }
+        }
+
+        CompleteLandingTelegraph(false);
+        movementAbilityActive = false;
+        nextAbilityAt = Time.time + globalCooldown / speed;
+    }
+
+    private void CompleteLandingTelegraph(bool hit)
+    {
+        if (landingTelegraph != null) landingTelegraph.Complete(hit);
+        landingTelegraph = null;
     }
 
     private IEnumerator RunWaves(BossAbility ability, float telegraphTime, Health firstMeleeTarget)
@@ -214,10 +326,19 @@ public class Boss : MonoBehaviour
 
     private void Announce(BossAbility ability, List<Health> targets)
     {
-        if (targets.Count == 0) return;
+        if (targets.Count == 0)
+        {
+            if (ability.movementType != BossMovementType.None)
+            {
+                calloutText = ability.displayName;
+                calloutEndsAt = Time.time + calloutDuration;
+            }
+            return;
+        }
 
         List<string> names = new List<string>();
-        if (ability.target == BossTarget.EveryMember)
+        if (ability.target == BossTarget.EveryMember &&
+            (ability.movementType == BossMovementType.None || ability.movementDestination == BossMovementDestination.RandomInArena))
             names.Add("everyone");
         else
             foreach (Health target in targets)
@@ -364,7 +485,9 @@ public class Boss : MonoBehaviour
 
     private float DistanceTo(Health member)
     {
-        return Vector2.Distance(transform.position, member.transform.position);
+        Vector2 center = member.TryGetComponent(out PartyMember partyMember)
+            ? partyMember.CombatCenter : (Vector2)member.transform.position;
+        return Vector2.Distance(transform.position, center);
     }
 
     private static float HealthFraction(Health member)

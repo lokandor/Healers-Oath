@@ -21,14 +21,16 @@ public class AoeTelegraph : MonoBehaviour
     private float duration;
     private Transform fill;
     private Collider2D trigger;
+    private bool resolveOnArrival;
+    private bool resolved;
 
     public Collider2D Area => trigger;
     public float ImpactTime => startedAt + duration;
     public BossAbility Ability => ability;
     internal bool IsIncoming => trackingThreats;
 
-    public static void Spawn(Boss owner, BossAbility ability, Vector2 origin, float angle,
-        float duration, Material material)
+    public static AoeTelegraph Spawn(Boss owner, BossAbility ability, Vector2 origin, float angle,
+        float duration, Material material, bool resolveOnArrival = false)
     {
         GameObject marker = new GameObject(ability.displayName);
         marker.transform.SetPositionAndRotation(origin, Quaternion.Euler(0f, 0f, angle));
@@ -38,6 +40,7 @@ public class AoeTelegraph : MonoBehaviour
         telegraph.ability = ability;
         telegraph.startedAt = Time.time;
         telegraph.duration = duration;
+        telegraph.resolveOnArrival = resolveOnArrival;
 
         float innerRadius = InnerRadius(ability);
         float sectorAngle = SectorAngle(ability);
@@ -56,23 +59,31 @@ public class AoeTelegraph : MonoBehaviour
         telegraph.fill = fillObject.transform;
         telegraph.UpdateFill(0f);
         telegraph.BeginThreatTracking();
+        return telegraph;
     }
 
     private void Update()
     {
+        if (resolved) return;
         if (owner == null || !owner.IsFighting)
         {
-            EndThreatTracking();
-            Destroy(gameObject);
+            Complete(false);
             return;
         }
 
         float progress = duration <= 0f ? 1f : (Time.time - startedAt) / duration;
         UpdateFill(Mathf.Clamp01(progress));
-        if (progress < 1f) return;
+        if (progress >= 1f && !resolveOnArrival) Complete(true);
+    }
 
-        ResolveHits();
+    // The impact time guides NPC dodging, but a movement attack resolves on arrival.
+    internal void Complete(bool hit)
+    {
+        if (resolved) return;
+        resolved = true;
+        if (hit && isActiveAndEnabled && owner != null && owner.IsFighting) ResolveHits();
         EndThreatTracking();
+        if (trigger != null) trigger.enabled = false;
         Destroy(gameObject);
     }
 
@@ -82,7 +93,7 @@ public class AoeTelegraph : MonoBehaviour
 
     private void BeginThreatTracking()
     {
-        if (trackingThreats || trigger == null || !trigger.enabled || owner == null ||
+        if (resolved || trackingThreats || trigger == null || !trigger.enabled || owner == null ||
             !owner.IsFighting || Time.time >= ImpactTime) return;
 
         trackingThreats = true;

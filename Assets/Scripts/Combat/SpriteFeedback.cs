@@ -19,6 +19,7 @@ public class SpriteFeedback : MonoBehaviour
     private float lungeEndsAt;
     private float lungeLength;
     private Vector2 lunge;
+    private Vector2 movementOffset;
 
     public static SpriteFeedback On(Component unit)
     {
@@ -34,6 +35,8 @@ public class SpriteFeedback : MonoBehaviour
 
     // keeps shaking until set back to 0
     public void HoldShake(float strength) => heldShake = strength;
+
+    internal void SetMovementOffset(Vector2 offset) => movementOffset = offset;
 
     // one blink that fades back, e.g. red when hit
     public void Flash(Color color, float seconds)
@@ -73,7 +76,7 @@ public class SpriteFeedback : MonoBehaviour
         float shake = Mathf.Max(heldShake, Time.time < shakeEndsAt ? shakeStrength : 0f);
         bool flashing = Time.time < flashEndsAt;
         bool lunging = Time.time < lungeEndsAt;
-        if ((shake <= 0f && !pulsing && !flashing && !lunging) || source.sprite == null)
+        if ((shake <= 0f && !pulsing && !flashing && !lunging && movementOffset == Vector2.zero) || source.sprite == null)
         {
             ShowSource();
             return;
@@ -104,7 +107,8 @@ public class SpriteFeedback : MonoBehaviour
         }
         copy.color = color;
 
-        Vector2 offset = shake > 0f ? Random.insideUnitCircle * shake : Vector2.zero;
+        Vector2 offset = movementOffset;
+        if (shake > 0f) offset += Random.insideUnitCircle * shake;
         if (lunging)
         {
             float t = 1f - (lungeEndsAt - Time.time) / lungeLength;
