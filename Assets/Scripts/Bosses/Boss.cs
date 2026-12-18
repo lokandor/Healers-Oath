@@ -78,6 +78,10 @@ public class Boss : MonoBehaviour
         if (!TryGetComponent(out SpriteRenderer renderer) || renderer.sprite == null) return;
 
         body = renderer.sprite.bounds;
+        // solid copy of the body so the player can't walk over the boss
+        BoxCollider2D blocker = gameObject.AddComponent<BoxCollider2D>();
+        blocker.offset = body.center;
+        blocker.size = body.size;
         if (meleeFootprint != null) return;
         BoxCollider2D footprint = gameObject.AddComponent<BoxCollider2D>();
         footprint.isTrigger = true;
