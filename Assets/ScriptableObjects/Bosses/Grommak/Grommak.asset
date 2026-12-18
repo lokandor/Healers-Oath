@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01c86799ea814e5c90d8a36fff7be86f, type: 3}
+  m_Name: Grommak
+  m_EditorClassIdentifier: Assembly-CSharp::BossData
+  displayName: Grommak, the Avalanche
+  sprite: {fileID: 21300000, guid: 94544340cdc097d47a392f5bbda4f72a, type: 3}
+  maxHealth: 1000
+  phases:
+  - name: Phase 1
+    startsBelowHealthPercent: 0
+    startsAfterSeconds: 0
+    onEnter: {fileID: 0}
+    abilities:
+    - {fileID: 11400000, guid: f02666bbaa4d9874ebf050db3f1ca107, type: 2}
+    - {fileID: 11400000, guid: aedf46bbb6c417341ad1b337542a558b, type: 2}
+    - {fileID: 11400000, guid: 387687b242a2ba349be6e533ae86407b, type: 2}
+    - {fileID: 11400000, guid: ae1700044e99cac45afb8a1ffd129d8b, type: 2}
+    speedMultiplier: 1
+  - name: Avalanche
+    startsBelowHealthPercent: 40
+    startsAfterSeconds: 0
+    onEnter: {fileID: 11400000, guid: ded9d782dc8ce0348bb77e23743ffa39, type: 2}
+    abilities:
+    - {fileID: 11400000, guid: ded9d782dc8ce0348bb77e23743ffa39, type: 2}
+    - {fileID: 11400000, guid: f6e54fe735a67714793c32e938084568, type: 2}
+    - {fileID: 11400000, guid: f02666bbaa4d9874ebf050db3f1ca107, type: 2}
+    - {fileID: 11400000, guid: aedf46bbb6c417341ad1b337542a558b, type: 2}
+    - {fileID: 11400000, guid: 387687b242a2ba349be6e533ae86407b, type: 2}
+    - {fileID: 11400000, guid: ae1700044e99cac45afb8a1ffd129d8b, type: 2}
+    speedMultiplier: 1.3

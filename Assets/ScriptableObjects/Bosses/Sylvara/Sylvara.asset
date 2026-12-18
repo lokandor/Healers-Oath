@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01c86799ea814e5c90d8a36fff7be86f, type: 3}
+  m_Name: Sylvara
+  m_EditorClassIdentifier: Assembly-CSharp::BossData
+  displayName: Sylvara, the Frost Witch
+  sprite: {fileID: 21300000, guid: 0b32cd0613b5c5f43910b006ad855ed7, type: 3}
+  maxHealth: 1100
+  phases:
+  - name: Phase 1
+    startsBelowHealthPercent: 0
+    startsAfterSeconds: 0
+    onEnter: {fileID: 0}
+    abilities:
+    - {fileID: 11400000, guid: 5d36c7649ec07924c94a479ac5da0a6e, type: 2}
+    - {fileID: 11400000, guid: 5e68a717b12cd724bb9f8d33885564d2, type: 2}
+    - {fileID: 11400000, guid: 55bbd0a1b3d2bc94385dc7017a36a674, type: 2}
+    - {fileID: 11400000, guid: f74f1c73e96ef2848911f38d59357022, type: 2}
+    - {fileID: 11400000, guid: d46da5ba2a0b4e246bef69511c8251c3, type: 2}
+    speedMultiplier: 1
+  - name: Whiteout
+    startsBelowHealthPercent: 50
+    startsAfterSeconds: 0
+    onEnter: {fileID: 11400000, guid: fcc26b73684e14f42a9ba70e260c7552, type: 2}
+    abilities:
+    - {fileID: 11400000, guid: fcc26b73684e14f42a9ba70e260c7552, type: 2}
+    - {fileID: 11400000, guid: 231bf6a1bf1e94a4c86dc194394d39cc, type: 2}
+    - {fileID: 11400000, guid: d344c7249e7ccf84e8d538a1ad13962f, type: 2}
+    - {fileID: 11400000, guid: 5d36c7649ec07924c94a479ac5da0a6e, type: 2}
+    - {fileID: 11400000, guid: 5e68a717b12cd724bb9f8d33885564d2, type: 2}
+    - {fileID: 11400000, guid: 55bbd0a1b3d2bc94385dc7017a36a674, type: 2}
+    - {fileID: 11400000, guid: f74f1c73e96ef2848911f38d59357022, type: 2}
+    - {fileID: 11400000, guid: d46da5ba2a0b4e246bef69511c8251c3, type: 2}
+    speedMultiplier: 1.2
