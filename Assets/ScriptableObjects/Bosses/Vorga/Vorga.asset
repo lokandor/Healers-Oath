@@ -22,6 +22,7 @@ MonoBehaviour:
     onEnter: {fileID: 0}
     abilities:
     - {fileID: 11400000, guid: 56c6e916e8d73b44d9102a22dcfd1c5b, type: 2}
+    - {fileID: 11400000, guid: 455c4f6c184d48c08b97fbf31cd19c7a, type: 2}
     - {fileID: 11400000, guid: 54314dfbc98989740b84274eb6f1c55d, type: 2}
     - {fileID: 11400000, guid: 634c2654489ef0d469c593af48127e6a, type: 2}
     speedMultiplier: 1
@@ -31,6 +32,7 @@ MonoBehaviour:
     onEnter: {fileID: 11400000, guid: 56c6e916e8d73b44d9102a22dcfd1c5b, type: 2}
     abilities:
     - {fileID: 11400000, guid: 56c6e916e8d73b44d9102a22dcfd1c5b, type: 2}
+    - {fileID: 11400000, guid: 455c4f6c184d48c08b97fbf31cd19c7a, type: 2}
     - {fileID: 11400000, guid: 54314dfbc98989740b84274eb6f1c55d, type: 2}
     - {fileID: 11400000, guid: 634c2654489ef0d469c593af48127e6a, type: 2}
     speedMultiplier: 1.4

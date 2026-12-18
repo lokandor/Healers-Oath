@@ -4,6 +4,7 @@ using UnityEngine;
 public enum BossTarget { Tank, RandomMember, FurthestMember, LowestHealth, EveryMember, Healer }
 public enum AoeShape { None, Circle, Cone, Donut, Line }
 public enum AoePlacement { AtBoss, OnTargets, RandomInArena }
+public enum BossMovementDestination { OnTarget, RandomInArena }
 
 [CreateAssetMenu(menuName = "Healer's Oath/Boss Ability")]
 public class BossAbility : ScriptableObject
@@ -34,9 +35,25 @@ public class BossAbility : ScriptableObject
     public float meleeRange;
     internal bool RequiresMeleeTarget => target == BossTarget.Tank && meleeRange > 0f;
 
+    [Header("Movement")]
+    [Tooltip("None keeps the boss stationary. Movement abilities hit after arriving.")]
+    public BossMovementType movementType;
+    [Tooltip("On Target moves toward one selected member. Random In Arena chooses a reachable arena position. Area attacks lock the landing point when the cast begins.")]
+    public BossMovementDestination movementDestination;
+    [Min(0f), Tooltip("Travel time in seconds. Teleport is always instant.")]
+    public float movementDuration = 0.4f;
+    [Min(0f), Tooltip("Visual height of a leap in world units.")]
+    public float leapHeight = 1f;
+    [Min(0f), Tooltip("Minimum distance the boss must move.")]
+    public float minimumMovementDistance;
+    [Min(0f), Tooltip("Maximum distance the boss can move. Zero is unlimited for On Target only.")]
+    public float maximumMovementDistance = 8f;
+    [Min(0f), Tooltip("Gap between the boss and target hitboxes when landing on a target.")]
+    public float landingOffset = 0.2f;
+
     [Header("Area (None = direct hit on the targets)")]
     public AoeShape shape;
-    [Tooltip("Circles and donuts are centered on the spot. Cones and lines start at the boss and point at the spot.")]
+    [Tooltip("Circles and donuts are centered on the spot. Cones and lines start at the boss and point at the spot. Movement abilities place one area at the landing point, facing the direction of travel.")]
     public AoePlacement placement;
     [Min(0.1f)] public float radius = 2f;
     [Min(0f), Tooltip("Donut only: the safe circle in the middle.")]
