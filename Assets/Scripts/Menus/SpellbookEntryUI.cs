@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// A Canvas row backed by a spell asset, with its description stored on that asset.
+// One spell in the spellbook
 public class SpellbookEntryUI : MonoBehaviour
 {
     [SerializeField] private Spell spell;
@@ -14,14 +14,7 @@ public class SpellbookEntryUI : MonoBehaviour
 
     private void OnEnable() => Refresh();
 
-    public void Configure(Spell entrySpell, string key)
-    {
-        spell = entrySpell;
-        binding = key;
-        Refresh();
-    }
-
-    public void Refresh()
+    private void Refresh()
     {
         if (spell == null) return;
         bindingText.text = binding;

@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Victory shows the whole run; defeat shows the last fight.
+// Victory shows the whole run, defeat only the last fight
 public class ResultScreen : MonoBehaviour
 {
     [SerializeField] private bool victory;

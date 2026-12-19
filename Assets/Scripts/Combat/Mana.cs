@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 public class Mana : MonoBehaviour
@@ -12,7 +11,6 @@ public class Mana : MonoBehaviour
     public int MaxMana => Mathf.Max(1, maxMana);
     public float CurrentMana { get; private set; }
     public float RegenPerSecond => Mathf.Max(0f, regenPerSecond);
-    public event Action Changed;
 
     private void Awake()
     {
@@ -45,7 +43,6 @@ public class Mana : MonoBehaviour
         float remaining = Mathf.Max(0f, CurrentMana - amount);
         if (Mathf.Approximately(remaining, CurrentMana)) return;
         CurrentMana = remaining;
-        Changed?.Invoke();
     }
 
     public void Restore(float amount)
@@ -54,13 +51,11 @@ public class Mana : MonoBehaviour
         float restored = Mathf.Min(MaxMana, CurrentMana + amount);
         if (Mathf.Approximately(restored, CurrentMana)) return;
         CurrentMana = restored;
-        Changed?.Invoke();
     }
 
     public void ShowOutOfMana()
     {
         outOfManaUntil = Time.unscaledTime + 2f;
-        Debug.Log("Out of mana", this);
     }
 
     private void OnGUI()

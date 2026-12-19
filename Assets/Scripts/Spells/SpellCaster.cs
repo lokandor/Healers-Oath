@@ -60,7 +60,6 @@ public class SpellCaster : MonoBehaviour
     public float GlobalCooldownRemaining => Mathf.Max(0f, globalCooldownEndsAt - Time.time);
     public Health CurrentTarget => IsLiving(currentTarget) ? currentTarget : null;
     public bool IsCasting => timedCast.Active || (songCast != null && songCast.Active);
-    public float CastProgress => timedCast.Progress;
     public float CastSpeed => ownEffects != null ? ownEffects.CastSpeedMultiplier() : 1f;
     public bool CanKeepCasting => (selfHealth == null || IsLiving(selfHealth))
         && (crowdControl == null || crowdControl.CanCast);
@@ -188,12 +187,6 @@ public class SpellCaster : MonoBehaviour
         return Mathf.Max(0f, endTime - Time.time);
     }
 
-    public float GetCastDuration(Spell spell)
-    {
-        if (spell == null) return 0f;
-        return spell.CastTime / CastSpeed;
-    }
-
     public int GetManaCost(Spell spell)
     {
         if (spell == null) return 0;
@@ -233,24 +226,20 @@ public class SpellCaster : MonoBehaviour
             primaryTarget = ResolvePreferredTarget(GetHoveredTarget());
         else if (spell != null && spell.TargetType == SpellTargetType.DeadPartyMember)
             primaryTarget = GetHoveredTarget();
-        return TryCast(spell, primaryTarget, out _);
+        return TryCast(spell, primaryTarget, null, out _);
     }
 
-    public Health ResolvePreferredTarget(Health hovered)
+    private Health ResolvePreferredTarget(Health hovered)
     {
         if (IsLiving(hovered)) return hovered;
         if (CurrentTarget != null) return CurrentTarget;
         return IsLiving(selfHealth) ? selfHealth : null;
     }
 
-    public bool TryCast(Spell spell, Health primaryTarget, out SpellCastFailure failure) =>
-        TryCast(spell, primaryTarget, null, out failure);
-
     private bool TryCast(Spell spell, Health primaryTarget, Vector2? groundTarget, out SpellCastFailure failure)
     {
-        if (!PauseMenu.IsPaused && spell != null && songCast != null && songCast.Spell == spell
-            && !songCast.IsMoving
-            && songCast.Spell.Scaling == SongScaling.Endless)
+        // pressing Encore again ends it
+        if (!PauseMenu.IsPaused && songCast != null && songCast.Endless && songCast.Spell == spell && !songCast.IsMoving)
         {
             songCast.Finish();
             failure = SpellCastFailure.None;
@@ -285,7 +274,7 @@ public class SpellCaster : MonoBehaviour
         return CompleteCast(spell, 1f, out failure);
     }
 
-    // Ends a cast that took time. Songs start their cooldown even when nothing is left to affect.
+    // called when a timed cast or song ends
     public bool FinishCast(Spell spell, Health primaryTarget, float scale, Vector2? groundTarget = null)
     {
         resolvedTargets.Clear();
@@ -294,7 +283,7 @@ public class SpellCaster : MonoBehaviour
         return false;
     }
 
-    // Applies a spell right away without a cooldown, as each note of a song does.
+    // used by song notes, no cooldown
     public void ApplyNow(Spell spell, Health primaryTarget, float scale)
     {
         resolvedTargets.Clear();
@@ -350,11 +339,6 @@ public class SpellCaster : MonoBehaviour
         CancelGroundTargeting();
         if (timedCast != null) timedCast.Cancel();
         if (songCast != null) songCast.Cancel();
-    }
-
-    public bool CanCast(Spell spell, Health primaryTarget, out SpellCastFailure failure)
-    {
-        return PrepareCast(spell, primaryTarget, null, out failure);
     }
 
     private bool PrepareCast(Spell spell, Health primaryTarget, Vector2? groundTarget, out SpellCastFailure failure)
@@ -427,7 +411,7 @@ public class SpellCaster : MonoBehaviour
             }
 
             CollectPartyTargets(spell.GroundRadius, groundTarget.Value);
-            // A valid ground placement commits the cast even if the circle is empty.
+            // counts as a cast even if nobody is inside
             failure = SpellCastFailure.None;
             return true;
         }

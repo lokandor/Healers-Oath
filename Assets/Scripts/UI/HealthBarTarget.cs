@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Attach to the HealthBar parent so both images resolve to the same unit.
+// Health bar of a party member or the boss
 public class HealthBarTarget : MonoBehaviour
 {
     [SerializeField] private Health target;
@@ -101,7 +101,7 @@ public class HealthBarTarget : MonoBehaviour
     private void Start()
     {
         boss = FindAnyObjectByType<Boss>();
-        // Scene-assigned targets have all initialized their maximum HP by now.
+        // max HP is set by now
         Refresh();
     }
 
@@ -200,7 +200,7 @@ public class HealthBarTarget : MonoBehaviour
                 icon.rect.anchoredPosition = effectIconOffset
                     + new Vector2((visible % columns) * step, -(visible / columns) * step);
                 icon.image.sprite = active.effect.icon;
-                // Assets without an icon still show a colored countdown tile.
+                // no icon = colored square
                 icon.image.color = active.effect.icon != null ? Color.white
                     : active.effect.isHarmful ? new Color(0.6f, 0.12f, 0.12f)
                     : new Color(0.12f, 0.45f, 0.25f);
@@ -270,10 +270,10 @@ public class HealthBarTarget : MonoBehaviour
         return text;
     }
 
-    // Member name along the bottom of the frame. Only party members get one.
+    // only shown for party members
     private Text CreateNameLabel()
     {
-        // Bars cloned from the template already have one.
+        // copied bars already have one
         Transform existing = transform.Find("Name");
         if (existing != null) return existing.GetComponent<Text>();
 
@@ -295,7 +295,6 @@ public class HealthBarTarget : MonoBehaviour
         RefreshName();
     }
 
-    // Dead members get a grey frame and "(dead)" after their name.
     private void RefreshName()
     {
         PartyMember member = target.GetComponent<PartyMember>();

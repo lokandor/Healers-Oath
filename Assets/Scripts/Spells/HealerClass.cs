@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// One playable healer: its spell bar and which systems it uses.
+// Spells and settings of one healer
 [CreateAssetMenu(menuName = "Healer's Oath/Healer Class")]
 public class HealerClass : ScriptableObject
 {

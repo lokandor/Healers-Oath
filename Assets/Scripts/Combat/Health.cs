@@ -22,7 +22,7 @@ public class Health : MonoBehaviour
         {
             fullBarScale = hpImage.localScale;
 
-            // Keep the bar in place while moving its pivot to the left edge.
+            // pivot on the left, so the bar shrinks from the right
             Vector3 leftEdge = hpImage.TransformPoint(new Vector3(hpImage.rect.xMin, 0f, 0f));
             hpImage.pivot = new Vector2(0f, hpImage.pivot.y);
             hpImage.position += leftEdge
@@ -108,7 +108,7 @@ public class Health : MonoBehaviour
         Changed?.Invoke();
     }
 
-    // Pass 30 to deal 30% of maximum HP, regardless of current HP.
+    // 30 = 30% of max HP
     public void DamagePercent(int percentage)
     {
         int amount = Mathf.RoundToInt(MaxHP * (Mathf.Clamp(percentage, 0, 100) / 100f));

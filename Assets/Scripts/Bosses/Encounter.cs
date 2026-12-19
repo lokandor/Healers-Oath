@@ -14,11 +14,11 @@ public class Encounter : MonoBehaviour
     private float victoryDelay = 1.2f;
 
     public Result Outcome { get; private set; }
-    public bool BetweenBosses { get; private set; }
     public string BossName => boss != null ? boss.DisplayName : "Boss";
 
     private Boss boss;
     private Health bossHealth;
+    private bool betweenBosses;
 
     private void Start()
     {
@@ -59,7 +59,7 @@ public class Encounter : MonoBehaviour
         }
 
         DungeonRun.RecordBossDefeated(BossName, CombatStats.LastRun);
-        BetweenBosses = !DungeonRun.OnLastBoss;
+        betweenBosses = !DungeonRun.OnLastBoss;
         StartCoroutine(ShowVictoryAfterDelay());
     }
 
@@ -67,7 +67,7 @@ public class Encounter : MonoBehaviour
     {
         yield return new WaitForSeconds(victoryDelay);
 
-        if (!BetweenBosses) SceneManager.LoadScene("Victory");
+        if (!betweenBosses) SceneManager.LoadScene("Victory");
         else if (clearedPanel != null) clearedPanel.Show(BossName, CombatStats.LastRun);
         else RunSelection.ContinueToNextBoss();
     }

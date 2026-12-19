@@ -1,8 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A red marker on the ground. It fills up while the boss casts and
-// hits every party member still inside when it is full.
+// Red area on the ground, hits everyone inside when it fills up
 public class AoeTelegraph : MonoBehaviour
 {
     private static readonly Color OutlineColor = new Color(1f, 0.1f, 0.1f, 0.25f);
@@ -49,7 +48,7 @@ public class AoeTelegraph : MonoBehaviour
             ? RectangleMesh(ability.lineLength, ability.lineWidth)
             : RingSectorMesh(innerRadius, ability.radius, arc);
         AddShape(marker, outline, OutlineColor, material);
-        // A body on the telegraph gives trigger callbacks against stationary NPC hitboxes.
+        // needed for trigger events with NPCs that stand still
         marker.AddComponent<Rigidbody2D>().bodyType = RigidbodyType2D.Kinematic;
         telegraph.trigger = AddTrigger(marker, ability, innerRadius, sectorAngle, arc);
 
@@ -76,7 +75,6 @@ public class AoeTelegraph : MonoBehaviour
         if (progress >= 1f && !resolveOnArrival) Complete(true);
     }
 
-    // The impact time guides NPC dodging, but a movement attack resolves on arrival.
     internal void Complete(bool hit)
     {
         if (resolved) return;
@@ -139,7 +137,7 @@ public class AoeTelegraph : MonoBehaviour
 
         if (member.CanTrackAoes && trigger.enabled)
         {
-            // A member can leave with one collider while another still overlaps.
+            // another collider can still be inside
             foreach (Collider2D overlap in QueryOverlaps())
             {
                 if (overlap.GetComponentInParent<PartyMember>() != member) continue;
@@ -190,7 +188,7 @@ public class AoeTelegraph : MonoBehaviour
         GameObject body = overlap.attachedRigidbody != null ? overlap.attachedRigidbody.gameObject : overlap.gameObject;
         if (member == null && body.CompareTag("Player"))
         {
-            // The scene player has a body collider on the root and a PartyMember on a child.
+            // player has PartyMember on a child
             member = body.GetComponentInChildren<PartyMember>();
             if (member == null) return body.GetComponent<Health>();
         }
@@ -200,7 +198,7 @@ public class AoeTelegraph : MonoBehaviour
             : null;
     }
 
-    // Circle, cone and donut are all a "ring sector": a ring cut to an angle.
+    // circle, cone and donut all use the same ring shape
     private static float InnerRadius(BossAbility ability)
     {
         return ability.shape == AoeShape.Donut ? Mathf.Min(ability.innerRadius, ability.radius) : 0f;
@@ -254,7 +252,7 @@ public class AoeTelegraph : MonoBehaviour
             return ring;
         }
 
-        // The last arc point repeats the first. Reverse the inner path to preserve the hole.
+        // inner path goes backwards to make the hole
         int pointCount = arc.Length - 1;
         Vector2[] outerPath = new Vector2[pointCount];
         Vector2[] innerPath = new Vector2[pointCount];

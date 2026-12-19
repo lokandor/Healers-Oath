@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// The four note lanes, read from the Lane actions in the Input Actions asset.
+// Reads the 4 note keys
 public class SongLanes : MonoBehaviour
 {
     public const int Count = 4;

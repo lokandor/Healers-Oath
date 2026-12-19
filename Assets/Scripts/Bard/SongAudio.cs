@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Bard sounds. Beats are scheduled ahead on a small pool of sources so they land exactly on time.
+// Plays the Bard's notes and drum beats
 public class SongAudio : MonoBehaviour
 {
     [SerializeField, Tooltip("Left, down, up, right.")] private AudioClip[] noteSounds = new AudioClip[SongLanes.Count];
@@ -25,7 +25,7 @@ public class SongAudio : MonoBehaviour
 
     public void PlayNote(int lane) => PlayOneShot(lane < noteSounds.Length ? noteSounds[lane] : null, noteVolume);
 
-    public void PlayMiss(int lane) => PlayOneShot(missSound, missVolume);
+    public void PlayMiss() => PlayOneShot(missSound, missVolume);
 
     public void ScheduleBeat(double dspTime, bool isDownbeat)
     {

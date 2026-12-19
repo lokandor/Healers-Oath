@@ -9,7 +9,7 @@ public enum SpellTargetType
     DeadPartyMember
 }
 
-// Defines one spell. Runtime state such as cooldowns belongs to SpellCaster.
+// One spell, cooldowns are in SpellCaster
 [CreateAssetMenu(menuName = "Healer's Oath/Spell")]
 public class Spell : ScriptableObject
 {
@@ -50,9 +50,7 @@ public class Spell : ScriptableObject
     public int ReviveHealthPercent => Mathf.Clamp(reviveHealthPercent, 1, 100);
     public bool DispelsHarmful => dispelsHarmful;
 
-    public void Apply(Health target) => Apply(target, 1f);
-
-    // Scale multiplies the heal; any scale above zero applies the rest of the spell.
+    // scale only changes the heal
     public void Apply(Health target, float scale)
     {
         if (target == null || scale <= 0f) return;
@@ -70,9 +68,7 @@ public class Spell : ScriptableObject
         if (dispelsHarmful)
         {
             StatusEffects effects = target.GetComponent<StatusEffects>();
-            StatusEffect removed = effects != null ? effects.DispelOneHarmful() : null;
-            if (removed != null)
-                Debug.Log("Dispel removed " + removed.displayName + " from " + target.name, target);
+            if (effects != null) effects.DispelOneHarmful();
         }
 
         if (statusEffect == null) return;
