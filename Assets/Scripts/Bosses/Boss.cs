@@ -21,7 +21,7 @@ public class Boss : MonoBehaviour
 
     [Header("Cast bar (OnGUI placeholder until the HUD card)")]
     [SerializeField] private Vector2 castBarSize = new Vector2(120f, 14f);
-    [SerializeField, Tooltip("World units between the boss sprite and its name above / cast bar below.")]
+    [SerializeField, Tooltip("World units between the boss sprite and the cast bar below.")]
     private float castBarOffset = 0.2f;
     [SerializeField] private Color castBarColor = new Color(1f, 0.6f, 0.1f);
     [SerializeField, Min(0.1f), Tooltip("Seconds an instant ability's name stays under the boss.")]
@@ -29,6 +29,7 @@ public class Boss : MonoBehaviour
 
     public bool IsFighting => enabled && health.CurrentHP > 0;
     public string DisplayName => data != null ? data.displayName : name;
+    public string PhaseName => data != null && data.phases.Count > 0 ? CurrentPhase.name : string.Empty;
     internal Collider2D MeleeFootprint => meleeFootprint != null && meleeFootprint.isActiveAndEnabled ? meleeFootprint : null;
     internal Bounds MeleeBounds => MeleeFootprint != null ? MeleeFootprint.bounds : new Bounds(transform.position, Vector3.zero);
 
@@ -568,20 +569,18 @@ public class Boss : MonoBehaviour
         GameFont.UseInGUI();
         if (!IsFighting || Camera.main == null) return;
 
-        Vector2 aboveBoss = ScreenPoint(new Vector3(body.center.x, body.max.y + castBarOffset));
+        Vector2 size = castBarSize * GameFont.GUIScale;
         Vector2 belowBoss = ScreenPoint(new Vector3(body.center.x, body.min.y - castBarOffset));
-        Rect title = new Rect(aboveBoss.x - castBarSize.x / 2f, aboveBoss.y - castBarSize.y, castBarSize.x, castBarSize.y);
-        Rect bar = new Rect(belowBoss.x - castBarSize.x / 2f, belowBoss.y, castBarSize.x, castBarSize.y);
+        Rect bar = new Rect(belowBoss.x - size.x / 2f, belowBoss.y, size.x, size.y);
         GUIStyle centered = new GUIStyle(GUI.skin.label)
         {
             alignment = TextAnchor.MiddleCenter,
             fontStyle = FontStyle.Bold,
-            fontSize = Mathf.RoundToInt(castBarSize.y * 0.8f),
+            fontSize = Mathf.RoundToInt(size.y * 0.8f),
             wordWrap = false,
             clipping = TextClipping.Overflow
         };
 
-        GUI.Label(title, data.displayName + " - " + CurrentPhase.name, centered);
         if (!IsCasting)
         {
             DrawCallout(bar, centered);
@@ -603,7 +602,8 @@ public class Boss : MonoBehaviour
         float alpha = Mathf.Clamp01(timeLeft / 0.4f);
         Color previous = GUI.color;
         GUI.color = new Color(0f, 0f, 0f, alpha * 0.8f);
-        GUI.Label(new Rect(rect.x + 1f, rect.y + 1f, rect.width, rect.height), calloutText, style);
+        float shadow = GameFont.GUIScale;
+        GUI.Label(new Rect(rect.x + shadow, rect.y + shadow, rect.width, rect.height), calloutText, style);
         GUI.color = new Color(castBarColor.r, castBarColor.g, castBarColor.b, alpha);
         GUI.Label(rect, calloutText, style);
         GUI.color = previous;

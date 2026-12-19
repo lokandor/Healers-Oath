@@ -67,7 +67,8 @@ public class Mana : MonoBehaviour
     {
         if (PauseMenu.IsPaused) return;
         GameFont.UseInGUI();
-        Rect bar = new Rect(Screen.width / 2f - 120f, Screen.height - 100f, 240f, 20f);
+        float scale = GameFont.GUIScale;
+        Rect bar = new Rect(Screen.width / 2f - 120f * scale, Screen.height - 100f * scale, 240f * scale, 20f * scale);
         DrawBox(bar, new Color(0f, 0f, 0f, 0.75f));
         DrawBox(new Rect(bar.x, bar.y, bar.width * CurrentMana / MaxMana, bar.height),
             new Color(0.2f, 0.45f, 1f));
@@ -76,13 +77,13 @@ public class Mana : MonoBehaviour
         {
             alignment = TextAnchor.MiddleCenter,
             fontStyle = FontStyle.Bold,
-            fontSize = 13
+            fontSize = Mathf.RoundToInt(13f * scale)
         };
         centered.normal.textColor = Color.white;
         GUI.Label(bar, "Mana " + Mathf.CeilToInt(CurrentMana) + " / " + MaxMana, centered);
 
         if (Time.unscaledTime < outOfManaUntil)
-            GUI.Label(new Rect(bar.x, bar.y - 27f, bar.width, 25f), "Out of mana", centered);
+            GUI.Label(new Rect(bar.x, bar.y - 27f * scale, bar.width, 25f * scale), "Out of mana", centered);
     }
 
     private static void DrawBox(Rect rect, Color color)

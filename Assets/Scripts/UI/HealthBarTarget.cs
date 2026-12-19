@@ -120,8 +120,10 @@ public class HealthBarTarget : MonoBehaviour
             selectionOutline.enabled = caster != null && target != null && caster.CurrentTarget == target;
         if (bossTargetBorder != null)
             bossTargetBorder.SetActive(boss != null && boss.IsHighlightingTarget(target));
+        // heal range doesn't matter for the boss
+        bool isBoss = boss != null && target != null && target.gameObject == boss.gameObject;
         bool outOfRange = caster != null && caster.isActiveAndEnabled && target != null
-            && !caster.IsInPreviewRange(target);
+            && !isBoss && !caster.IsInPreviewRange(target);
         frameOpacity.alpha = outOfRange ? fullOpacity * OutOfRangeOpacity : fullOpacity;
         RefreshEffects();
     }
