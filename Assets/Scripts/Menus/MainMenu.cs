@@ -97,11 +97,12 @@ public class MainMenu : MonoBehaviour
                 i == 0 ? MenuVisuals.Heal : i == 1 ? MenuVisuals.Gold : MenuVisuals.Danger);
         for (int i = 0; i < difficultyButtons.Length; i++)
             StyleButton(difficultyButtons[i], i + 1 == difficulty, true,
-                i == 0 ? MenuVisuals.Heal : MenuVisuals.Danger);
+                i == 0 ? MenuVisuals.Heal : i == 1 ? MenuVisuals.Gold : MenuVisuals.Danger);
 
         DungeonData selected = Dungeon(dungeon);
         dungeonName.text = selected != null ? selected.displayName.ToUpperInvariant() : "";
-        difficultyDescription.text = difficulty == 1 ? "Standard pace" : "Boss abilities 25% faster";
+        difficultyDescription.text = difficulty == 1 ? "Standard pace"
+            : difficulty == 2 ? "Slower party, faster boss" : "Braindead party, good luck";
         enterButton.interactable = IsPlayable(dungeon);
     }
 

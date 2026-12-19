@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossData
   displayName: Skaldrath, the Winter Wyrm
   sprite: {fileID: 21300000, guid: 70e180619ec0b12479e1a5af9c1eef0d, type: 3}
-  maxHealth: 1300
+  maxHealth: 2200
   phases:
   - name: Phase 1
     startsBelowHealthPercent: 0

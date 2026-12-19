@@ -18,7 +18,7 @@ MonoBehaviour:
   cooldown: 22
   firstUseAfter: 15
   damageMode: 0
-  damage: 8
+  damage: 10
   manaDrain: 0
   statusEffects:
   - {fileID: 11400000, guid: 6fe40419d5a74a56850e125ca8f5e54d, type: 2}

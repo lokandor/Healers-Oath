@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Permafrost
   description: Deep cold that lowers healing received with each stack. Cannot be dispelled.
   icon: {fileID: 0}
-  duration: 40
+  duration: 20
   isHarmful: 1
   isDispellable: 0
   maxStacks: 6
@@ -27,7 +27,7 @@ MonoBehaviour:
   blocksCasting: 0
   castSpeedPercentPerStack: 0
   manaCostPercentPerStack: 0
-  healingReceivedPercentPerStack: -10
+  healingReceivedPercentPerStack: -5
   lethalStacks: 0
   jumpsWhenExpired: 0
   jumpRange: 0

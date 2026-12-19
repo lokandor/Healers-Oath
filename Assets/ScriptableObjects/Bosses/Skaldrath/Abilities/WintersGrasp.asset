@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: Winter's Grasp
   announce: 1
   castTime: 0
-  cooldown: 10
+  cooldown: 16
   firstUseAfter: 2
   damageMode: 0
   damage: 3

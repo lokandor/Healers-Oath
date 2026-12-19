@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossData
   displayName: Grommak, the Avalanche
   sprite: {fileID: 21300000, guid: 94544340cdc097d47a392f5bbda4f72a, type: 3}
-  maxHealth: 1000
+  maxHealth: 1700
   phases:
   - name: Phase 1
     startsBelowHealthPercent: 0

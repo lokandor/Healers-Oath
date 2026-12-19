@@ -17,7 +17,7 @@ MonoBehaviour:
   cooldown: 8
   firstUseAfter: 4
   damageMode: 0
-  damage: 25
+  damage: 20
   statusEffects: []
   target: 1
   shape: 0

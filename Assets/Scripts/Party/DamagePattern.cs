@@ -65,6 +65,8 @@ public class DamagePattern : MonoBehaviour
         ownMember = GetComponent<PartyMember>();
         ownStatusEffects = GetComponent<StatusEffects>();
         feedback = GetComponent<SpriteFeedback>();
+        // less party damage = slower attacks
+        attackInterval /= RunSelection.PartyDamageMultiplier;
     }
 
     private void Start()
