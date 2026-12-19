@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: BloodPact
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffect
   displayName: Blood Pact
+  description: Deals increasing damage over time with each stack. Reaching five stacks is fatal.
   icon: {fileID: 0}
   duration: 20
   isHarmful: 1

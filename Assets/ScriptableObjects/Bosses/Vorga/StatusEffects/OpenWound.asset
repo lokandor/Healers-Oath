@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: OpenWound
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffect
   displayName: Open Wound
+  description: Deals damage over time that increases with each stack. Cannot be dispelled.
   icon: {fileID: 0}
   duration: 10
   isHarmful: 1

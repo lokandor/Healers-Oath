@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Hemorrhage
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffect
   displayName: Hemorrhage
+  description: Deals damage over time and spreads to the nearest unaffected party member when it expires.
   icon: {fileID: 0}
   duration: 6
   isHarmful: 1
