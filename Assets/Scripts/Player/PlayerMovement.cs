@@ -16,7 +16,7 @@ public class PlayerMovement : MonoBehaviour
     private Vector2 knockbackVelocity;
     private float knockbackEndTime;
 
-    // Read the current input so cast interruption does not depend on Update order.
+    // reads the keys directly so casts cancel right away
     public bool IsMoving => isActiveAndEnabled && !IsDead && !PauseMenu.IsPaused
         && Time.time >= knockbackEndTime && crowdControl.CanMove && ReadMoveInput() != Vector2.zero;
 
@@ -29,7 +29,7 @@ public class PlayerMovement : MonoBehaviour
         health = GetComponentInChildren<Health>(true);
         if (health != null) health.Died += StopOnDeath;
 
-        // "Move" action from Assets/Settings/InputSystem_Actions (WASD, arrow keys, gamepad stick).
+        // WASD, arrows or gamepad
         moveAction = InputSystem.actions.FindAction("Player/Move");
     }
 
@@ -60,7 +60,6 @@ public class PlayerMovement : MonoBehaviour
         }
         else if (Time.time < knockbackEndTime)
         {
-            // Being knocked back: ignore the keys.
             body.linearVelocity = knockbackVelocity;
         }
         else if (crowdControl.CanMove)
@@ -69,12 +68,12 @@ public class PlayerMovement : MonoBehaviour
         }
         else
         {
-            // Rooted or stunned.
+            // rooted or stunned
             body.linearVelocity = Vector2.zero;
         }
     }
 
-    // Pushes the player `distance` units in `direction` over `seconds`. Walls stop the push.
+    // pushes the player away
     public void Knockback(Vector2 direction, float distance, float seconds)
     {
         if (IsDead) return;

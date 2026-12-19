@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// HUD bar that follows the caster while a timed spell is being cast.
+// Cast bar under the player
 public class CastBar : MonoBehaviour
 {
     [SerializeField] private TimedCast cast;

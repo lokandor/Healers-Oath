@@ -31,7 +31,7 @@ A 2D PvE dungeon simulator where you play the healer. Your AI party fights the b
 |---|---|
 | Move | W A S D |
 | Abilities | 1–5, Q, E |
-| Bard song notes | W A S D or arrow keys |
+| Bard song notes | 1–4 |
 | Target | Mouse over or click a party frame |
 | Pause / resume | Esc |
 
@@ -51,11 +51,9 @@ Main menu (dungeon & healer select) · Dungeon / boss fight (party frames at the
 Open the project folder in Unity Hub with Unity **6000.6.6f1**.
 The repo uses **Git LFS** for images, audio, models and other binaries — run `git lfs install` once before cloning.
 
-After cloning, open `Assets/Scenes/MainMenu.unity` and press Play. Choose a healer, dungeon, and difficulty, then select Enter. The menu's Spellbook / Tutorial page explains the controls and lists the Priest and Bard spells. Dungeons 2–3 are locked until their encounters are configured. Veteran difficulty makes boss abilities 25% faster. Esc opens the Canvas pause menu; the Canvas Victory and Defeat screens show combat statistics and allow a boss retry or return to the menu.
+After cloning, open `Assets/Scenes/MainMenu.unity` and press Play. Choose a healer, dungeon, and difficulty, then select Enter. The menu's Spellbook / Tutorial page explains the controls and lists the Priest and Bard spells. There are three dungeons with three bosses each. Veteran and Mythic make the boss faster and the party slower. Esc opens the Canvas pause menu; the Canvas Victory and Defeat screens show combat statistics and allow a boss retry or return to the menu.
 
-The result screen's mana-spent figure totals the base costs of successfully cast spells, not the mana actually taken by the Mana component.
-
-To unlock a later dungeon, configure its `DungeonData` asset with bosses and assign that asset on the `MainMenu` component in `MainMenu.unity`. The button then becomes available. `RunSelection` carries the selected dungeon, healer, and difficulty to the result screens. Menu layouts are editable under each scene's Canvas, using the shared `MenuFrame`, `MenuButton`, and `MenuStat` prefabs. Spell descriptions are edited on the corresponding `Spell` assets.
+To add a dungeon, put bosses in its `DungeonData` asset and assign it on the `MainMenu` component in `MainMenu.unity`. Spell descriptions are edited on the `Spell` assets.
 
 ### Project structure
 
@@ -66,7 +64,7 @@ To unlock a later dungeon, configure its `DungeonData` asset with bosses and ass
 | `Assets/Prefabs/` | Party members, health bars, spell slots, cast bar, song highway |
 | `Assets/Settings/` | URP, Input Actions and spell slot key bindings |
 | `Assets/Scenes/` | `MainMenu`, `Game`, `Victory`, and `Defeat` |
-| `Assets/Art/` | Sprites: spell icons, Bard note art, prototype shapes |
+| `Assets/Art/` | Sprites: bosses, party, dungeons, spell icons, Bard note art |
 | `Assets/Audio/` | Bard harp and drum sounds |
 
 ### Conventions

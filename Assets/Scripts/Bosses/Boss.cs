@@ -19,7 +19,7 @@ public class Boss : MonoBehaviour
     [SerializeField, Min(0f)] private float castShake = 0.08f;
     [SerializeField, Min(0f)] private float attackLunge = 0.3f;
 
-    [Header("Cast bar (OnGUI placeholder until the HUD card)")]
+    [Header("Cast bar")]
     [SerializeField] private Vector2 castBarSize = new Vector2(120f, 14f);
     [SerializeField, Tooltip("World units between the boss sprite and the cast bar below.")]
     private float castBarOffset = 0.2f;
@@ -241,13 +241,11 @@ public class Boss : MonoBehaviour
             if (castDuration > 0f) yield return new WaitForSeconds(castDuration);
             if (!IsFighting) break;
 
-            // Direct hits aim at the selected member's current position. Landing areas
-            // stay at the original marked spot so the party can dodge them.
+            // direct hits follow the target, marked areas stay in place
             if (!hasLandingArea && ability.movementDestination == BossMovementDestination.OnTarget &&
                 !TryChooseLanding(ability, targets[0], out destination)) continue;
 
-            if (!movement.TryMoveTo(destination, ability.movementType, travelTime, ability.leapHeight,
-                requireExactDestination: true))
+            if (!movement.TryMoveTo(destination, ability.movementType, travelTime, ability.leapHeight))
             {
                 CompleteLandingTelegraph(false);
                 continue;
@@ -352,8 +350,6 @@ public class Boss : MonoBehaviour
         calloutText = ability.displayName + " → " + string.Join(", ", names);
         calloutEndsAt = Time.time + calloutDuration;
     }
-
-    // Targets
 
     internal bool IsHighlightingTarget(Health target)
     {
@@ -500,8 +496,6 @@ public class Boss : MonoBehaviour
         return (float)member.CurrentHP / member.MaxHP;
     }
 
-    // Telegraphs
-
     private void SpawnTelegraphs(BossAbility ability, List<Health> targets, float duration)
     {
         Vector2 bossPosition = transform.position;
@@ -561,8 +555,6 @@ public class Boss : MonoBehaviour
         return Quaternion.Euler(0f, 0f, degrees) * vector;
     }
 
-    // Cast bar
-
     private void OnGUI()
     {
         if (PauseMenu.IsPaused) return;
@@ -609,7 +601,7 @@ public class Boss : MonoBehaviour
         GUI.color = previous;
     }
 
-    // Screen y counts up from the bottom, GUI y counts down from the top.
+    // GUI y starts at the top, screen y at the bottom
     private Vector2 ScreenPoint(Vector3 localPoint)
     {
         Vector3 screen = Camera.main.WorldToScreenPoint(transform.TransformPoint(localPoint));

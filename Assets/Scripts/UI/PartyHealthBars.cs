@@ -36,11 +36,10 @@ public class PartyHealthBars : MonoBehaviour
         HealthBarTarget bar = Instantiate(template, transform, false);
         bar.name = member.name + " HealthBar";
         bar.Bind(member);
-        // Layout groups display children in sibling order, regardless of spawn order.
+        // healer is always first
         if (PartyMember.BelongsToPlayer(member.transform))
             bar.transform.SetAsFirstSibling();
         bar.gameObject.SetActive(true);
         return bar;
     }
-
 }

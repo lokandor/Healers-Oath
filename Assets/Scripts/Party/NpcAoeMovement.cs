@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+// NPCs dodge AoEs and walk to the boss
 [RequireComponent(typeof(PartyMember))]
 public class NpcAoeMovement : MonoBehaviour
 {
@@ -70,7 +71,7 @@ public class NpcAoeMovement : MonoBehaviour
 
         health = GetComponent<Health>();
         attacks = GetComponent<DamagePattern>();
-        // Dodges have their own randomness so they do not change the boss's attack rolls.
+        // own random, so dodging doesn't change the boss attacks
         dodgeRandom = new System.Random(dodgeSeeds.Next());
         crowdControl = GetComponent<CrowdControl>();
         if (crowdControl == null) crowdControl = gameObject.AddComponent<CrowdControl>();
@@ -167,7 +168,7 @@ public class NpcAoeMovement : MonoBehaviour
         bool needsApproach = target != null && (overlapsBoss || !attacks.IsInAttackRange(target, center, radius));
         if (!hasRoute && !isThreatened && !needsApproach) return;
 
-        // Let the NPC commit to its mistaken stop until the attack resolves or is canceled.
+        // made a mistake, so it stays there until the attack ends
         if (mistakeCast != null && mistakeCast.IsIncoming)
         {
             if (hasRoute) FollowRoute(center, radius);
@@ -221,7 +222,7 @@ public class NpcAoeMovement : MonoBehaviour
 
     private float TravelDistanceBeforeImpact(AoeTelegraph telegraph)
     {
-        // Leave a physics step for a cast that resolves between movement ticks.
+        // one physics step less to be safe
         return Mathf.Max(0f, telegraph.ImpactTime - Time.time - Time.fixedDeltaTime) * moveSpeed;
     }
 
@@ -299,7 +300,7 @@ public class NpcAoeMovement : MonoBehaviour
         {
             float angle = i * (2f * Mathf.PI / DirectionCount);
             Vector2 direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-            // Find a point just inside attack range along this ray from the boss's center.
+            // find a spot just inside attack range
             float inner = 0f;
             float outer = ((Vector2)bounds.extents).magnitude + radius + reach;
             for (int step = 0; step < 10; step++)
@@ -347,8 +348,7 @@ public class NpcAoeMovement : MonoBehaviour
         goingToCorner = best.FirstLeg > 0f;
     }
 
-    // The usual route is direct or has one corner. A group of party members can
-    // block both, so search additional obstacle corners when approaching fails.
+    // used when more things block the way to the boss
     private Route FindApproachDetour(Boss target, Vector2 start, float radius)
     {
         approachNodes.Clear();
@@ -374,8 +374,7 @@ public class NpcAoeMovement : MonoBehaviour
         int firstDestination = approachNodes.Count;
         foreach (Vector2 end in attackDestinations) approachNodes.Add(new ApproachNode(end));
 
-        // Find a route around multiple blockers. Follow its first leg and replan
-        // at the waypoint, since party members and the boss can move meanwhile.
+        // A* over the corners, we only use the first step and then plan again
         for (int expansion = 0; expansion < approachNodes.Count; expansion++)
         {
             int currentIndex = -1;
@@ -586,7 +585,7 @@ public class NpcAoeMovement : MonoBehaviour
         {
             if (hit.collider.attachedRigidbody == body || (hit.collider.isTrigger && hit.collider != bossFootprint)) continue;
 
-            // A touching convex collider can report a zero-distance hit even when moving away.
+            // touching colliders give distance 0 even when walking away
             if (hit.distance == 0f && (hit.collider is CircleCollider2D || hit.collider is BoxCollider2D))
             {
                 Vector2 away = origin - hit.collider.ClosestPoint(origin);
@@ -638,7 +637,7 @@ public class NpcAoeMovement : MonoBehaviour
             reservedSteps.Clear();
         }
 
-        // A circle cast sees the current poses. Also check movement queued by other NPCs this tick.
+        // check NPCs that already moved in this step too
         foreach (MovementStep other in reservedSteps)
         {
             Vector2 start = center - other.Center;
@@ -715,7 +714,7 @@ public class NpcAoeMovement : MonoBehaviour
         {
             if (distance < FirstLeg) return Vector2.MoveTowards(start, Corner, distance);
 
-            // Movement stops at the corner for the remainder of that physics step.
+            // it stops at the corner until the step ends
             float spentAtCorner = Mathf.Ceil(FirstLeg / step) * step;
             return Vector2.MoveTowards(Corner, End, Mathf.Max(0f, distance - spentAtCorner));
         }
@@ -750,7 +749,7 @@ public class NpcAoeMovement : MonoBehaviour
                 return keepsRange ? 0 : 1;
             }
 
-            // Compare all predicted hits against current HP before favoring attack uptime.
+            // not dying is more important than attacking
             if (risk.Damage >= currentHp) return 4;
             if (keepsRange) return risk.Hits == 0 ? 0 : 1;
             return risk.Hits == 0 ? 2 : 3;

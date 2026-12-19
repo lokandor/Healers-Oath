@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 public enum SongScaling
@@ -11,7 +10,7 @@ public enum SongScaling
 
 public enum SongLane { Left, Down, Up, Right }
 
-// A Bard spell played as a note phrase instead of a cast bar.
+// Bard spell played with notes
 [CreateAssetMenu(menuName = "Healer's Oath/Song Spell")]
 public class SongSpell : Spell
 {
@@ -26,7 +25,6 @@ public class SongSpell : Spell
     public SongScaling Scaling => songScaling;
     public float Tempo => Mathf.Max(30f, songTempo);
     public float Threshold => Mathf.Clamp01(songThreshold);
-    public IReadOnlyList<SongLane> Pattern => songPattern;
     public int NoteCount => Mathf.Max(1, songPattern.Length);
     public int LaneAt(int index) => songPattern.Length > 0 ? (int)songPattern[index % songPattern.Length] : 0;
 }

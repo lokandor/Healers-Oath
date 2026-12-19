@@ -33,7 +33,6 @@ public class BossMovement : MonoBehaviour
         feedback = SpriteFeedback.On(this);
     }
 
-    // Choose a reachable point within the requested distance band around the boss.
     public bool TryChooseRandomDestination(float minDistance, float maxDistance, out Vector2 position)
     {
         position = transform.position;
@@ -46,7 +45,7 @@ public class BossMovement : MonoBehaviour
         {
             float angle = Random.Range(0f, 2f * Mathf.PI);
             Vector2 direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-            // Sample uniformly across the area of the ring.
+            // sqrt so the spots aren't bunched up near the boss
             float distance = Mathf.Sqrt(Random.Range(minDistance * minDistance, maxDistance * maxDistance));
             Vector2 candidate = ReachablePosition(start, start + direction * distance);
             float travelled = Vector2.Distance(start, candidate);
@@ -60,9 +59,7 @@ public class BossMovement : MonoBehaviour
         return false;
     }
 
-    // Use the member already selected by the boss's ability targeting rules.
-    // Landing offset is the gap between the boss footprint and the member's hitbox.
-    // A maximum distance of zero leaves targeted movement unrestricted.
+    // maxDistance 0 = no limit
     public bool TryChooseTargetDestination(Health target, float minDistance, float maxDistance,
         float landingOffset, out Vector2 position)
     {
@@ -87,13 +84,12 @@ public class BossMovement : MonoBehaviour
         float clearance = targetRadius + Mathf.Max(WallClearance, landingOffset);
         float shortestDistance = float.PositiveInfinity;
 
-        // Check the near side first, then alternative landing positions around the member.
-        // A member near a wall can still be approached from another side.
+        // try the near side first, then the spots around the target
         for (int i = 0; i < TargetLandingDirections; i++)
         {
             float angle = preferredAngle + i * (2f * Mathf.PI / TargetLandingDirections);
             Vector2 direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-            // Find the distance along this ray where the target hitbox clears the boss box.
+            // closest spot where the hitboxes don't overlap
             Vector2 extents = (Vector2)bounds.extents + targetExtents;
             Vector2 axis = new Vector2(Mathf.Abs(direction.x), Mathf.Abs(direction.y));
             float inner = 0f;
@@ -120,9 +116,7 @@ public class BossMovement : MonoBehaviour
         return shortestDistance < float.PositiveInfinity;
     }
 
-    // The caller chooses a destination. Returns false if movement cannot start.
-    public bool TryMoveTo(Vector2 position, BossMovementType type, float travelDuration, float jumpHeight = 1f,
-        bool requireExactDestination = false)
+    public bool TryMoveTo(Vector2 position, BossMovementType type, float travelDuration, float jumpHeight)
     {
         if (!isActiveAndEnabled || !boss.IsFighting || PauseMenu.IsPaused || IsMoving || type == BossMovementType.None)
             return false;
@@ -132,8 +126,7 @@ public class BossMovement : MonoBehaviour
         origin = transform.position;
         destination = ReachablePosition(origin, position);
         if (Vector2.Distance(origin, destination) < MinimumMovement) return false;
-        if (requireExactDestination && (destination - position).sqrMagnitude > PositionTolerance * PositionTolerance)
-            return false;
+        if ((destination - position).sqrMagnitude > PositionTolerance * PositionTolerance) return false;
 
         if (type == BossMovementType.Teleport || travelDuration <= 0f)
         {
@@ -182,8 +175,7 @@ public class BossMovement : MonoBehaviour
             feedback.SetMovementOffset(Vector2.up * (Mathf.Sin(progress * Mathf.PI) * leapHeight));
     }
 
-    // Sweep the boss footprint along the intended route so it stays inside arena walls.
-    // Party members are ignored to let the boss move through the group.
+    // stops at walls but goes through party members
     private Vector2 ReachablePosition(Vector2 from, Vector2 to)
     {
         Vector2 offset = to - from;

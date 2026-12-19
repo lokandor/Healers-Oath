@@ -29,7 +29,7 @@ public class PartyMember : MonoBehaviour
             CircleCollider2D circle = CombatHitbox;
             if (circle != null && circle.isActiveAndEnabled) return circle;
 
-            // The healer's health component is on a child, but its collider is on the player root.
+            // player's collider is on the root, not here
             PlayerMovement player = GetComponentInParent<PlayerMovement>();
             Collider2D playerHitbox = player != null ? player.GetComponent<Collider2D>() : null;
             return playerHitbox != null && playerHitbox.isActiveAndEnabled ? playerHitbox : null;
@@ -51,12 +51,11 @@ public class PartyMember : MonoBehaviour
     // center of the sprite
     public Vector3 BodyCenter => body != null ? body.bounds.center : transform.position;
 
-    // Shown on the party frame. The player's own member is the healer.
     public string DisplayName => BelongsToPlayer(transform) ? "Healer" : name;
 
     internal bool CanTrackAoes => isActiveAndEnabled && Alive && !BelongsToPlayer(transform);
 
-    // Setting Alive allows healing again; it does not restore HP by itself.
+    // doesn't change HP
     public bool Alive
     {
         get => alive;
@@ -75,13 +74,13 @@ public class PartyMember : MonoBehaviour
 
     private void Awake()
     {
-        // The player's sprite sits elsewhere under the Player object, so look upward too.
+        // player's sprite isn't under this object, so search the parents too
         for (Transform current = transform; current != null && body == null; current = current.parent)
             body = current.GetComponentInChildren<SpriteRenderer>();
         if (body != null) bodyColor = body.color;
     }
 
-    // Dead members are greyed out until revived.
+    // grey when dead
     private void ShowAlive()
     {
         if (body != null) body.color = alive ? bodyColor : DeadColor;
@@ -105,7 +104,7 @@ public class PartyMember : MonoBehaviour
 
     internal static bool BelongsToPlayer(Transform unit)
     {
-        // The scene player has its PartyMember component on a child.
+        // player's PartyMember is on a child
         for (Transform current = unit; current != null; current = current.parent)
             if (current.CompareTag("Player")) return true;
         return false;

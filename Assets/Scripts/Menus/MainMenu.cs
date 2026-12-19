@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// The scene owns the Canvas layout; this component only handles selection and navigation.
+// Main menu buttons and pages
 public class MainMenu : MonoBehaviour
 {
     [SerializeField, Tooltip("Dungeons 1, 2 and 3 in order. A dungeon without bosses shows as locked.")]
@@ -162,7 +162,7 @@ public class MainMenu : MonoBehaviour
 
     private void EnterDungeon()
     {
-        RunSelection.StartDungeon(Dungeon(dungeon), dungeon, healer, difficulty);
+        RunSelection.StartDungeon(Dungeon(dungeon), healer, difficulty);
     }
 
     private static void ExitGame()

@@ -1,8 +1,6 @@
 using UnityEngine;
 
-// Answers "can this unit move?" and "can this unit cast?".
-// Root and stun are status effects (see the Root and Stun assets in
-// Assets/ScriptableObjects/StatusEffects). Apply them with StatusEffects.Apply.
+// Checks if a root, stun or silence stops the unit
 [RequireComponent(typeof(StatusEffects))]
 public class CrowdControl : MonoBehaviour
 {

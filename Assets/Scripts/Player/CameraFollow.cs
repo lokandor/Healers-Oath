@@ -1,20 +1,12 @@
 using UnityEngine;
 
-/// <summary>
-/// Smoothly follows a target on the X/Y plane, keeping the camera's Z offset.
-/// </summary>
+// Smooth camera that follows the player
 public class CameraFollow : MonoBehaviour
 {
     [SerializeField] private Transform target;
     [SerializeField] private float smoothTime = 0.15f;
 
     private Vector3 velocity;
-
-    public Transform Target
-    {
-        get => target;
-        set => target = value;
-    }
 
     private void Start()
     {
