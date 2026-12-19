@@ -67,7 +67,7 @@ To unlock a later dungeon, configure its `DungeonData` asset with bosses and ass
 | `Assets/Settings/` | URP, Input Actions and spell slot key bindings |
 | `Assets/Scenes/` | `MainMenu`, `Game`, `Victory`, and `Defeat` |
 | `Assets/Art/` | Sprites: spell icons, Bard note art, prototype shapes |
-| `Assets/Audio/` | Bard harp and drum sounds |
+| `Assets/Audio/` | Bard harp and drum sounds; looping menu and dungeon music |
 
 ### Conventions
 
@@ -81,3 +81,4 @@ To unlock a later dungeon, configure its `DungeonData` asset with bosses and ass
 - Spell icons: [250 Magical Pixel-art Icons](https://batareya.itch.io/250-magical-icons-pixel-art-icons) by **Batareya** (`Assets/Art/SpellIcons`). Free for commercial and non-commercial use with credit.
 - Bard instruments (on the Bard spell icons): [The Musical](https://bitsmall.itch.io/the-musical) by **bitsmall**, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - Bard sounds: folk harp (mixed into strummed chords), frame drum and claves from the [Versilian Community Sample Library](https://github.com/sgossner/VCSL) (CC0), trimmed and normalised (`Assets/Audio/Bard`).
+- Menu and dungeon music: **Music by Eric Matyas — www.soundimage.org**, under the [Soundimage International Public License](https://soundimage.org/sample-page/) (attribution required in the game). The unmodified, looping OGG tracks are [Stories of Long Ago](https://soundimage.org/fantasy-13/) → main menu, [Haunted Hollow](https://soundimage.org/fantasy-8/) → Forgotten Graveyard, [Winter of Despair](https://soundimage.org/fantasy-10/) → Frozen Peaks, and [Ancient Crusades](https://soundimage.org/epic-battle/) → Crimson Halls (`Assets/Audio/Music`). Music continues through the pause and result screens; change a dungeon's track on its `DungeonData` asset.

@@ -19,3 +19,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 4e85e2a2786f5cf47a47fe7db97ef71a, type: 2}
   backgroundColor: {r: 0.105882354, g: 0.15294118, b: 0.21960784, a: 1}
   arenaPrefab: {fileID: 6448282773394461251, guid: c9e218f0387ca464db8a6f59d68d4cd3, type: 3}
+  music: {fileID: 8300000, guid: ddb39309f5fb54bf7b1b9cc4ac5261c6, type: 3}

@@ -15,5 +15,9 @@ public class DungeonData : ScriptableObject
     [Tooltip("The arena: ground tilemap, props and the walls that keep the party in.")]
     public GameObject arenaPrefab;
 
+    [Header("Music")]
+    [Tooltip("Loop played during this dungeon and its result screen.")]
+    public AudioClip music;
+
     public bool IsPlayable => bosses.Count > 0 && !bosses.Contains(null);
 }
