@@ -151,7 +151,7 @@ public class TooltipPanel : MonoBehaviour
 
     private void UpdateWidth()
     {
-        float canvasWidth = overlayCanvas.pixelRect.width;
+        float canvasWidth = ((RectTransform)overlayCanvas.transform).rect.width;
         float width = Mathf.Clamp(canvasWidth - Inset * 2f, 0f, MaxWidth);
         if (panel.rect.width != width)
             panel.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
