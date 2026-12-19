@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class Mana : MonoBehaviour
 {
-    [SerializeField, Min(1)] private int maxMana = 100;
+    [SerializeField, Min(1)] private int maxMana = 200;
     [SerializeField, Min(0f)] private float regenPerSecond = 2.5f;
 
     private Health health;

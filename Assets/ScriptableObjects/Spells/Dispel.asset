@@ -16,11 +16,14 @@ MonoBehaviour:
   description: Removes one dispellable debuff from an ally or yourself.
   icon: {fileID: 21300000, guid: 092e50f5f7c040ef927770217bae19db, type: 3}
   cooldown: 12
-  manaCost: 15
+  manaCost: 5
   castTime: 0
   range: 30
   targetType: 0
+  requiresGroundTarget: 0
+  groundRadius: 4
   healAmount: 0
   damageAmount: 0
   statusEffect: {fileID: 0}
+  reviveHealthPercent: 30
   dispelsHarmful: 1
