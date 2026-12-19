@@ -18,7 +18,7 @@ MonoBehaviour:
   cooldown: 18
   firstUseAfter: 8
   damageMode: 0
-  damage: 15
+  damage: 12
   manaDrain: 0
   statusEffects: []
   healsBossPercent: 0

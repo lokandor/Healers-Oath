@@ -19,7 +19,7 @@ MonoBehaviour:
   isDispellable: 1
   maxStacks: 1
   tickInterval: 1
-  damagePerTick: 4
+  damagePerTick: 3
   healingPerTick: 0
   absorbAmount: 0
   blocksMovement: 0

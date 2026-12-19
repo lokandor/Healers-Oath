@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BossData
   displayName: Malgrath, the Crimson Lord
   sprite: {fileID: 21300000, guid: 3349f0bca354b3949a193b6608044267, type: 3}
-  maxHealth: 1000
+  maxHealth: 1800
   phases:
   - name: Phase 1
     startsBelowHealthPercent: 0

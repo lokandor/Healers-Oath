@@ -63,6 +63,11 @@ public class NpcAoeMovement : MonoBehaviour
             return;
         }
 
+        // harder difficulties make the party slower and clumsier
+        minimumReactionDelaySeconds *= RunSelection.PartyReactionMultiplier;
+        maximumReactionDelaySeconds *= RunSelection.PartyReactionMultiplier;
+        mistakeChance = Mathf.Clamp01(mistakeChance + RunSelection.PartyMistakeBonus);
+
         health = GetComponent<Health>();
         attacks = GetComponent<DamagePattern>();
         // Dodges have their own randomness so they do not change the boss's attack rolls.

@@ -21,7 +21,7 @@ MonoBehaviour:
   damage: 15
   manaDrain: 0
   statusEffects: []
-  healsBossPercent: 200
+  healsBossPercent: 150
   target: 3
   targetsBelowHealthPercent: 50
   meleeRange: 0

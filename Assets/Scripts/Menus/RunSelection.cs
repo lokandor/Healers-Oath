@@ -12,7 +12,16 @@ public static class RunSelection
     public static int DungeonNumber { get; private set; } = 1;
     public static HealerChoice Healer { get; private set; } = HealerChoice.Priest;
 
-    public static float BossSpeedMultiplier => Difficulty == 2 ? 1.25f : 1f;
+    // one value per difficulty: Normal, Heroic, Mythic
+    private static readonly float[] bossSpeed = { 1f, 1.1f, 1.25f };
+    private static readonly float[] partyReaction = { 1f, 2f, 3.5f };
+    private static readonly float[] partyMistakes = { 0f, 0.15f, 0.4f };
+    private static readonly float[] partyDamage = { 1f, 0.9f, 0.75f };
+
+    public static float BossSpeedMultiplier => bossSpeed[Difficulty - 1];
+    public static float PartyReactionMultiplier => partyReaction[Difficulty - 1];
+    public static float PartyMistakeBonus => partyMistakes[Difficulty - 1];
+    public static float PartyDamageMultiplier => partyDamage[Difficulty - 1];
 
     public static void StartDungeon(DungeonData dungeon, int dungeonNumber, HealerChoice healer, int difficulty)
     {
@@ -24,7 +33,7 @@ public static class RunSelection
 
         DungeonNumber = dungeonNumber;
         Healer = healer;
-        Difficulty = difficulty == 2 ? 2 : 1;
+        Difficulty = Mathf.Clamp(difficulty, 1, bossSpeed.Length);
         DungeonRun.Begin(dungeon);
         LoadGame();
     }
