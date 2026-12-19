@@ -1,10 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Party member attacks on the boss. The boss itself attacks with Boss + BossData.
+// Party attacks on the boss
 public class DamagePattern : MonoBehaviour
 {
     public enum DamageMode { Flat, PercentOfMaxHealth }
+
+    private const float AttackLunge = 0.3f;
+    private const float AttackLungeDuration = 0.18f;
 
     [System.Serializable]
     public class Attack
@@ -39,8 +42,6 @@ public class DamagePattern : MonoBehaviour
     private Health bossHealth;
     private float nextAttackAt;
     private SpriteFeedback feedback;
-    private float attackLunge = 0.3f;
-    private float attackLungeDuration = 0.18f;
 
     internal bool HasAttackRange => ownMember != null && ownMember.Role != PartyRole.Healer;
     internal float AttackReach => ownMember.Role == PartyRole.RangedDps ? rangedReach : meleeReach;
@@ -78,7 +79,7 @@ public class DamagePattern : MonoBehaviour
     {
         if (PauseMenu.IsPaused) return;
 
-        // An incoming attack can add this component after Awake.
+        // can be added later by an attack
         if (ownStatusEffects == null) ownStatusEffects = GetComponent<StatusEffects>();
 
         if (Time.time < nextAttackAt || !CanAct()) return;
@@ -88,12 +89,8 @@ public class DamagePattern : MonoBehaviour
 
         Attack attack = ChooseAttack();
         if (attack == null) return;
-        
-        feedback.Lunge(
-            boss.transform.position,
-            attackLunge,
-            attackLungeDuration
-        );
+
+        feedback.Lunge(boss.transform.position, AttackLunge, AttackLungeDuration);
         Hit(bossHealth, attack);
         attack.readyAt = Time.time + attack.cooldown;
         nextAttackAt = Time.time + attackInterval;

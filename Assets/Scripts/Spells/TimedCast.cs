@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Casts a spell over its cast time; CastBar shows it. Moving, stun or silence cancels it.
+// Spell with a cast time, moving or stun cancels it
 public class TimedCast : MonoBehaviour
 {
     private SpellCaster caster;

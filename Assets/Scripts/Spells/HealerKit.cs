@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-// Sets up the player for the healer picked in the main menu.
+// Sets up the healer picked in the menu
 [RequireComponent(typeof(SpellCaster))]
 public class HealerKit : MonoBehaviour
 {

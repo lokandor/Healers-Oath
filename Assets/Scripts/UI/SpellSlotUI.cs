@@ -21,7 +21,6 @@ public class SpellSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     private TooltipHover tooltip;
 
     public Spell Spell => spell;
-    public InputActionReference InputAction => inputAction;
 
     public void SetSpell(Spell newSpell)
     {
@@ -90,8 +89,7 @@ public class SpellSlotUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHand
     }
 
 #if UNITY_EDITOR
-    // Shows the spell's icon in Edit mode too, not only once Play starts.
-    // Delayed because UI changes are not allowed inside OnValidate.
+    // show the icon in the editor too
     private void OnValidate()
     {
         UnityEditor.EditorApplication.delayCall += ShowIconInEditor;

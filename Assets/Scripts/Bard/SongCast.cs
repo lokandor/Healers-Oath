@@ -12,8 +12,7 @@ public class SongNote
     public float JudgedAt;
 }
 
-// Plays a spell as a short note phrase instead of a cast bar. The song clock follows
-// AudioSettings.dspTime and skips paused time; key presses are judged by their timestamps.
+// Plays a Bard spell as notes instead of a cast bar
 [RequireComponent(typeof(SpellCaster), typeof(SongLanes), typeof(SongAudio))]
 public class SongCast : MonoBehaviour
 {
@@ -72,7 +71,7 @@ public class SongCast : MonoBehaviour
     private double BeatsPerSecond => Tempo * caster.CastSpeed / 60.0;
     internal bool IsMoving => movement != null && movement.IsMoving;
 
-    // A note press belongs to the song even if the song ends on that frame.
+    // the key that ended a song shouldn't also cast a spell
     internal bool AllowsSpellShortcut(Spell spell) =>
         stoppedFrame != Time.frameCount && (!Active || (Endless && Spell == spell));
 
@@ -170,7 +169,7 @@ public class SongCast : MonoBehaviour
         }
         if (IsMoving)
         {
-            // Encore and per-note spells can already have applied their effects.
+            // some notes already healed, so start the cooldown
             if (Endless || (Spell.Scaling == SongScaling.PerNote && Hits > 0))
                 caster.StartCooldown(Spell);
             Cancel();
@@ -202,7 +201,7 @@ public class SongCast : MonoBehaviour
         ScheduleBeats(now, beatsPerSecond);
     }
 
-    // dspTime moves in audio-buffer steps, so it is smoothed with the real-time clock.
+    // dspTime jumps in steps, so smooth it with real time
     private double Clock()
     {
         double dsp = AudioSettings.dspTime;
@@ -260,7 +259,7 @@ public class SongCast : MonoBehaviour
         {
             Misses++;
             PerfectStreak = 0;
-            songAudio.PlayMiss(note.Lane);
+            songAudio.PlayMiss();
             if (!Endless) return;
             Tempo = Mathf.Max(encoreMinTempo, Tempo - encoreMissSlowdown);
             if (Misses >= encoreMaxMisses) Finish();

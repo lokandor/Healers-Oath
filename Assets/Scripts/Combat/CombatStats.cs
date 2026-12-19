@@ -116,7 +116,7 @@ public class CombatStats : MonoBehaviour
 
     private void OnSpellCast(Spell spell)
     {
-        // Counts successful casts' base costs until the mana resource is in this branch.
+        // base cost only
         if (spell != null) manaSpent += spell.ManaCost;
     }
 

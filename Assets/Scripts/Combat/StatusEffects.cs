@@ -1,10 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Keeps track of the status effects on one unit (player, party member or boss).
+// Status effects on one unit
 public class StatusEffects : MonoBehaviour
 {
-    // One effect that is currently on this unit.
     [System.Serializable]
     public class ActiveEffect
     {
@@ -17,7 +16,6 @@ public class StatusEffects : MonoBehaviour
         public int DamagePerTick => effect.damagePerTick * stacks;
     }
 
-    // Everything that is on the unit right now. The UI can read this list to draw icons.
     public List<ActiveEffect> active = new List<ActiveEffect>();
 
     public long RemainingAbsorb
@@ -52,7 +50,7 @@ public class StatusEffects : MonoBehaviour
         member = GetComponent<PartyMember>();
         if (member != null) feedback = SpriteFeedback.On(this);
 
-        // The player carries effects on both the movement root and its health child.
+        // the player has effects on the root and on the Health child
         ownerHealth = GetComponentInChildren<Health>(true);
         if (ownerHealth != null) ownerHealth.Died += ClearOnDeath;
     }
@@ -70,8 +68,7 @@ public class StatusEffects : MonoBehaviour
 
     private bool ShowsFeedback => feedback != null && member.Alive;
 
-    // Puts the effect on the unit. If it is already there, the duration starts again
-    // and one stack is added (up to the effect's maxStacks).
+    // applying it again resets the time and adds a stack
     public void Apply(StatusEffect effect)
     {
         if (effect == null || (ownerHealth != null && ownerHealth.CurrentHP <= 0)) return;
@@ -126,14 +123,10 @@ public class StatusEffects : MonoBehaviour
         return remaining;
     }
 
-    // Takes the effect off the unit (for dispel).
     public void Remove(StatusEffect effect)
     {
         ActiveEffect existing = Find(effect);
-        if (existing != null)
-        {
-            active.Remove(existing);
-        }
+        if (existing != null) active.Remove(existing);
     }
 
     public bool HasDispellableHarmful()
@@ -141,13 +134,10 @@ public class StatusEffects : MonoBehaviour
         return FindDispellableHarmful() != null;
     }
 
-    public StatusEffect DispelOneHarmful()
+    public void DispelOneHarmful()
     {
         ActiveEffect chosen = FindDispellableHarmful();
-        if (chosen == null) return null;
-
-        active.Remove(chosen);
-        return chosen.effect;
+        if (chosen != null) active.Remove(chosen);
     }
 
     public bool Has(StatusEffect effect)
@@ -155,39 +145,26 @@ public class StatusEffects : MonoBehaviour
         return Find(effect) != null;
     }
 
-    // Returns 0 if the unit doesn't have the effect.
     public int GetStacks(StatusEffect effect)
     {
         ActiveEffect existing = Find(effect);
-        if (existing == null)
-        {
-            return 0;
-        }
-        return existing.stacks;
+        return existing != null ? existing.stacks : 0;
     }
 
-    // True if any effect on the unit stops it from moving (root, stun).
     public bool BlocksMovement()
     {
         foreach (ActiveEffect current in active)
         {
-            if (current.effect.blocksMovement)
-            {
-                return true;
-            }
+            if (current.effect.blocksMovement) return true;
         }
         return false;
     }
 
-    // True if any effect on the unit stops it from casting (stun).
     public bool BlocksCasting()
     {
         foreach (ActiveEffect current in active)
         {
-            if (current.effect.blocksCasting)
-            {
-                return true;
-            }
+            if (current.effect.blocksCasting) return true;
         }
         return false;
     }
@@ -223,12 +200,11 @@ public class StatusEffects : MonoBehaviour
     {
         if (PauseMenu.IsPaused) return;
 
-        // Go backwards so we can remove finished effects while looping.
+        // backwards because we remove from the list
         for (int i = active.Count - 1; i >= 0; i--)
         {
             ActiveEffect current = active[i];
 
-            // Only count time while the effect is active, including its final tick.
             if (current.effect.damagePerTick > 0 || current.effect.healingPerTick > 0)
             {
                 current.timeToNextTick -= Mathf.Min(Time.deltaTime, Mathf.Max(0f, current.timeLeft));
@@ -236,13 +212,12 @@ public class StatusEffects : MonoBehaviour
                 {
                     current.timeToNextTick += Mathf.Max(0.01f, current.effect.tickInterval);
                     ApplyTick(current);
-                    // A tick can clear every effect on death or consume an earlier shield.
+                    // the tick could kill the unit or use up a shield
                     i = active.IndexOf(current);
                     if (i < 0) return;
                 }
             }
 
-            // Remove the effect when its time is up.
             current.timeLeft -= Time.deltaTime;
             if (current.timeLeft <= 0f)
             {
@@ -302,10 +277,7 @@ public class StatusEffects : MonoBehaviour
     {
         foreach (ActiveEffect current in active)
         {
-            if (current.effect == effect)
-            {
-                return current;
-            }
+            if (current.effect == effect) return current;
         }
         return null;
     }

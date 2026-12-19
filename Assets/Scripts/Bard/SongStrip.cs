@@ -2,8 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
-// The Bard's note highway on the HUD. The layout lives in the SongHighway prefab;
-// this moves the falling notes and updates the texts.
+// Shows the falling notes on the HUD
 public class SongStrip : MonoBehaviour
 {
     [SerializeField] private SongCast song;
@@ -77,7 +76,7 @@ public class SongStrip : MonoBehaviour
         }
         else shownMisses.Clear();
 
-        // Missed notes stay on their receptor, red and shaking, then fade.
+        // missed notes turn red, shake and fade
         misses.RemoveAll(miss => now - miss.at > missShowTime);
         foreach ((int lane, float at) in misses)
         {
