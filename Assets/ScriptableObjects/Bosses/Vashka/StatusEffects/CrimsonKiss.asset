@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: CrimsonKiss
   m_EditorClassIdentifier: Assembly-CSharp::StatusEffect
   displayName: Crimson Kiss
+  description: Reduces healing received by half.
   icon: {fileID: 0}
   duration: 8
   isHarmful: 1
