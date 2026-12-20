@@ -1845,7 +1845,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3e6844df0f7040b1bcf8c78993a2e511, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Mana
-  maxMana: 100
+  maxMana: 200
   regenPerSecond: 2.5
 --- !u!114 &1025434158
 MonoBehaviour:
