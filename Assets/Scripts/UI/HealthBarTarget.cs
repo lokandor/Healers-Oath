@@ -181,7 +181,7 @@ public class HealthBarTarget : MonoBehaviour
         int visible = 0;
         StatusEffects effects = target != null ? target.GetComponent<StatusEffects>() : null;
         bool showEffects = effects != null && effects.isActiveAndEnabled
-            && target.isActiveAndEnabled && target.CurrentHP > 0;
+            && target.isActiveAndEnabled && !target.IsDead;
         RefreshShieldStrip(showEffects ? (float)effects.RemainingAbsorb / target.MaxHP : 0f);
 
         RectTransform barRect = transform as RectTransform;
@@ -298,7 +298,7 @@ public class HealthBarTarget : MonoBehaviour
     private void RefreshName()
     {
         PartyMember member = target.GetComponent<PartyMember>();
-        bool dead = target.CurrentHP <= 0;
+        bool dead = target.IsDead;
         if (background != null) background.color = dead && member != null ? DeadBackground : backgroundColor;
         if (nameLabel == null) return;
 

@@ -37,7 +37,7 @@ public class Encounter : MonoBehaviour
         if (Outcome != Result.Fighting || PauseMenu.IsPaused)
             return;
 
-        if (bossHealth.CurrentHP <= 0) End(Result.Victory);
+        if (bossHealth.IsDead) End(Result.Victory);
         else if (PartyMember.AliveMembers().Count == 0) End(Result.Defeat);
     }
 

@@ -62,7 +62,7 @@ public class Spell : ScriptableObject
         }
 
         if (DamageAmount > 0) target.Damage(DamageAmount);
-        if (target.CurrentHP <= 0) return;
+        if (target.IsDead) return;
         if (HealAmount > 0) target.Heal(Mathf.Max(1, Mathf.RoundToInt(HealAmount * scale)));
 
         if (dispelsHarmful)

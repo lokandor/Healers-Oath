@@ -7,7 +7,6 @@ public enum PartyRole { RangedDps, Tank, MeleeDps, Healer }
 [RequireComponent(typeof(Health))]
 public class PartyMember : MonoBehaviour
 {
-    [SerializeField] private bool alive = true;
     [SerializeField] private PartyRole role = PartyRole.RangedDps;
     // colour of this member's party frame
     [SerializeField] private Color frameColor = Color.white;
@@ -55,25 +54,23 @@ public class PartyMember : MonoBehaviour
 
     internal bool CanTrackAoes => isActiveAndEnabled && Alive && !BelongsToPlayer(transform);
 
-    // doesn't change HP
-    public bool Alive
+    public bool Alive => health != null && !health.IsDead;
+
+    // called by Health on death and revive
+    internal void OnLifeChanged()
     {
-        get => alive;
-        set
-        {
-            if (alive == value) return;
-            alive = value;
-            RefreshAoeThreats();
-            ShowAlive();
-        }
+        RefreshAoeThreats();
+        ShowAlive();
     }
 
+    private Health health;
     private HealthBarTarget bar;
     private SpriteRenderer body;
     private Color bodyColor;
 
     private void Awake()
     {
+        health = GetComponent<Health>();
         // player's sprite isn't under this object, so search the parents too
         for (Transform current = transform; current != null && body == null; current = current.parent)
             body = current.GetComponentInChildren<SpriteRenderer>();
@@ -83,7 +80,7 @@ public class PartyMember : MonoBehaviour
     // grey when dead
     private void ShowAlive()
     {
-        if (body != null) body.color = alive ? bodyColor : DeadColor;
+        if (body != null) body.color = Alive ? bodyColor : DeadColor;
     }
 
     private void OnEnable() => RefreshAoeThreats();
@@ -115,9 +112,8 @@ public class PartyMember : MonoBehaviour
         List<Health> alive = new List<Health>();
         foreach (PartyMember member in FindObjectsByType<PartyMember>())
         {
-            Health health = member.GetComponent<Health>();
-            if (member.isActiveAndEnabled && member.Alive && health.CurrentHP > 0)
-                alive.Add(health);
+            if (member.isActiveAndEnabled && member.Alive)
+                alive.Add(member.health);
         }
         return alive;
     }

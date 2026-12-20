@@ -20,7 +20,7 @@ public class PlayerMovement : MonoBehaviour
     public bool IsMoving => isActiveAndEnabled && !IsDead && !PauseMenu.IsPaused
         && Time.time >= knockbackEndTime && crowdControl.CanMove && ReadMoveInput() != Vector2.zero;
 
-    private bool IsDead => health != null && health.CurrentHP <= 0;
+    private bool IsDead => health != null && health.IsDead;
 
     private void Awake()
     {

@@ -71,7 +71,7 @@ public class StatusEffects : MonoBehaviour
     // applying it again resets the time and adds a stack
     public void Apply(StatusEffect effect)
     {
-        if (effect == null || (ownerHealth != null && ownerHealth.CurrentHP <= 0)) return;
+        if (effect == null || (ownerHealth != null && ownerHealth.IsDead)) return;
         ActiveEffect existing = Find(effect);
 
         if (existing != null)
@@ -264,12 +264,11 @@ public class StatusEffects : MonoBehaviour
     private void ApplyTick(ActiveEffect current)
     {
         Health health = GetComponent<Health>();
-        if (health == null || !health.isActiveAndEnabled || health.CurrentHP <= 0) return;
-        if (member != null && !member.Alive) return;
+        if (health == null || !health.isActiveAndEnabled || health.IsDead) return;
 
         health.Damage(current.DamagePerTick);
         if (current.effect.damagePerTick > 0 && ShowsFeedback) feedback.Shake(TickShakeSeconds, TickShake);
-        if (health.CurrentHP > 0)
+        if (!health.IsDead)
             health.Heal(current.effect.healingPerTick * current.stacks);
     }
 

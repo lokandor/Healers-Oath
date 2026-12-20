@@ -169,7 +169,7 @@ public class AoeTelegraph : MonoBehaviour
         foreach (Collider2D overlap in QueryOverlaps())
         {
             Health target = FindTarget(overlap);
-            if (target != null && target.CurrentHP > 0 && hitTargets.Add(target))
+            if (target != null && !target.IsDead && hitTargets.Add(target))
                 ability.Hit(target, owner != null ? owner.GetComponent<Health>() : null);
         }
     }
