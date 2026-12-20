@@ -160,8 +160,8 @@ public class SpellCaster : MonoBehaviour
         if (currentTarget != null && !IsLiving(currentTarget)) SelectTarget(null);
         if (Mouse.current == null || !Mouse.current.leftButton.wasPressedThisFrame) return;
 
-        Health hovered = GetHoveredTarget();
-        if (IsLiving(hovered)) SelectTarget(hovered);
+        Health clicked = GetClickedTarget();
+        if (IsLiving(clicked)) SelectTarget(clicked);
     }
 
     public void SelectTarget(Health target)
@@ -223,9 +223,9 @@ public class SpellCaster : MonoBehaviour
 
         Health primaryTarget = null;
         if (spell != null && spell.TargetType == SpellTargetType.Single)
-            primaryTarget = ResolvePreferredTarget(GetHoveredTarget());
+            primaryTarget = ResolvePreferredTarget(GetHoveredFrame(out _));
         else if (spell != null && spell.TargetType == SpellTargetType.DeadPartyMember)
-            primaryTarget = GetHoveredTarget();
+            primaryTarget = GetHoveredFrame(out _);
         return TryCast(spell, primaryTarget, null, out _);
     }
 
@@ -552,27 +552,37 @@ public class SpellCaster : MonoBehaviour
         if (sprite != null) sprite.color = original;
     }
 
-    private Health GetHoveredTarget()
+    // party or healer frame under the mouse, not the boss bar
+    private Health GetHoveredFrame(out bool overUI)
     {
-        if (Mouse.current == null) return null;
-        Vector2 screenPosition = Mouse.current.position.ReadValue();
+        overUI = false;
         EventSystem eventSystem = EventSystem.current;
-        if (eventSystem != null)
+        if (Mouse.current == null || eventSystem == null) return null;
+
+        var pointer = new PointerEventData(eventSystem) { position = Mouse.current.position.ReadValue() };
+        pointerHits.Clear();
+        eventSystem.RaycastAll(pointer, pointerHits);
+        foreach (RaycastResult hit in pointerHits)
         {
-            var pointer = new PointerEventData(eventSystem) { position = screenPosition };
-            pointerHits.Clear();
-            eventSystem.RaycastAll(pointer, pointerHits);
-            foreach (RaycastResult hit in pointerHits)
-            {
-                if (!(hit.module is GraphicRaycaster)) continue;
-                HealthBarTarget bar = hit.gameObject.GetComponentInParent<HealthBarTarget>();
-                return bar != null && bar.isActiveAndEnabled ? bar.Target : null;
-            }
+            if (!(hit.module is GraphicRaycaster)) continue;
+            overUI = true;
+            HealthBarTarget bar = hit.gameObject.GetComponentInParent<HealthBarTarget>();
+            if (bar == null || !bar.isActiveAndEnabled || bar.Target == null) return null;
+            bool isParty = bar.Target == selfHealth || bar.Target.GetComponent<PartyMember>() != null;
+            return isParty ? bar.Target : null;
         }
+        return null;
+    }
+
+    // clicking also works on the characters
+    private Health GetClickedTarget()
+    {
+        Health frame = GetHoveredFrame(out bool overUI);
+        if (overUI) return frame;
 
         Camera camera = Camera.main;
-        if (camera == null) return null;
-        Vector2 worldPosition = camera.ScreenToWorldPoint(screenPosition);
+        if (camera == null || Mouse.current == null) return null;
+        Vector2 worldPosition = camera.ScreenToWorldPoint(Mouse.current.position.ReadValue());
         foreach (Collider2D hit in Physics2D.OverlapPointAll(worldPosition))
         {
             Health health = hit.GetComponentInParent<Health>();
