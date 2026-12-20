@@ -95,7 +95,7 @@ public class BossAbility : ScriptableObject
         if (boss != null && healsBossPercent > 0 && dealt > 0)
             boss.Heal(Mathf.Max(1, Mathf.RoundToInt(dealt * healsBossPercent / 100f)));
 
-        if (target.CurrentHP <= 0) return;
+        if (target.IsDead) return;
 
         if (manaDrain > 0)
         {

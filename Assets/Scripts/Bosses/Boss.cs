@@ -27,7 +27,7 @@ public class Boss : MonoBehaviour
     [SerializeField, Min(0.1f), Tooltip("Seconds an instant ability's name stays under the boss.")]
     private float calloutDuration = 1.5f;
 
-    public bool IsFighting => enabled && health.CurrentHP > 0;
+    public bool IsFighting => enabled && !health.IsDead;
     public string DisplayName => data != null ? data.displayName : name;
     public string PhaseName => data != null && data.phases.Count > 0 ? CurrentPhase.name : string.Empty;
     internal Collider2D MeleeFootprint => meleeFootprint != null && meleeFootprint.isActiveAndEnabled ? meleeFootprint : null;
@@ -261,7 +261,7 @@ public class Boss : MonoBehaviour
 
             foreach (Health target in targets)
             {
-                if (target == null || !target.isActiveAndEnabled || target.CurrentHP <= 0) continue;
+                if (target == null || !target.isActiveAndEnabled || target.IsDead) continue;
                 if (ability.RequiresMeleeTarget && TargetMeleeDistance(target) > ability.meleeRange) continue;
                 ability.Hit(target, health);
             }
@@ -321,7 +321,7 @@ public class Boss : MonoBehaviour
         if (ability.RequiresMeleeTarget) Physics2D.SyncTransforms();
         foreach (Health target in targets)
         {
-            if (target == null || target.CurrentHP <= 0) continue;
+            if (target == null || target.IsDead) continue;
             if (ability.RequiresMeleeTarget && TargetMeleeDistance(target) > ability.meleeRange) continue;
             ability.Hit(target, health);
         }
@@ -354,7 +354,7 @@ public class Boss : MonoBehaviour
     internal bool IsHighlightingTarget(Health target)
     {
         return isActiveAndEnabled && IsFighting && target != null && target.isActiveAndEnabled
-            && target.CurrentHP > 0 && targetHighlightEndsAt.TryGetValue(target, out float endTime)
+            && !target.IsDead && targetHighlightEndsAt.TryGetValue(target, out float endTime)
             && Time.time < endTime;
     }
 
@@ -405,8 +405,8 @@ public class Boss : MonoBehaviour
 
     private float TargetMeleeDistance(Health target)
     {
-        if (target == null || target.CurrentHP <= 0 || !target.TryGetComponent(out PartyMember member) ||
-            !member.isActiveAndEnabled || !member.Alive || member.Role == PartyRole.Healer)
+        if (target == null || target.IsDead || !target.TryGetComponent(out PartyMember member) ||
+            !member.isActiveAndEnabled || member.Role == PartyRole.Healer)
             return float.PositiveInfinity;
 
         return MeleeDistance(member.CombatHitbox);
@@ -418,7 +418,7 @@ public class Boss : MonoBehaviour
         {
             SpellCaster caster = FindAnyObjectByType<SpellCaster>();
             Health healer = caster != null ? caster.GetComponentInChildren<Health>() : null;
-            return healer != null && healer.CurrentHP > 0 && IsLowEnough(ability, healer)
+            return healer != null && !healer.IsDead && IsLowEnough(ability, healer)
                 ? new List<Health> { healer } : new List<Health>();
         }
 

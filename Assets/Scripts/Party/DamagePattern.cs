@@ -84,7 +84,7 @@ public class DamagePattern : MonoBehaviour
 
         if (Time.time < nextAttackAt || !CanAct()) return;
         Boss target = TargetBoss;
-        if (target == null || bossHealth == null || bossHealth.CurrentHP <= 0) return;
+        if (target == null || bossHealth == null || bossHealth.IsDead) return;
         if (HasAttackRange && target.MeleeDistance(ownMember.CombatHitbox) > AttackReach) return;
 
         Attack attack = ChooseAttack();
@@ -110,7 +110,7 @@ public class DamagePattern : MonoBehaviour
         else
             target.Damage(attack.damage);
 
-        if (target.CurrentHP <= 0) return;
+        if (target.IsDead) return;
 
         foreach (StatusEffect effect in attack.statusEffects)
         {

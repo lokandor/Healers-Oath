@@ -21,7 +21,7 @@ public class Mana : MonoBehaviour
 
     private void Update()
     {
-        if (health != null && health.CurrentHP <= 0) return;
+        if (health != null && health.IsDead) return;
         Restore(RegenPerSecond * Time.deltaTime);
     }
 

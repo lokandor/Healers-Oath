@@ -8,6 +8,7 @@ public class Health : MonoBehaviour
     [SerializeField] private RectTransform hpImage;
 
     public int CurrentHP { get; private set; }
+    public bool IsDead => CurrentHP <= 0;
 
     public event System.Action Changed;
     public event System.Action<Health, int, int> Healed;
@@ -44,10 +45,7 @@ public class Health : MonoBehaviour
 
     public void Heal(int amount)
     {
-        if (amount <= 0) return;
-
-        PartyMember member = GetComponent<PartyMember>();
-        if (member != null && !member.Alive) return;
+        if (amount <= 0 || IsDead) return;
 
         StatusEffects effects = GetComponent<StatusEffects>();
         if (effects != null && effects.isActiveAndEnabled)
@@ -64,12 +62,12 @@ public class Health : MonoBehaviour
     public bool Revive(int healthPercent)
     {
         PartyMember member = GetComponent<PartyMember>();
-        if (member == null || !member.isActiveAndEnabled || member.Alive || CurrentHP > 0)
+        if (member == null || !member.isActiveAndEnabled || !IsDead)
             return false;
 
         int restoredHP = Mathf.CeilToInt(MaxHP * Mathf.Clamp(healthPercent, 1, 100) / 100f);
         CurrentHP = Mathf.Clamp(restoredHP, 1, MaxHP);
-        member.Alive = true;
+        member.OnLifeChanged();
         UpdateHealthBar();
         Changed?.Invoke();
         return true;
@@ -77,7 +75,7 @@ public class Health : MonoBehaviour
 
     public void Damage(int amount)
     {
-        if (amount <= 0 || CurrentHP <= 0) return;
+        if (amount <= 0 || IsDead) return;
 
         StatusEffects effects = GetComponent<StatusEffects>();
         if (effects != null && effects.isActiveAndEnabled)
@@ -90,17 +88,17 @@ public class Health : MonoBehaviour
     // kills even through shields
     public void Kill()
     {
-        if (CurrentHP > 0) LoseHP(CurrentHP);
+        if (!IsDead) LoseHP(CurrentHP);
     }
 
     private void LoseHP(int amount)
     {
         CurrentHP -= Mathf.Min(amount, CurrentHP);
 
-        if (CurrentHP == 0)
+        if (IsDead)
         {
             PartyMember member = GetComponent<PartyMember>();
-            if (member != null) member.Alive = false;
+            if (member != null) member.OnLifeChanged();
             Died?.Invoke(this);
         }
 

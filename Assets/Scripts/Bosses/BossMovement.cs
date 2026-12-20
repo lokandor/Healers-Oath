@@ -64,8 +64,8 @@ public class BossMovement : MonoBehaviour
         float landingOffset, out Vector2 position)
     {
         position = transform.position;
-        if (target == null || !target.isActiveAndEnabled || target.CurrentHP <= 0 ||
-            !target.TryGetComponent(out PartyMember member) || !member.isActiveAndEnabled || !member.Alive)
+        if (target == null || !target.isActiveAndEnabled || target.IsDead ||
+            !target.TryGetComponent(out PartyMember member) || !member.isActiveAndEnabled)
             return false;
 
         minDistance = Mathf.Max(MinimumMovement, minDistance);
