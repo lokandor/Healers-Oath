@@ -16,11 +16,14 @@ MonoBehaviour:
   description: Brings a fallen party member back to life with partial health.
   icon: {fileID: 21300000, guid: 4f50bc8441d645f79f4f3d4a8379f184, type: 3}
   cooldown: 60
-  manaCost: 40
+  manaCost: 0
   castTime: 0
   range: 30
   targetType: 4
+  requiresGroundTarget: 0
+  groundRadius: 4
   healAmount: 0
   damageAmount: 0
   statusEffect: {fileID: 0}
   reviveHealthPercent: 30
+  dispelsHarmful: 0
